@@ -180,13 +180,13 @@
 
   /* ------------------------------------------------------- 6. سلّم النقاط */
   window.KR_TIERS = [
-    { id: "miss",     minPop: -1,  pts: 0,   name: "فاتك",                 emoji: "⬛", color: "#64748b", line: "ما جبتها هذي المرة" },
-    { id: "krillion", minPop: 0,   pts: 100, name: "واحد في الكريليون",    emoji: "🌟", color: "#f43f5e", line: "إجابة ما أحد تقريباً جاوبها" },
-    { id: "deep",     minPop: 15,  pts: 85,  name: "غوصة عميقة",           emoji: "🏮", color: "#fb923c", line: "إجابة عميقة ونادرة" },
-    { id: "rare",     minPop: 30,  pts: 60,  name: "نادر",                 emoji: "🦑", color: "#fbbf24", line: "إجابة نادرة" },
-    { id: "schooler", minPop: 45,  pts: 30,  name: "سمكة متوسطة",          emoji: "🐟", color: "#34d399", line: "إجابة متوسطة الشهرة" },
-    { id: "clever",   minPop: 62,  pts: 15,  name: "ذكي زيادة عن اللزوم",  emoji: "🤡", color: "#a78bfa", line: "إجابة قريبة وباينة" },
-    { id: "plankton", minPop: 80,  pts: 10,  name: "عوالق",                emoji: "🫧", color: "#7dd3fc", line: "إجابة يعرفها الكل" }
+    { id: "miss",     minPop: -1,  pts: 0,   name: "فاتك",                 emoji: "⬛", color: "var(--tier-miss)", line: "ما جبتها هذي المرة" },
+    { id: "krillion", minPop: 0,   pts: 100, name: "واحد في الكريليون",    emoji: "🌟", color: "var(--tier-krillion)", line: "إجابة ما أحد تقريباً جاوبها" },
+    { id: "deep",     minPop: 15,  pts: 85,  name: "غوصة عميقة",           emoji: "🏮", color: "var(--tier-deep)", line: "إجابة عميقة ونادرة" },
+    { id: "rare",     minPop: 30,  pts: 60,  name: "نادر",                 emoji: "🦑", color: "var(--tier-rare)", line: "إجابة نادرة" },
+    { id: "schooler", minPop: 45,  pts: 30,  name: "سمكة متوسطة",          emoji: "🐟", color: "var(--tier-schooler)", line: "إجابة متوسطة الشهرة" },
+    { id: "clever",   minPop: 62,  pts: 15,  name: "ذكي زيادة عن اللزوم",  emoji: "🤡", color: "var(--tier-clever)", line: "إجابة قريبة وباينة" },
+    { id: "plankton", minPop: 80,  pts: 10,  name: "عوالق",                emoji: "🫧", color: "var(--tier-plankton)", line: "إجابة يعرفها الكل" }
   ];
 
   /* الفئة تُحدد من شهرة الإجابة نفسها (0-100) — نفس منطق اللعبة الأصلية */

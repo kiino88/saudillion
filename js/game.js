@@ -11,7 +11,6 @@
   var QUESTIONS_PER_DIVE = 7;
   var SECONDS = 25;
 
-  var els = {};
   var state = {
     mode: "daily",
     queue: [],
@@ -83,7 +82,10 @@
     $$(".screen").forEach(function (s) { s.classList.remove("active"); });
     var el = $("#" + screenId);
     if (el) el.classList.add("active");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    var help = $("#instructions");
+    if (help && help.hidePopover) help.hidePopover();
+    renderDive(screenId);
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   function toast(msg, ms) {
@@ -94,32 +96,68 @@
     t._t = setTimeout(function () { t.classList.remove("show"); }, ms || 2000);
   }
 
-  /* ---------------------------------------------------- خلفية البابل */
-  function spawnBubbles() {
-    var ocean = $("#ocean");
-    if (!ocean || ocean.dataset.ready) return;
-    ocean.dataset.ready = "1";
-    var rays = 4;
-    for (var r = 0; r < rays; r++) {
-      var ray = document.createElement("div");
-      ray.className = "light-ray";
-      ray.style.left = (8 + r * 24 + Math.random() * 8) + "%";
-      ray.style.animationDelay = (Math.random() * 4) + "s";
-      ray.style.animationDuration = (7 + Math.random() * 5) + "s";
-      ocean.appendChild(ray);
+  /* ==================== الرسم يستعمل نتائج الغوصة الفعلية ==================== */
+  var levels = [
+    [0, 24, "السطح"], [200, 76, "منطقة الشفق"], [1000, 146, "منتصف الليل"],
+    [4000, 244, "منطقة الأعماق"], [7000, 331, "قاع الخندق"]
+  ];
+
+  function depthPosition(meters) {
+    for (var i = 1; i < levels.length; i++) {
+      var lower = levels[i], upper = levels[i - 1];
+      if (meters < lower[0]) {
+        var ratio = (meters - upper[0]) / (lower[0] - upper[0]);
+        return { y: upper[1] + ratio * (lower[1] - upper[1]), zone: upper[2] };
+      }
     }
-    var n = window.innerWidth < 520 ? 14 : 22;
-    for (var i = 0; i < n; i++) {
-      var b = document.createElement("div");
-      b.className = "bubble";
-      var size = 5 + Math.random() * 20;
-      b.style.width = size + "px";
-      b.style.height = size + "px";
-      b.style.left = Math.random() * 100 + "%";
-      b.style.animationDuration = (9 + Math.random() * 13) + "s";
-      b.style.animationDelay = (-Math.random() * 20) + "s";
-      ocean.appendChild(b);
+    return { y: levels[4][1], zone: levels[4][2] };
+  }
+
+  function renderDive(screenId) {
+    var start = screenId === "screenStart";
+    var daily = start || state.mode === "daily";
+    var today = new Date();
+    var year = today.getFullYear();
+    var day = (Date.UTC(year, today.getMonth(), today.getDate()) - Date.UTC(year, 0, 0)) / 86400000;
+    $(".mode").textContent = daily ? "تحدّي يومي" : "غوصة حرّة";
+    $(".dive-label").textContent = daily ? "الغوص اليومي" : "الغوص الحر";
+    $(".dive-number").textContent = daily ? "رقم " + String(day).padStart(3, "0") : "أسئلة عشوائية";
+    $("h1").textContent = screenId === "screenFinal" ? "حصيلة غوصتك" : (daily ? "غوصة اليوم" : "غوصة حرّة");
+    $(".fb-index").textContent = $("#qNum").textContent;
+
+    var points = start ? 0 : state.totalPoints;
+    $(".meter-num").textContent = (points * 10).toLocaleString("en-US");
+    $("#liveScore .n").textContent = points;
+    var meters = 0, x = 265, depth = depthPosition(0);
+    var trail = "M" + x + " " + depth.y;
+    var positions = $(".positions");
+    positions.replaceChildren();
+    function mark() {
+      var point = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      point.setAttribute("class", "route-point");
+      point.setAttribute("cx", x);
+      point.setAttribute("cy", depth.y);
+      point.setAttribute("r", meters ? 3 : 4);
+      positions.appendChild(point);
     }
+    mark();
+    if (!start) state.answers.forEach(function (answer, i) {
+      var oldX = x, oldY = depth.y;
+      meters += answer.result.points * 10;
+      depth = depthPosition(meters);
+      x = 265 - (i + 1) * 23 - Math.sin((i + 1) * Math.PI / 3.5) * 20;
+      var mid = (oldY + depth.y) / 2;
+      trail += " C" + oldX + " " + mid + " " + x + " " + mid + " " + x + " " + depth.y;
+      mark();
+    });
+    $(".trail").setAttribute("d", trail);
+    $(".guide").setAttribute("d", "M" + x + " " + depth.y + "H12");
+    var chart = $(".chart");
+    chart.style.setProperty("--x", (x / 450 * 100) + "%");
+    chart.style.setProperty("--y", (depth.y / 365 * 100) + "%");
+    chart.classList.toggle("at-bottom", depth.y > 290);
+    $(".here").textContent = start ? "البداية" : "أنت هنا";
+    $(".zone-name").textContent = depth.zone;
   }
 
   /* ------------------------------------------------ الإرسال التلقائي */
@@ -131,7 +169,8 @@
     var b = $("#autoBtn");
     if (!b) return;
     b.classList.toggle("on", autoOn());
-    b.textContent = autoOn() ? "⚡ إرسال تلقائي: شغال" : "⚡ إرسال تلقائي: مقفل";
+    b.setAttribute("aria-pressed", String(autoOn()));
+    b.textContent = autoOn() ? "إرسال تلقائي بالمسافة" : "الإرسال التلقائي مقفل";
   }
   function toggleAuto() {
     var s = loadSettings();
@@ -176,7 +215,7 @@
     if (!fill) return;
     fill.style.width = pct + "%";
     var secs = Math.ceil(state.timeLeft);
-    num.textContent = secs;
+    num.textContent = "00:" + String(secs).padStart(2, "0");
     fill.className = "timer-fill" + (secs <= 5 ? " danger" : secs <= 10 ? " warn" : "");
     num.className = "timer-num" + (secs <= 5 ? " danger" : "");
   }
@@ -186,7 +225,7 @@
     var p = state.queue[state.index];
     state.locked = false;
     state.retried = false;
-    $("#qHint").textContent = "كل ما كانت إجابتك أندر، زادت نقاطك وغصت أعمق.";
+    $("#qHint").textContent = "اكتب إجابة وحدة. الإجابات الأقل شيوعًا تكسبك نقاط أكثر.";
     $("#qHint").classList.remove("retry");
     $("#answerInput").removeAttribute("aria-invalid");
     $("#qCat").textContent = p.cat || "سؤال";
@@ -211,7 +250,6 @@
       dots.appendChild(d);
     }
 
-    $("#liveScore").innerHTML = 'غوصك: <span class="n">' + state.totalPoints + "</span> نقطة";
     renderAutoBtn();
 
     show("screenGame");
@@ -296,7 +334,7 @@
     if (res.ok && tier.pts >= 60 && navigator.vibrate) { try { navigator.vibrate(18); } catch (e) {} }
 
     var isLast = state.index === state.queue.length - 1;
-    $("#nextBtn").textContent = isLast ? "شوف غوصتك 🏁" : "السؤال التالي ←";
+    $("#nextBtn").textContent = isLast ? "شوف حصيلة غوصتك ←" : "السؤال التالي ←";
 
     show("screenFeedback");
     setTimeout(function () {
@@ -342,6 +380,7 @@
     $("#rankLine").textContent = rank.line;
 
     // تفصيل الأسئلة
+    $(".share-preview").open = false;
     var bd = $("#breakdown");
     bd.innerHTML = "";
     state.answers.forEach(function (a, i) {
@@ -397,7 +436,7 @@
   function applySettings() {
     var s = loadSettings();
     if (SFX) SFX.setEnabled(s.sound !== false);
-    $("#soundBtn").textContent = s.sound !== false ? "🔊" : "🔇";
+    $("#soundBtn").setAttribute("aria-pressed", String(s.sound !== false));
     updateBestOnHome();
   }
   function toggleSound() {
@@ -405,7 +444,7 @@
     s.sound = s.sound === false;
     saveSettings(s);
     if (SFX) { SFX.unlock(); SFX.setEnabled(s.sound); }
-    $("#soundBtn").textContent = s.sound ? "🔊" : "🔇";
+    $("#soundBtn").setAttribute("aria-pressed", String(s.sound));
     if (s.sound && SFX) SFX.click();
     toast(s.sound ? "الصوت شغال 🔊" : "الصوت مقفل 🔇");
   }
@@ -419,8 +458,6 @@
 
   /* ------------------------------------------------------- التشغيل */
   function init() {
-    els.ocean = $("#ocean");
-    spawnBubbles();
     applySettings();
 
     // ربط الأزرار
@@ -447,7 +484,7 @@
       });
       if (complete && !prefix) submit(false);
     });
-    $("#againBtn").addEventListener("click", function () { startGame(state.mode === "free" ? "free" : "free"); });
+    $("#againBtn").addEventListener("click", function () { startGame("free"); });
     $("#homeBtn").addEventListener("click", function () { if (SFX) SFX.click(); updateBestOnHome(); show("screenStart"); });
 
     $("#copyBtn").addEventListener("click", function () {
@@ -486,7 +523,7 @@
 
     // فقاعة خلفية كل فترة
     setInterval(function () {
-      if (SFX && Math.random() > 0.55 && $("#soundBtn").textContent === "🔊") SFX.bubble();
+      if (SFX && Math.random() > 0.55 && $("#soundBtn").getAttribute("aria-pressed") === "true") SFX.bubble();
     }, 4200);
 
     show("screenStart");
