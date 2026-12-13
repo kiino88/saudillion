@@ -84,7 +84,7 @@
       </div>
       <label for="answerInput">إجابتك</label>
       <div class="input-wrap" id="inputWrap">
-        <input class="answer-input" id="answerInput" type="text" dir="auto" aria-describedby="qHint"
+        <input class="answer-input" id="answerInput" type="text" dir="auto" aria-describedby="qText qHint"
           placeholder="اكتب إجابتك هنا…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
         <button class="btn send-btn" id="sendBtn">أرسل إجابتك <span aria-hidden="true">←</span></button>
       </div>
@@ -107,11 +107,11 @@
         <div class="depth-bar"><div class="depth-fill" id="depthBar"></div></div>
         <b class="depth-val" id="depthNow">0 م</b>
       </div>
-      <button class="btn row" id="nextBtn">السؤال التالي ←</button>
+      <button class="btn row" id="nextBtn" aria-describedby="fbTitle fbLine fbPoints fbAnswer depthNow">السؤال التالي ←</button>
     </section>
 
     <section class="screen card final" id="screenFinal" aria-label="نتيجة الغوصة">
-      <div class="final-score">
+      <div class="final-score" role="heading" aria-level="2" tabindex="-1">
         <div class="final-unit"><span class="final-depth" id="finalDepth" dir="ltr">0</span> متر تحت سطح البحر</div>
         <span class="rank-badge" id="rankBadge"></span>
       </div>

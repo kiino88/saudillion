@@ -389,7 +389,7 @@ kbd { font-size: .7rem; padding: 3px 6px; border-radius: 4px; direction: ltr; }
       </div>
       <label for="answerInput">إجابتك</label>
       <div class="input-wrap" id="inputWrap">
-        <input class="answer-input" id="answerInput" type="text" dir="auto" aria-describedby="qHint"
+        <input class="answer-input" id="answerInput" type="text" dir="auto" aria-describedby="qText qHint"
           placeholder="اكتب إجابتك هنا…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
         <button class="btn send-btn" id="sendBtn">أرسل إجابتك <span aria-hidden="true">←</span></button>
       </div>
@@ -412,11 +412,11 @@ kbd { font-size: .7rem; padding: 3px 6px; border-radius: 4px; direction: ltr; }
         <div class="depth-bar"><div class="depth-fill" id="depthBar"></div></div>
         <b class="depth-val" id="depthNow">0 م</b>
       </div>
-      <button class="btn row" id="nextBtn">السؤال التالي ←</button>
+      <button class="btn row" id="nextBtn" aria-describedby="fbTitle fbLine fbPoints fbAnswer depthNow">السؤال التالي ←</button>
     </section>
 
     <section class="screen card final" id="screenFinal" aria-label="نتيجة الغوصة">
-      <div class="final-score">
+      <div class="final-score" role="heading" aria-level="2" tabindex="-1">
         <div class="final-unit"><span class="final-depth" id="finalDepth" dir="ltr">0</span> متر تحت سطح البحر</div>
         <span class="rank-badge" id="rankBadge"></span>
       </div>
@@ -501,7 +501,7 @@ window.KR_PROMPTS = [
     "جازان|جيزان|Jazan|Jizan=68",
     "القنفذة|القنفذه|Al Qunfudhah=52",
     "رابغ|Rabigh=42",
-    "ضباء|ضبا|Dubai=32",
+    "ضباء|ضبا|Duba=32",
     "الوجه|Al Wajh=29",
     "أملج|املج|Umluj=28",
     "حقل|Haql=24",
@@ -1472,7 +1472,7 @@ window.KR_PROMPTS = [
   cat: "رياضة",
   q: "اذكر لاعب أجنبي مشهور لعب في الدوري السعودي",
   answers: [
-    "كريستيانو رونالدو|رونالدو|Ronaldo|Cristiano Ronaldo=98",
+    "كريستيانو رونالدو|رونالدو|Ronaldo|Cristiano Ronaldo|CR7=98",
     "نيمار|Neymar=92",
     "بنزيما|Benzema=88",
     "ماني|ساديو ماني|Mané=76",
@@ -2671,7 +2671,8 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
 
   // تجنّب تحويل كلمة قصيرة إلى كلمة ثانية مثل «تراب» و«غراب».
   function typoMatch(list, userKey, userNorm) {
-    if (/\d|[٠-٩]/.test(userKey)) return null;
+    if (/[0-9٠-٩]/.test(userKey)) return null;
+    if (/[a-z]/.test(userKey) && /[ء-ي]/.test(userKey)) return null;
     var best = null, bestDistance = Infinity, tied = false;
     var wordCount = userNorm.split(" ").length;
     list.forEach(function (answer) {
@@ -2683,7 +2684,8 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
         if (length < 5) {
           // الرياض ← الرياظ: نحافظ على «ال» عند تقدير طول الاسم.
           if (length < 4 || !userNorm.startsWith("ال") || !name.startsWith("ال")) return;
-          if (candidate[0] !== userKey[0]) return;
+          if (userNorm.length < 6 || name.length < 6) return;
+          if (candidate.slice(0, 3) !== userKey.slice(0, 3)) return;
         }
         if (name.split(" ").length !== wordCount || /\d|[٠-٩]/.test(candidate)) return;
         var distance = levenshtein(candidate, userKey);
@@ -3523,6 +3525,7 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     $("#nextBtn").textContent = isLast ? "شوف حصيلة غوصتك ←" : "السؤال التالي ←";
 
     show("screenFeedback");
+    $("#nextBtn").focus({ preventScroll: true });
     setTimeout(function () {
       var bar = $("#depthBar");
       bar.style.width = Math.min(100, (state.totalPoints / (QUESTIONS_PER_DIVE * 100)) * 100) + "%";
@@ -3601,6 +3604,7 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
       : "أفضل نتيجة لك في هذا الوضع: " + Math.max(pts, bestPrev) + " نقطة";
 
     show("screenFinal");
+    $(".final-score").focus({ preventScroll: true });
     if (SFX) SFX.fanfare(pts >= 300);
     if (pts >= 450 && navigator.vibrate) { try { navigator.vibrate([30, 60, 30, 60, 60]); } catch (e) {} }
   }

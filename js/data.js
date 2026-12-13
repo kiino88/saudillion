@@ -22,7 +22,7 @@ window.KR_PROMPTS = [
     "جازان|جيزان|Jazan|Jizan=68",
     "القنفذة|القنفذه|Al Qunfudhah=52",
     "رابغ|Rabigh=42",
-    "ضباء|ضبا|Dubai=32",
+    "ضباء|ضبا|Duba=32",
     "الوجه|Al Wajh=29",
     "أملج|املج|Umluj=28",
     "حقل|Haql=24",
@@ -993,7 +993,7 @@ window.KR_PROMPTS = [
   cat: "رياضة",
   q: "اذكر لاعب أجنبي مشهور لعب في الدوري السعودي",
   answers: [
-    "كريستيانو رونالدو|رونالدو|Ronaldo|Cristiano Ronaldo=98",
+    "كريستيانو رونالدو|رونالدو|Ronaldo|Cristiano Ronaldo|CR7=98",
     "نيمار|Neymar=92",
     "بنزيما|Benzema=88",
     "ماني|ساديو ماني|Mané=76",

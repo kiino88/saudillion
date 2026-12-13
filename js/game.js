@@ -337,6 +337,7 @@
     $("#nextBtn").textContent = isLast ? "شوف حصيلة غوصتك ←" : "السؤال التالي ←";
 
     show("screenFeedback");
+    $("#nextBtn").focus({ preventScroll: true });
     setTimeout(function () {
       var bar = $("#depthBar");
       bar.style.width = Math.min(100, (state.totalPoints / (QUESTIONS_PER_DIVE * 100)) * 100) + "%";
@@ -415,6 +416,7 @@
       : "أفضل نتيجة لك في هذا الوضع: " + Math.max(pts, bestPrev) + " نقطة";
 
     show("screenFinal");
+    $(".final-score").focus({ preventScroll: true });
     if (SFX) SFX.fanfare(pts >= 300);
     if (pts >= 450 && navigator.vibrate) { try { navigator.vibrate([30, 60, 30, 60, 60]); } catch (e) {} }
   }

@@ -59,7 +59,8 @@
 
   // تجنّب تحويل كلمة قصيرة إلى كلمة ثانية مثل «تراب» و«غراب».
   function typoMatch(list, userKey, userNorm) {
-    if (/\d|[٠-٩]/.test(userKey)) return null;
+    if (/[0-9٠-٩]/.test(userKey)) return null;
+    if (/[a-z]/.test(userKey) && /[ء-ي]/.test(userKey)) return null;
     var best = null, bestDistance = Infinity, tied = false;
     var wordCount = userNorm.split(" ").length;
     list.forEach(function (answer) {
@@ -71,7 +72,8 @@
         if (length < 5) {
           // الرياض ← الرياظ: نحافظ على «ال» عند تقدير طول الاسم.
           if (length < 4 || !userNorm.startsWith("ال") || !name.startsWith("ال")) return;
-          if (candidate[0] !== userKey[0]) return;
+          if (userNorm.length < 6 || name.length < 6) return;
+          if (candidate.slice(0, 3) !== userKey.slice(0, 3)) return;
         }
         if (name.split(" ").length !== wordCount || /\d|[٠-٩]/.test(candidate)) return;
         var distance = levenshtein(candidate, userKey);
