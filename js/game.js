@@ -7,7 +7,6 @@
   var R = window.KR_Rarity;
   var SFX = window.KR_SFX;
   var PROMPTS = window.KR_PROMPTS;
-  var TIERS = window.KR_TIERS;
 
   var QUESTIONS_PER_DIVE = 7;
   var SECONDS = 25;
@@ -23,6 +22,8 @@
     timerId: null,
     tickAt: 0,
     locked: false,
+    retried: false,
+    deadline: 0,
     startTs: 0,
     used: []           // إجابات مستخدمة في نفس الغوصة (لتلميحات)
   };
@@ -138,7 +139,7 @@
     saveSettings(s);
     renderAutoBtn();
     if (SFX) SFX.click();
-    toast(s.autoSubmit ? "بنسلّم إجابتك أول ما تضغط مسافة" : "الإرسال صار بزر ↵ بس");
+    toast(s.autoSubmit ? "المسافة ترسل الإجابة المكتملة تلقائيًا" : "الإرسال بزر الإرسال أو Enter");
   }
 
   /* ------------------------------------------------------- المؤقّت */
@@ -146,9 +147,10 @@
     stopTimer();
     state.timeLeft = SECONDS;
     state.tickAt = SECONDS;
+    state.deadline = Date.now() + SECONDS * 1000;
     updateTimerUI();
     state.timerId = setInterval(function () {
-      state.timeLeft -= 0.1;
+      state.timeLeft = (state.deadline - Date.now()) / 1000;
       if (state.timeLeft <= 0) {
         state.timeLeft = 0;
         updateTimerUI();
@@ -183,6 +185,10 @@
   function renderQuestion() {
     var p = state.queue[state.index];
     state.locked = false;
+    state.retried = false;
+    $("#qHint").textContent = "كل ما كانت إجابتك أندر، زادت نقاطك وغصت أعمق.";
+    $("#qHint").classList.remove("retry");
+    $("#answerInput").removeAttribute("aria-invalid");
     $("#qCat").textContent = p.cat || "سؤال";
     $("#qText").textContent = p.q;
     $("#qText").style.animation = "none";
@@ -217,29 +223,28 @@
   /* ------------------------------------------------------- الإرسال */
   function submit(isTimeout) {
     if (state.locked) return;
-    state.locked = true;
-    stopTimer();
-
+    isTimeout = isTimeout || Date.now() >= state.deadline;
     var p = state.queue[state.index];
     var raw = ($("#answerInput").value || "").trim();
+    var res = R.scoreAnswer(p, isTimeout ? "" : raw);
+    if (isTimeout) res.reason = "timeout";
+
+    // المحاولة الثانية ضمن نفس المهلة، قبل تثبيت النتيجة أو إيقاف العدّاد.
+    if (res.reason === "unverified" && !state.retried) {
+      state.retried = true;
+      $("#qHint").classList.add("retry");
+      $("#qHint").textContent = "ما قدرنا نتحقق من إجابتك. باقي لك محاولة، جرّب اسم ثاني أو عدّل الكتابة.";
+      var input = $("#answerInput");
+      input.setAttribute("aria-invalid", "true");
+      input.focus();
+      input.select();
+      return;
+    }
+
+    state.locked = true;
+    stopTimer();
     $("#answerInput").disabled = true;
     $("#sendBtn").disabled = true;
-
-    var res;
-    if (isTimeout && !raw) {
-      res = {
-        ok: false, raw: "", matchedName: null, popularity: 0, percentile: 0,
-        points: 0, tier: TIERS[0], estimated: false, famousWrong: false,
-        reason: "timeout", confidence: 0
-      };
-    } else {
-      res = R.scoreAnswer(p, raw);
-      if (!res.ok && !res.famousWrong && res.reason === "junk") {
-        // كلام غير مفهوم → نحسبه فاتك
-        res.tier = TIERS[0];
-        res.points = 0;
-      }
-    }
 
     state.answers.push({ prompt: p, result: res, raw: raw });
     state.totalPoints += res.points;
@@ -253,48 +258,25 @@
     var tier = res.tier;
     var isMiss = !res.ok;
 
+    $("#screenFeedback").dataset.status = res.ok ? "correct" : "miss";
     $("#fbEmoji").textContent = tier.emoji;
-    $("#fbEmoji").style.color = tier.color;
-
-    var title, line;
-    if (isTimeout) {
-      title = "خلص الوقت! ⏰";
-      line = "ما لحقت تكتب — الفئة: فاتك";
-    } else if (res.famousWrong) {
-      title = "إجابة مشهورة… بس مو هنا 😅";
-      line = "«" + raw + "» صحيحة في سؤال ثاني، بس مو من إجابات هذا السؤال";
-    } else if (isMiss) {
-      title = "فاتك هذي المرة";
-      line = raw ? "«" + raw + "» ما تنحسب لهذا السؤال" : "ما فيه إجابة";
-    } else {
-      title = tier.name;
-      line = tier.line;
-    }
-
-    $("#fbTitle").textContent = title;
-    $("#fbTitle").style.color = isMiss && !res.famousWrong ? "#cbd5e1" : tier.color;
+    $("#fbTitle").textContent = isTimeout ? "خلص الوقت!" : (isMiss ? "فاتك هالمرّة" : tier.name);
+    var line = tier.line;
+    if (isTimeout) line = "انتهت الـ٢٥ ثانية قبل إرسال الإجابة.";
+    else if (res.reason === "unverified") line = "ما قدرنا نتحقق من إجابتك بعد محاولتين.";
+    else if (isMiss) line = raw ? "هالإجابة ما تنحسب لهذا السؤال." : "ما أرسلت إجابة.";
     $("#fbLine").textContent = line;
-
     $("#fbPoints").textContent = (res.points > 0 ? "+" : "") + res.points;
-    $("#fbPoints").style.color = res.points > 0 ? tier.color : "#64748b";
 
-    // صندوق الإجابة — بدون قائمة إجابات، بس إجابتك
+    // نعرض إجابة اللاعب وحدها، بدون أي إجابات من المكتبة.
     var box = $("#fbAnswer");
-    if (res.ok) {
-      var why = res.estimated
-        ? "إجابة صحيحة ✅ قيّمنا ندرتها تلقائياً وحسبنا نقاطها."
-        : (tier.pts >= 60
-            ? "إجابة صحيحة ✅ فئة نادرة — قليل اللي جاوبها."
-            : "إجابة صحيحة ✅ بس مشهورة، في إجابات أندر منها.");
-      box.innerHTML = '<div class="fb-user">إجابتك: <b>' + escapeHtml(raw) + "</b></div>" +
-        '<div class="fb-why">' + why + "</div>";
-      box.style.display = "block";
-    } else if (res.famousWrong) {
-      box.innerHTML = '<div class="fb-user">إجابتك: <b>' + escapeHtml(raw) + "</b></div>" +
-        '<div class="fb-why">مشهورة… بس ما تنتمي لهذا السؤال 🤏</div>';
-      box.style.display = "block";
-    } else {
-      box.style.display = "none";
+    box.textContent = "";
+    box.style.display = raw ? "block" : "none";
+    if (raw) {
+      box.appendChild(document.createTextNode("إجابتك "));
+      var answer = document.createElement("bdi");
+      answer.textContent = raw;
+      box.appendChild(answer);
     }
 
     // عمق الغوص
@@ -449,13 +431,21 @@
     $("#soundBtn").addEventListener("click", toggleSound);
     $("#autoBtn").addEventListener("click", toggleAuto);
 
-    // إرسال تلقائي عند المسافة (حلو للجوال)
+    // المسافة ترسل الإجابة الكاملة فقط، ولا تقطع اسماً مركّباً أو تستهلك محاولة.
     $("#answerInput").addEventListener("input", function (e) {
       var v = e.target.value;
-      if (autoOn() && /\s$/.test(v) && v.trim().length >= 2 && !state.locked) {
-        e.target.value = v.trim();
-        submit(false);
-      }
+      e.target.removeAttribute("aria-invalid");
+      if (!autoOn() || e.isComposing || state.locked || !/\s$/.test(v) || !v.trim()) return;
+      var p = state.queue[state.index];
+      var k = R.key(v);
+      var complete = false, prefix = false;
+      R.parseAnswers(p).forEach(function (a) {
+        a.keys.forEach(function (candidate) {
+          if (candidate === k) complete = true;
+          else if (candidate.startsWith(k)) prefix = true;
+        });
+      });
+      if (complete && !prefix) submit(false);
     });
     $("#againBtn").addEventListener("click", function () { startGame(state.mode === "free" ? "free" : "free"); });
     $("#homeBtn").addEventListener("click", function () { if (SFX) SFX.click(); updateBestOnHome(); show("screenStart"); });
@@ -479,6 +469,8 @@
 
     // اختصارات لوحة المفاتيح
     document.addEventListener("keydown", function (e) {
+      if (e.isComposing || e.repeat || e.defaultPrevented) return;
+      if (e.target.closest("button, summary, a")) return;
       if ($("#screenGame").classList.contains("active")) {
         if (e.key === "Enter") { e.preventDefault(); submit(false); }
       } else if ($("#screenFeedback").classList.contains("active")) {

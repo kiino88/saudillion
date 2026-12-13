@@ -1,12 +1,8 @@
 /* =====================================================================
    كريليون سعودي — محرك تقييم الندرة
    ---------------------------------------------------------------------
-   المشكلة القديمة: إذا إجابتك صحيحة بس مو مكتوبة حرفياً في القائمة → صفر.
-   الحل هنا ثلاث طبقات:
-     1) مطابقة دقيقة بعد تطبيع عربي كامل  (جدة = جده = الجده = JEDDAH)
-     2) مطابقة تقريبية (أخطاء إملائية)      (الرياظ → الرياض، تويوتا → تويوتا)
-     3) نموذج تقدير الندرة                 (إجابة صحيحة غير مسجّلة → نقيّمها)
-   والنقاط تُحسب من *رتبة الإجابة داخل نفس السؤال* (percentile) مو من رقم ثابت.
+   نتحقق من الإجابة قبل حساب ندرتها. الإجابة المجهولة ما تكسب نقاط،
+   واللعبة تعطي اللاعب فرصة يصححها خلال الوقت المتبقي.
    ===================================================================== */
 (function () {
   "use strict";
@@ -16,14 +12,14 @@
 
   function normalize(str) {
     if (!str) return "";
-    var s = String(str).trim().toLowerCase();
+    var s = String(str).trim().toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f\u0653-\u0655]/g, "");
     s = s.replace(AR_DIACRITICS, "");           // تشكيل وتطويل
     s = s.replace(/[إأآٱ]/g, "ا");
     s = s.replace(/ى/g, "ي");
     s = s.replace(/ة/g, "ه");
     s = s.replace(/ؤ/g, "و");
     s = s.replace(/ئ/g, "ي");
-    s = s.replace(/[^\w\u0600-\u06FF\s]/g, " "); // رموز
+    s = s.replace(/[^a-z0-9\u0621-\u064a\u0660-\u0669\u0671-\u06d3\s]/g, " "); // رموز
     s = s.replace(/\s+/g, " ").trim();
     return s;
   }
@@ -61,11 +57,35 @@
     return 1 - d / Math.max(a.length, b.length);
   }
 
-  function fuzzyThreshold(len) {
-    if (len <= 4) return 0;       // كلمات قصيرة: دقة تامة
-    if (len <= 7) return 1;       // خطأ واحد
-    if (len <= 12) return 2;      // خطأين
-    return 3;
+  // تجنّب تحويل كلمة قصيرة إلى كلمة ثانية مثل «تراب» و«غراب».
+  function typoMatch(list, userKey, userNorm) {
+    if (/\d|[٠-٩]/.test(userKey)) return null;
+    var best = null, bestDistance = Infinity, tied = false;
+    var wordCount = userNorm.split(" ").length;
+    list.forEach(function (answer) {
+      answer.keys.forEach(function (candidate, i) {
+        var length = Math.min(candidate.length, userKey.length);
+        var limit = length >= 10 ? 2 : 1;
+        if (Math.abs(candidate.length - userKey.length) > limit) return;
+        var name = normalize(answer.names[i]);
+        if (length < 5) {
+          // الرياض ← الرياظ: نحافظ على «ال» عند تقدير طول الاسم.
+          if (length < 4 || !userNorm.startsWith("ال") || !name.startsWith("ال")) return;
+          if (candidate[0] !== userKey[0]) return;
+        }
+        if (name.split(" ").length !== wordCount || /\d|[٠-٩]/.test(candidate)) return;
+        var distance = levenshtein(candidate, userKey);
+        if (distance > limit) return;
+        if (distance < bestDistance) {
+          best = answer;
+          bestDistance = distance;
+          tied = false;
+        } else if (distance === bestDistance && best !== answer) {
+          tied = true;
+        }
+      });
+    });
+    return tied ? null : best;
   }
 
   /* --------------------------- 2.5 فهرس الإجابات عبر كل الأسئلة */
@@ -201,7 +221,7 @@
     if (k.length < 2) return true;
     if (STOP_SET[k]) return true;
     if (/^(.)\1+$/.test(k)) return true;                 // ااااا
-    if (/^[0-9]+$/.test(k)) return true;                 // أرقام فقط
+    if (/^[0-9٠-٩۰-۹]+$/.test(k)) return true;                 // أرقام فقط
     if (!/[\u0600-\u06FFa-zA-Z]/.test(raw)) return true; // ما فيه حروف
     return false;
   }
@@ -252,7 +272,6 @@
   }
 
   /* --------------------------------------------- 9. المطابقة الرئيسية */
-  var JUNK_CONFIDENCE = 0;
 
   function scoreAnswer(prompt, rawText) {
     rawText = (rawText || "").trim();
@@ -275,79 +294,45 @@
     var userNorm = normalize(rawText);
     var userKey = key(rawText);
     var list = parseAnswers(prompt);
-    var bestMatch = null, bestScore = 0;
-
-    for (var i = 0; i < list.length; i++) {
-      var a = list[i];
-      for (var j = 0; j < a.keys.length; j++) {
-        var ak = a.keys[j];
-        var sc = 0;
-        if (ak === userKey) sc = 1;
-        else if (userNorm === a.names[j] || normalize(a.names[j]) === userNorm) sc = 1;
-        else if (ak.indexOf(userKey) === 0 && userKey.length >= 4) sc = 0.94;  // بداية مطابقة
-        else {
-          var thr = fuzzyThreshold(Math.max(ak.length, userKey.length));
-          if (thr > 0) {
-            var d = levenshtein(ak, userKey);
-            if (d <= thr) sc = 1 - d / Math.max(ak.length, userKey.length) * 0.5;
-            else if (ak.length >= 6 || userKey.length >= 6) {
-              var sim = similarity(ak, userKey);
-              if (sim >= 0.75) sc = sim * 0.85;
-            }
-          }
-        }
-        if (sc > bestScore) { bestScore = sc; bestMatch = a; }
-      }
-      // مطابقة متعددة الكلمات: «محمد صلاح» داخل «محمد صلاح الدين»
-      if (bestScore < 0.85 && userNorm.length > 4) {
-        for (var m = 0; m < a.names.length; m++) {
-          var an = normalize(a.names[m]);
-          if (an.length >= 5 && (userNorm.indexOf(an) !== -1 || an.indexOf(userNorm) !== -1)) {
-            var partial = 0.88;
-            if (partial > bestScore) { bestScore = partial; bestMatch = a; }
-          }
-        }
-      }
-    }
-
-    if (bestMatch && bestScore >= 0.8) {
-      result.ok = true;
-      result.matchedName = bestMatch.display;
-      result.popularity = bestMatch.pop;
-      result.confidence = bestScore;
-      result.percentile = percentileOf(prompt, bestMatch.pop);
-      result.estimated = false;
+    // الإجابة المسجّلة لها الأولوية حتى لو كانت كلمة عامة مثل «شاي».
+    var bestMatch = list.find(function (answer) {
+      return answer.keys.indexOf(userKey) !== -1;
+    });
+    if (bestMatch) {
+      result.confidence = 1;
     } else {
-      // ما لقيناها → هل هي إجابة معقولة ولا كلام فاضي؟
       if (isJunk(rawText)) {
         result.reason = "junk";
         return result;
       }
+      // لا نصحح مدينة ممنوعة أو إجابة معروفة في سؤال مختلف إلى اسم مشابه.
       if (isFamousWrong(prompt, rawText)) {
-        result.ok = false;
         result.famousWrong = true;
         result.reason = "famous-wrong";
         return result;
       }
-      // معروفة في سؤال ثاني؟ → غالباً إجابة ما تنتمي لهذا السؤال
       var elsewhere = knownElsewhere(prompt, rawText);
-      if (elsewhere && elsewhere.pop >= 40) {
-        result.ok = false;
+      if (elsewhere) {
         result.famousWrong = true;
         result.reason = "other-prompt";
         result.popularity = elsewhere.pop;
         return result;
       }
-      result.ok = true;
-      result.popularity = estimatePopularity(rawText, prompt);
-      result.confidence = 0.5;
-      result.percentile = percentileOf(prompt, result.popularity);
-      result.estimated = true;
-      result.matchedName = rawText;
+      bestMatch = typoMatch(list, userKey, userNorm);
+      if (!bestMatch) {
+        result.reason = "unverified";
+        return result;
+      }
+      result.confidence = 0.9;
     }
 
+    result.ok = true;
+    result.matchedName = bestMatch.display;
+    result.popularity = bestMatch.pop;
+    result.percentile = percentileOf(prompt, bestMatch.pop);
+
     // ترتيب الإجابة داخل السؤال نفسه يعدّل الشهرة شوي (لو السؤال كله إجابات نادرة)
-    var rank = percentileOf(prompt, result.popularity);
+    var rank = result.percentile;
     var adjusted = result.popularity * 0.82 + (100 - rank * 100) * 0.18;
     result.tier = tierForPopularity(Math.round(adjusted));
     result.points = result.tier.pts;
@@ -375,7 +360,7 @@
     var uk = key(rawText);
     for (var i = 0; i < prompt.no.length; i++) {
       var nk = key(prompt.no[i]);
-      if (nk && (nk === uk || (nk.length > 4 && uk.length > 4 && levenshtein(nk, uk) <= 1))) return true;
+      if (nk && (nk === uk || (nk.length > 4 && uk.length > 4 && Math.abs(nk.length - uk.length) <= 1 && levenshtein(nk, uk) <= 1))) return true;
     }
     return false;
   }
