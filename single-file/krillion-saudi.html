@@ -1,0 +1,3893 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#071a33">
+<meta name="description" content="كريليون سعودي — لعبة الغوص اليومية: ٧ أسئلة، ٢٥ ثانية للسؤال، وكل ما كانت إجابتك أندر كانت نقاطك أكثر.">
+<meta property="og:title" content="كريليون سعودي 🐋">
+<meta property="og:description" content="٧ أسئلة · ٢٥ ثانية · كل ما كانت إجابتك أندر غصت أعمق">
+<title>كريليون سعودي 🐋 — غوصة اليوم</title>
+<style>
+/* =====================================================================
+   كريليون سعودي — التصميم
+   ===================================================================== */
+:root {
+  --deep-0: #050b1c;
+  --deep-1: #071a33;
+  --deep-2: #0b2a4a;
+  --deep-3: #10405f;
+  --glow: #67e8f9;
+  --gold: #fbbf24;
+  --coral: #fb7185;
+  --sea: #34d399;
+  --text: #eaf6ff;
+  --muted: #9ec4dd;
+  --card: rgba(10, 36, 62, .72);
+  --stroke: rgba(103, 232, 249, .22);
+  --radius: 22px;
+  --font: "SF Arabic", "Segoe UI", "Tahoma", "Noto Kufi Arabic", "Cairo", system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0; padding: 0; min-height: 100%;
+  font-family: var(--font);
+  color: var(--text);
+  background: radial-gradient(ellipse 120% 80% at 50% -20%, #114b74 0%, var(--deep-1) 42%, var(--deep-0) 100%);
+  overflow-x: hidden;
+}
+
+body {
+  direction: rtl;
+  display: flex; flex-direction: column; align-items: center;
+  min-height: 100dvh;
+  padding: 16px 14px 34px;
+  position: relative;
+}
+
+/* ============================ خلفية المحيط ============================ */
+#ocean {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+}
+#ocean::before {
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 20% 10%, rgba(103,232,249,.10), transparent 42%),
+    radial-gradient(circle at 80% 70%, rgba(52,211,153,.09), transparent 45%),
+    radial-gradient(circle at 50% 100%, rgba(251,113,133,.07), transparent 55%);
+  animation: drift 24s ease-in-out infinite alternate;
+}
+@keyframes drift { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(0,-18px,0) scale(1.06); } }
+
+/* أشعة ضوء من السطح */
+.light-ray {
+  position: absolute; top: -30%; width: 90px; height: 150%;
+  background: linear-gradient(to bottom, rgba(180,240,255,.16), transparent 72%);
+  filter: blur(16px); transform-origin: top center;
+  animation: sway 9s ease-in-out infinite alternate;
+}
+@keyframes sway { from { transform: rotate(-7deg) scaleX(1); opacity: .5; } to { transform: rotate(7deg) scaleX(1.35); opacity: .95; } }
+
+.bubble {
+  position: absolute; bottom: -60px; border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.95), rgba(150,240,255,.32) 45%, rgba(120,220,255,.06) 70%);
+  border: 1px solid rgba(200,245,255,.42);
+  animation: rise linear infinite;
+  will-change: transform, opacity;
+}
+@keyframes rise {
+  0%   { transform: translate3d(0, 0, 0) scale(.7); opacity: 0; }
+  12%  { opacity: .85; }
+  50%  { transform: translate3d(18px, -46vh, 0) scale(1); }
+  88%  { opacity: .5; }
+  100% { transform: translate3d(-14px, -104vh, 0) scale(1.18); opacity: 0; }
+}
+
+/* ============================ التخطيط ============================ */
+.app {
+  position: relative; z-index: 2;
+  width: 100%; max-width: 720px;
+  display: flex; flex-direction: column; gap: 15px;
+}
+
+.screen { display: none; flex-direction: column; gap: 16px; animation: screenIn .38s cubic-bezier(.2,.9,.25,1) both; }
+.screen.active { display: flex; }
+@keyframes screenIn { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+
+/* ============================ الهيدر ============================ */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 14px;
+  background: var(--card);
+  border: 1px solid var(--stroke);
+  border-radius: 18px;
+  backdrop-filter: blur(12px);
+}
+.brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 1.06rem; letter-spacing: .2px; }
+.brand .mark {
+  width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-size: 1.15rem;
+  background: linear-gradient(145deg, var(--deep-3), var(--deep-2));
+  border: 1px solid rgba(103,232,249,.35);
+  box-shadow: 0 0 18px rgba(103,232,249,.22) inset;
+}
+.spacer { flex: 1; }
+
+.icon-btn {
+  width: 38px; height: 38px; border-radius: 12px; cursor: pointer;
+  display: grid; place-items: center; font-size: 1.05rem;
+  background: rgba(103,232,249,.09);
+  border: 1px solid rgba(103,232,249,.26);
+  color: var(--text);
+  transition: transform .16s, background .16s;
+}
+.icon-btn:hover { background: rgba(103,232,249,.2); transform: translateY(-1px); }
+.icon-btn:active { transform: scale(.94); }
+
+/* ============================ الأزرار ============================ */
+.btn {
+  --bg1: #22d3ee; --bg2: #0ea5e9;
+  position: relative; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  padding: 15px 26px; border: none; border-radius: 17px; cursor: pointer;
+  font-family: inherit; font-size: 1.06rem; font-weight: 800; color: #03212e;
+  background: linear-gradient(135deg, var(--bg1), var(--bg2));
+  box-shadow: 0 10px 30px -8px rgba(34,211,238,.6), 0 0 0 1px rgba(255,255,255,.14) inset;
+  transition: transform .16s cubic-bezier(.2,.9,.3,1), box-shadow .16s, filter .16s;
+}
+.btn:hover { transform: translateY(-2px); filter: brightness(1.07); }
+.btn:active { transform: translateY(1px) scale(.985); }
+.btn::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.5) 50%, transparent 70%);
+  transform: translateX(-130%);
+}
+.btn:hover::after { animation: shine .85s ease; }
+@keyframes shine { to { transform: translateX(130%); } }
+
+.btn.ghost {
+  background: rgba(103,232,249,.08); color: var(--text);
+  border: 1px solid rgba(103,232,249,.3);
+  box-shadow: none;
+}
+.btn.ghost:hover { background: rgba(103,232,249,.17); }
+.btn.gold { --bg1: #fcd34d; --bg2: #f59e0b; color: #2b1a00; box-shadow: 0 10px 30px -8px rgba(251,191,36,.6), 0 0 0 1px rgba(255,255,255,.18) inset; }
+.btn.row { width: 100%; }
+
+/* ============================ الكروت ============================ */
+.card {
+  background: var(--card);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  padding: 20px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 24px 60px -30px rgba(0,0,0,.8);
+}
+
+/* ============================ شاشة البداية ============================ */
+.hero { text-align: center; padding: 30px 22px 26px; }
+.hero .logo { font-size: 3.4rem; line-height: 1; margin-bottom: 6px; animation: bob 3.4s ease-in-out infinite; }
+@keyframes bob { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
+.hero h1 { margin: 4px 0 8px; font-size: 2.3rem; font-weight: 900; letter-spacing: -.5px;
+  background: linear-gradient(120deg, #a5f3fc, #67e8f9 40%, #fbbf24 90%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero .sub { color: var(--muted); font-size: .98rem; line-height: 1.7; margin-bottom: 20px; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 13px; border-radius: 999px; font-size: .8rem; font-weight: 700;
+  background: rgba(103,232,249,.11); border: 1px solid rgba(103,232,249,.28); color: #a5f3fc;
+}
+
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap: 10px; margin: 18px 0 4px; }
+.rule {
+  background: rgba(103,232,249,.055); border: 1px solid rgba(103,232,249,.14);
+  border-radius: 15px; padding: 13px 12px; text-align: center;
+}
+.rule .big { font-size: 1.4rem; font-weight: 900; color: var(--glow); }
+.rule .lbl { font-size: .78rem; color: var(--muted); margin-top: 3px; }
+
+/* ============================ شريط التقدم ============================ */
+.progress-wrap { display: flex; align-items: center; gap: 12px; }
+.dots { display: flex; gap: 6px; flex: 1; }
+.dot {
+  flex: 1; height: 7px; border-radius: 999px;
+  background: rgba(103,232,249,.16); overflow: hidden; position: relative;
+  transition: background .3s;
+}
+.dot.done { background: rgba(52,211,153,.55); }
+.dot.current { background: rgba(251,191,36,.85); animation: pulseDot 1.5s ease-in-out infinite; }
+@keyframes pulseDot { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
+.qcount { font-size: .82rem; color: var(--muted); font-weight: 700; white-space: nowrap; }
+
+/* ============================ المؤقّت ============================ */
+.timer-row { display: flex; align-items: center; gap: 12px; }
+.timer-bar {
+  flex: 1; height: 11px; border-radius: 999px; overflow: hidden;
+  background: rgba(103,232,249,.13);
+  box-shadow: 0 0 0 1px rgba(103,232,249,.12) inset;
+}
+.timer-fill {
+  height: 100%; width: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, #34d399, #67e8f9);
+  transition: width .25s linear, background .4s;
+  box-shadow: 0 0 16px rgba(103,232,249,.55);
+}
+.timer-fill.warn { background: linear-gradient(90deg, #fbbf24, #fb923c); }
+.timer-fill.danger { background: linear-gradient(90deg, #fb7185, #ef4444); animation: dangerPulse .55s ease-in-out infinite; }
+@keyframes dangerPulse { 0%,100% { box-shadow: 0 0 10px rgba(251,113,133,.5); } 50% { box-shadow: 0 0 26px rgba(251,113,133,.95); } }
+.timer-num {
+  font-variant-numeric: tabular-nums; font-weight: 900; font-size: 1.4rem;
+  min-width: 52px; text-align: center; color: var(--glow);
+}
+.timer-num.danger { color: var(--coral); animation: numShake .5s ease-in-out infinite; }
+@keyframes numShake { 0%,100% { transform: translateX(0) scale(1); } 25% { transform: translateX(-2px) scale(1.06); } 75% { transform: translateX(2px) scale(1.06); } }
+
+/* ============================ السؤال ============================ */
+.q-card { position: relative; overflow: hidden; }
+.q-cat {
+  display: inline-flex; align-items: center; gap: 5px; font-size: .74rem; font-weight: 800;
+  color: #a5f3fc; background: rgba(103,232,249,.12); border: 1px solid rgba(103,232,249,.24);
+  padding: 4px 11px; border-radius: 999px; margin-bottom: 12px;
+}
+.q-text {
+  font-size: 1.7rem; font-weight: 900; line-height: 1.4; margin: 0 0 4px;
+  letter-spacing: -.3px;
+  animation: qIn .5s cubic-bezier(.2,.9,.25,1) both;
+}
+@keyframes qIn { from { opacity: 0; transform: translateX(22px); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
+.q-hint { font-size: .82rem; color: var(--muted); min-height: 1.2em; }
+
+/* ============================ الإدخال ============================ */
+.input-wrap { display: flex; gap: 9px; margin-top: 16px; }
+.answer-input {
+  flex: 1; min-width: 0;
+  padding: 16px 18px; font-family: inherit; font-size: 1.12rem; font-weight: 700;
+  color: var(--text); background: rgba(4, 22, 40, .8);
+  border: 2px solid rgba(103,232,249,.26); border-radius: 16px; outline: none;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.answer-input::placeholder { color: rgba(158,196,221,.55); font-weight: 500; }
+.answer-input:focus {
+  border-color: var(--glow); background: rgba(4, 30, 52, .95);
+  box-shadow: 0 0 0 4px rgba(103,232,249,.13), 0 0 26px -6px rgba(103,232,249,.5);
+}
+.input-wrap.shake { animation: shake .4s cubic-bezier(.36,.07,.19,.97); }
+@keyframes shake {
+  10%, 90% { transform: translateX(-2px); }
+  20%, 80% { transform: translateX(4px); }
+  30%, 50%, 70% { transform: translateX(-7px); }
+  40%, 60% { transform: translateX(7px); }
+}
+
+.send-btn {
+  width: 58px; border-radius: 16px; border: none; cursor: pointer; font-size: 1.35rem;
+  background: linear-gradient(135deg, #22d3ee, #0ea5e9); color: #03212e;
+  display: grid; place-items: center;
+  box-shadow: 0 8px 22px -8px rgba(34,211,238,.7);
+  transition: transform .15s, filter .15s;
+}
+.send-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+.send-btn:active { transform: scale(.94); }
+.send-btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+
+/* نقاط سريعة */
+.live-score {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-weight: 900; font-size: .95rem; color: var(--gold);
+}
+.live-score .n { font-variant-numeric: tabular-nums; }
+
+/* ============================ التغذية الراجعة ============================ */
+.fb-head { display: flex; align-items: center; gap: 14px; }
+.fb-emoji { font-size: 3.2rem; line-height: 1; animation: pop .5s cubic-bezier(.2,1.6,.4,1) both; filter: drop-shadow(0 0 18px currentColor); }
+@keyframes pop { from { transform: scale(.2) rotate(-25deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+.fb-title { font-size: 1.32rem; font-weight: 900; margin: 0; }
+.fb-line { font-size: .88rem; color: var(--muted); margin-top: 3px; }
+.fb-points {
+  margin-inline-start: auto; font-size: 2rem; font-weight: 900; font-variant-numeric: tabular-nums;
+  color: var(--gold); animation: countIn .5s cubic-bezier(.2,1.4,.4,1) both;
+}
+@keyframes countIn { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+.fb-answer {
+  margin-top: 14px; padding: 13px 16px; border-radius: 14px;
+  background: rgba(103,232,249,.07); border: 1px solid rgba(103,232,249,.18);
+  font-size: .95rem; line-height: 1.6;
+}
+.fb-answer b { color: var(--glow); }
+
+.fb-depth {
+  margin-top: 14px; display: flex; align-items: center; gap: 9px; direction: rtl;
+  font-size: .85rem; color: var(--muted);
+}
+.depth-bar { flex: 1; height: 8px; border-radius: 999px; background: rgba(103,232,249,.13); overflow: hidden; }
+.depth-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #67e8f9, #34d399, #fbbf24); width: 0; transition: width .8s cubic-bezier(.2,.9,.3,1); }
+
+/* ============================ شاشة النهاية ============================ */
+.final-score { text-align: center; padding: 8px 0 4px; }
+.final-depth { font-size: 3.1rem; font-weight: 900; line-height: 1; letter-spacing: -2px;
+  background: linear-gradient(120deg, #a5f3fc, #67e8f9, #fbbf24);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: countIn .7s cubic-bezier(.2,1.3,.4,1) both; }
+.final-unit { font-size: .9rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
+.rank-badge {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 16px;
+  padding: 10px 20px; border-radius: 999px; font-weight: 900; font-size: 1.05rem;
+  background: linear-gradient(135deg, rgba(251,191,36,.2), rgba(251,113,133,.16));
+  border: 1px solid rgba(251,191,36,.42); color: #fde68a;
+  animation: pop .6s cubic-bezier(.2,1.5,.4,1) .25s both;
+}
+
+.breakdown { display: flex; flex-direction: column; gap: 7px; margin-top: 18px; }
+.bd-row {
+  display: flex; align-items: center; gap: 10px; padding: 10px 13px;
+  background: rgba(103,232,249,.05); border: 1px solid rgba(103,232,249,.12);
+  border-radius: 13px; font-size: .87rem;
+  animation: rowIn .4s cubic-bezier(.2,.9,.3,1) both;
+}
+@keyframes rowIn { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+.bd-row .q { flex: 1; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bd-row .e { font-size: 1.05rem; }
+.bd-row .p { font-weight: 900; color: var(--gold); min-width: 38px; text-align: left; font-variant-numeric: tabular-nums; }
+
+.share-box {
+  margin-top: 14px; padding: 14px; border-radius: 15px;
+  background: rgba(4,22,40,.72); border: 1px dashed rgba(103,232,249,.3);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .84rem;
+  line-height: 1.75; white-space: pre-wrap; word-break: break-word; color: #cdeaff;
+  max-height: 190px; overflow: auto;
+}
+
+/* ============================ الشارات ============================ */
+.toast {
+  position: fixed; bottom: 26px; left: 50%; transform: translate(-50%, 90px);
+  background: rgba(10,36,62,.96); border: 1px solid var(--stroke);
+  padding: 12px 22px; border-radius: 14px; font-weight: 800; font-size: .9rem;
+  z-index: 99; opacity: 0; transition: transform .35s cubic-bezier(.2,1.3,.4,1), opacity .3s;
+  box-shadow: 0 18px 44px -16px rgba(0,0,0,.9); pointer-events: none;
+  color: var(--glow);
+}
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+/* ============================ شرائح الفئات ============================ */
+.tier-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; justify-content: center; }
+.tier-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 10px; border-radius: 999px; font-size: .74rem; font-weight: 800;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.11);
+  color: var(--muted);
+}
+.tier-chip .pt { color: var(--gold); font-variant-numeric: tabular-nums; }
+
+/* ============================ شاشة Loading ============================ */
+.pop-in { animation: pop .45s cubic-bezier(.2,1.4,.4,1) both; }
+.fade-in { animation: fadeIn .45s ease both; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* ============================ استجابة الجوال ============================ */
+@media (max-width: 520px) {
+  body { padding: 12px 10px 30px; }
+  .hero h1 { font-size: 1.78rem; }
+  .hero .logo { font-size: 2.8rem; }
+  .q-text { font-size: 1.28rem; }
+  .answer-input { font-size: 1rem; padding: 14px; }
+  .send-btn { width: 52px; }
+  .card { padding: 16px; border-radius: 18px; }
+  .final-depth { font-size: 2.5rem; }
+  .fb-emoji { font-size: 2.6rem; }
+  .fb-points { font-size: 1.6rem; }
+  .btn { padding: 14px 20px; font-size: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* ============================ تفاصيل النتيجة ============================ */
+.fb-user { font-size: 1rem; font-weight: 800; margin-bottom: 5px; }
+.fb-why { font-size: .85rem; color: var(--muted); line-height: 1.6; }
+
+.game-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; margin-top: 16px; flex-wrap: wrap;
+}
+.mini-toggle {
+  font-family: inherit; font-size: .78rem; font-weight: 800; cursor: pointer;
+  padding: 7px 12px; border-radius: 999px; color: var(--muted);
+  background: rgba(103,232,249,.06); border: 1px solid rgba(103,232,249,.18);
+  transition: all .18s;
+}
+.mini-toggle.on { color: #03212e; background: linear-gradient(135deg,#67e8f9,#22d3ee); border-color: transparent; }
+.mini-toggle:hover { transform: translateY(-1px); }
+
+.depth-ico { font-size: 1rem; flex: none; }
+.depth-val {
+  font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums;
+  min-width: 62px; text-align: left; font-size: .95rem; flex: none;
+}
+
+</style>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐋</text></svg>">
+</head>
+<body>
+
+<div id="ocean" aria-hidden="true"></div>
+
+<div class="app">
+
+  <!-- ================= الشريط العلوي ================= -->
+  <div class="topbar">
+    <div class="brand">
+      <span class="mark">🐋</span>
+      <span>كريليون سعودي</span>
+    </div>
+    <div class="spacer"></div>
+    <button class="icon-btn" id="soundBtn" aria-label="الصوت" title="تشغيل/إيقاف الصوت">🔊</button>
+  </div>
+
+  <!-- ================= شاشة البداية ================= -->
+  <section class="screen active" id="screenStart">
+    <div class="card hero">
+      <div class="logo">🐋</div>
+      <h1>كريليون سعودي</h1>
+      <p class="sub">
+        سبعة أسئلة. خمسة وعشرين ثانية لكل سؤال.<br>
+        كل ما كانت <b style="color:#fbbf24">إجابتك أندر</b>، غصت أعمق.
+      </p>
+
+      <span class="pill">🌊 غوصة اليوم — كل الناس نفس الأسئلة</span>
+
+      <div class="rules">
+        <div class="rule">
+          <div class="big">٧</div>
+          <div class="lbl">أسئلة</div>
+        </div>
+        <div class="rule">
+          <div class="big">٢٥</div>
+          <div class="lbl">ثانية للسؤال</div>
+        </div>
+        <div class="rule">
+          <div class="big">٧٠٠٠</div>
+          <div class="lbl">متر أقصى عمق</div>
+        </div>
+      </div>
+
+      <div style="margin-top:20px; display:flex; flex-direction:column; gap:10px;">
+        <button class="btn row" id="startDaily">🌊 ابدأ غوصة اليوم</button>
+        <button class="btn ghost row" id="startFree">🎲 غوصة حرة (أسئلة عشوائية)</button>
+      </div>
+
+      <p id="bestHome" style="margin-top:14px; font-size:.84rem; color:#fbbf24; font-weight:800;"></p>
+
+      <div class="tier-legend" id="tierLegend"></div>
+
+      <p style="margin-top:16px; font-size:.76rem; color:#7fa8c2; line-height:1.7;">
+        بعد كل سؤال يطلع لك فئتك ونقاطك — بدون عرض قائمة الإجابات.<br>
+        إجابة صحيحة مو مسجّلة عندنا؟ نموذج الندرة يقيّمها ويحسب نقاطها.
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= شاشة اللعب ================= -->
+  <section class="screen" id="screenGame">
+    <div class="progress-wrap">
+      <div class="dots" id="dots"></div>
+      <span class="qcount" id="qNum">1 / 7</span>
+    </div>
+
+    <div class="timer-row">
+      <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+      <div class="timer-num" id="timerNum">25</div>
+    </div>
+
+    <div class="card q-card">
+      <span class="q-cat" id="qCat">سؤال</span>
+      <h2 class="q-text" id="qText">…</h2>
+      <div class="q-hint" id="qHint"></div>
+
+      <div class="input-wrap" id="inputWrap">
+        <input
+          class="answer-input"
+          id="answerInput"
+          type="text"
+          placeholder="اكتب إجابتك هنا…"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="send">
+        <button class="send-btn" id="sendBtn" aria-label="إرسال">↵</button>
+      </div>
+
+      <div class="game-footer">
+        <button class="mini-toggle" id="autoBtn" title="إرسال تلقائي عند المسافة">⚡ إرسال تلقائي</button>
+        <div class="live-score" id="liveScore">غوصك: <span class="n">0</span> نقطة</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= شاشة النتيجة ================= -->
+  <section class="screen" id="screenFeedback">
+    <div class="card">
+      <div class="fb-head">
+        <div class="fb-emoji" id="fbEmoji">🐟</div>
+        <div style="flex:1; min-width:0;">
+          <h2 class="fb-title" id="fbTitle">…</h2>
+          <div class="fb-line" id="fbLine">…</div>
+        </div>
+        <div class="fb-points" id="fbPoints">+0</div>
+      </div>
+
+      <div class="fb-answer" id="fbAnswer" style="display:none;"></div>
+
+      <div class="fb-depth">
+        <span class="depth-ico">🌊</span>
+        <div class="depth-bar"><div class="depth-fill" id="depthBar"></div></div>
+        <span class="depth-val" id="depthNow">0 م</span>
+      </div>
+
+      <div style="margin-top:18px;">
+        <button class="btn row" id="nextBtn">السؤال التالي ←</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= شاشة النهاية ================= -->
+  <section class="screen" id="screenFinal">
+    <div class="card">
+      <div class="final-score">
+        <div class="final-depth" id="finalDepth">0</div>
+        <div class="final-unit">متر تحت سطح البحر</div>
+        <div><span class="rank-badge" id="rankBadge">🫧 عوالق</span></div>
+        <p id="rankLine" style="color:#9ec4dd; font-size:.9rem; margin-top:10px;"></p>
+        <p id="bestLine" style="color:#fbbf24; font-size:.84rem; font-weight:800; margin-top:4px;"></p>
+      </div>
+
+      <div class="breakdown" id="breakdown"></div>
+
+      <div class="share-box" id="shareBox"></div>
+
+      <div style="margin-top:16px; display:flex; flex-direction:column; gap:9px;">
+        <button class="btn row gold" id="shareBtn">📤 شارك نتيجتك</button>
+        <button class="btn ghost row" id="copyBtn">📋 انسخ النتيجة</button>
+        <button class="btn ghost row" id="againBtn">🔁 غوصة جديدة</button>
+        <button class="btn ghost row" id="homeBtn">🏠 الرئيسية</button>
+      </div>
+
+      <p style="margin-top:16px; font-size:.74rem; color:#7fa8c2; text-align:center; line-height:1.7;">
+        كريليون سعودي — نسخة غير رسمية مستوحاة من فكرة Krillion · صُنعت بالعربي
+      </p>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   كريليون سعودي — بنك الأسئلة والإجابات
+   ---------------------------------------------------------------------
+   صيغة كل إجابة:  "الاسم الظاهر|مرادف1|مرادف2=الشيوعية"
+   الشيوعية (0 - 100): كم الإجابة معروفة بين الناس.
+        90-100 = يعرفها الكل   |  60-89 = مشهورة
+        40-59  = متوسطة        |  20-39 = نادرة
+        0-19   = عميقة جداً
+   النقاط تُحسب من الشيوعية تلقائياً (شوف js/rarity.js)
+   ===================================================================== */
+
+window.KR_PROMPTS = [
+
+/* ------------------------------------------------------------------ 1 */
+{
+  id: "redsea-cities",
+  cat: "جغرافيا",
+  q: "اذكر مدينة سعودية على ساحل البحر الأحمر",
+  answers: [
+    "جدة|جده|Jeddah=96",
+    "ينبع|ينبع البحر|Yanbu=72",
+    "جازان|جيزان|Jazan|Jizan=68",
+    "القنفذة|القنفذه|Al Qunfudhah=52",
+    "رابغ|Rabigh=42",
+    "ضباء|ضبا|Dubai=32",
+    "الوجه|Al Wajh=29",
+    "أملج|املج|Umluj=28",
+    "حقل|Haql=24",
+    "بيش|Baysh=25",
+    "جزر فرسان|فرسان|Farasan=22",
+    "البرك=15",
+    "القحمة|القحمه=14",
+    "الحريضة=11",
+    "الشقيق=12",
+    "ثول|Thuwal=13",
+    "ذهبان|Dhaban=14",
+    "المظيلف=9",
+    "الخوبة=8",
+    "الشعيبة=7",
+    "حلي=10",
+    "الدرب=9",
+    "الشواق=6",
+    "الليث=46",
+    "الطوال=8",
+  ]
+,
+  no: ["الرياض", "الدمام", "الخبر", "أبها", "مكة", "المدينة", "بريدة", "حائل", "تبوك", "عسير", "القصيم", "الطائف", "الخرج", "نجران", "الأحساء"]
+},
+
+/* ------------------------------------------------------------------ 2 */
+{
+  id: "saudi-food",
+  cat: "أكل",
+  q: "اذكر أكلة سعودية مشهورة",
+  answers: [
+    "كبسة|كبسه|Kabsa=97",
+    "مندي|Mandi=82",
+    "مظبي|مظبى=58",
+    "جريش|الجريش=54",
+    "سليق|السليق=50",
+    "عريكة|عريكه|العريكة=48",
+    "مرقوق|المرقوق=38",
+    "حنيذ|الحنيذ=42",
+    "مطازيز=30",
+    "قرصان|القرصان=32",
+    "معصوب|المعصوب=33",
+    "مضغوط=42",
+    "تميس|خبز التميس=34",
+    "مطبق|المطبق=37",
+    "لقيمات|اللقيمات=44",
+    "سمبوسة|سمبوسه=42",
+    "شوربة عدس=30",
+    "ثريد|الثريد=30",
+    "عصيدة|العصيدة=26",
+    "هريس|الهريس=24",
+    "كليجا|الكليجا=32",
+    "حنيني|الحنيني=22",
+    "دغابيس|الدغابيس=20",
+    "مصابيب|المصابيب=22",
+    "خمير|الخمير=18",
+    "شريك|الشريك=15",
+    "مغموس|المغموس=14",
+    "فتة|الفتة=26",
+    "مجبوس=30",
+    "بيكلة=12",
+    "سحاين|السحاين=16",
+    "مرقب=10",
+    "مقلقل|المقلقل=18",
+    "منتو=12",
+    "زبيدي=14",
+    "قبولي=18",
+    "مفحس=8",
+    "حميس=12",
+    "خبز أحمر=10",
+    "جبن حائل=8",
+    "مثلوثة=10",
+    "مرقوقة=10",
+    "المفروكة=7"
+  ]
+},
+
+/* ------------------------------------------------------------------ 3 */
+{
+  id: "saudi-clubs",
+  cat: "رياضة",
+  q: "اذكر نادي سعودي في دوري روشن",
+  answers: [
+    "الهلال|Al Hilal=99",
+    "النصر|Al Nassr=97",
+    "الاتحاد|Al Ittihad=95",
+    "الأهلي|الاهلي|Al Ahli=93",
+    "الشباب|Al Shabab=78",
+    "الاتفاق|Al Ettifaq=62",
+    "القادسية|القادسيه=58",
+    "التعاون=54",
+    "الفتح=48",
+    "الوحدة=48",
+    "ضمك=42",
+    "أبها|ابها=44",
+    "الفيحاء=40",
+    "الرائد=38",
+    "الخليج=36",
+    "الرياض=46",
+    "الحزم=36",
+    "العروبة=30",
+    "الأخدود|الاخدود=28",
+    "الباطن=30",
+    "الطائي=32",
+    "نجران=24",
+    "هجر=26",
+    "الخلود=26",
+    "النجمة|النجمه=18",
+    "الجبلين=18",
+    "أحد|احد=16",
+    "الكوكب=14",
+    "الشعلة=13",
+    "الأنصار|الانصار=12",
+    "العين=12",
+    "سدوس=9",
+    "الوشم=9",
+    "الصفا=8",
+    "الزلفي=8",
+    "الترجي=10",
+    "اليمامة=8",
+    "الفيصل=7",
+    "الجيل=7",
+    "القارة=6",
+    "العدالة|العداله=22",
+    "النهضة=8",
+    "الموج=6"
+  ]
+},
+
+/* ------------------------------------------------------------------ 4 */
+{
+  id: "arab-capitals",
+  cat: "عالم عربي",
+  q: "اذكر عاصمة عربية",
+  answers: [
+    "الرياض=96",
+    "القاهرة|القاهره|Cairo=94",
+    "الكويت=88",
+    "الدوحة|الدوحه|Doha=86",
+    "بغداد=84",
+    "أبوظبي|ابوظبي|Abu Dhabi=83",
+    "بيروت=82",
+    "دمشق=80",
+    "عمّان|عمان|Amman=76",
+    "صنعاء=76",
+    "مسقط=74",
+    "المنامة|المنامه=72",
+    "الخرطوم=72",
+    "تونس=70",
+    "الجزائر=68",
+    "الرباط=66",
+    "طرابلس=64",
+    "مقديشو=56",
+    "نواكشوط=48",
+    "جيبوتي=42",
+    "موروني=18",
+    "القدس=70",
+    "غزة=50",
+    "رام الله=34",
+    "بني غازي=10",
+    "الخرطوم بحري=8",
+    "عدن=40",
+    "البيضاء=8",
+    "طنجة=12",
+    "الدار البيضاء=22",
+    "حلب=24",
+    "البصرة=22",
+    "الموصل=18",
+    "الإسكندرية|الاسكندريه=30",
+    "أسوان=10",
+    "الأقصر=10",
+    "صفاقس=8",
+    "سوسة=8",
+    "وهران=10",
+    "قسنطينة=8",
+    "أكادير=8",
+    "مراكش=16",
+    "فاس=10"
+  ]
+,
+  no: ["دبي", "جدة", "اسطنبول", "إسطنبول"]
+},
+
+/* ------------------------------------------------------------------ 5 */
+{
+  id: "desert-animals",
+  cat: "طبيعة",
+  q: "اذكر حيوان يعيش في الصحراء",
+  answers: [
+    "جمل|الجمل|ناقة|بعير|Camel=96",
+    "ثعلب|ثعالب|Fox=76",
+    "ذئب|الذئب|Wolf=78",
+    "ضبع|الضبع=68",
+    "عقرب|العقرب=74",
+    "أفعى|افعوى|ثعبان|حية=78",
+    "ضب|الضب=54",
+    "غزال|الغزال=68",
+    "أرنب|ارنب|أرنب بري=56",
+    "جربوع|اليربوع=38",
+    "ورل|الورل=34",
+    "قط الرمل|قط بري=26",
+    "حبارى|الحبارى=34",
+    "صقر|الصقر=62",
+    "نسر|النسر=52",
+    "بومة|البومة=44",
+    "قنفذ|القنفذ=40",
+    "خفاش|الخفاش=34",
+    "عنكبوت|العنكبوت=30",
+    "جراد|الجراد=30",
+    "نمل|النمل=36",
+    "عظاية|سحلية=32",
+    "ثعلب الرمل|فنك=22",
+    "ذئب عربي=28",
+    "وعل|الوعل=40",
+    "ريم|الريم=22",
+    "مها|المها=24",
+    "حمار وحشي=14",
+    "نعام|النعام=36",
+    "درة=16",
+    "سلحفاة=26",
+    "قراد=8",
+    "أبو بريص|برص=14",
+    "خلد=10",
+    "فأر|جرذ=22",
+    "سنجاب=10",
+    "كلب=14",
+    "قط|قطة=24",
+    "عقاب=18",
+    "شاهين=16",
+    "قطا|القطا=12",
+    "أرنب صحراوي=10",
+    "جمل صحراوي=8"
+  ]
+},
+
+/* ------------------------------------------------------------------ 6 */
+{
+  id: "saudi-fruits",
+  cat: "طبيعة",
+  q: "اذكر فاكهة تُزرع في السعودية",
+  answers: [
+    "عنب|العنب=84",
+    "تمر|التمر|رطب=96",
+    "رمان|الرمان=68",
+    "تين|التين=64",
+    "مانجو|المانجو=72",
+    "برتقال|البرتقال=66",
+    "ليمون|الليمون=62",
+    "بطيخ|البطيخ|حبحب=72",
+    "شمام|الشمام=56",
+    "خوخ|الخوخ=54",
+    "مشمش|المشمش=48",
+    "تفاح|التفاح=44",
+    "كمثرى|الكمثرى=42",
+    "فراولة|الفراولة=52",
+    "باباي|الباباي=46",
+    "جوافة|الجوافة=52",
+    "موز|الموز=56",
+    "أفوكادو|الافوكادو=42",
+    "توت|التوت=42",
+    "تين شوكي|صبار|البرشومي=46",
+    "زيتون|الزيتون=34",
+    "لوز|اللوز=28",
+    "سفرجل|السفرجل=22",
+    "عناب|العناب=26",
+    "كيوي=18",
+    "أناناس|اناناس=14",
+    "جوز الهند=14",
+    "نخل|النخل=60",
+    "حرنكش=12",
+    "عنب أسود=10",
+    "مورينقا=6",
+    "فلفل=14"
+  ]
+},
+
+/* ------------------------------------------------------------------ 7 */
+{
+  id: "saudi-tourism",
+  cat: "سياحة",
+  q: "اذكر مكان سياحي في السعودية",
+  answers: [
+    "العلا|العُلا|AlUla=92",
+    "أبها|ابها|Abha=84",
+    "الطائف|الطايف=76",
+    "جدة التاريخية|البلد|جده التاريخيه=70",
+    "الدرعية|الدرعيه|Diriyah=64",
+    "الرياض|بوليفارد الرياض=66",
+    "الخبر|كورنيش الخبر=62",
+    "حائل=50",
+    "جزر فرسان|فرسان=48",
+    "الشفا=46",
+    "الهدا=42",
+    "القدية=40",
+    "نيوم|NEOM=52",
+    "رجال ألمع|رجال المع=34",
+    "وادي لجب=36",
+    "الأخدود=26",
+    "أملج=30",
+    "رأس الشيخ حميد=24",
+    "جبل الفيل=34",
+    "مدائن صالح|الحِجر|Hegra=56",
+    "جبة|جبه=20",
+    "المتاهة=12",
+    "شاطئ نصف القمر=22",
+    "سودة|السودة=40",
+    "جبل رال=10",
+    "الوجه=20",
+    "ينبع=32",
+    "بحر جدة|كورنيش جدة=54",
+    "البحر الأحمر=64",
+    "القصيم|بريدة=34",
+    "الجموم=8",
+    "حبلة=10",
+    "الخشعة=8",
+    "العقيق=8",
+    "قصر المصمك=18",
+    "برج المملكة=20",
+    "المرجان=8",
+    "شرم أبحر=10",
+    "جازان|جيزان=36",
+    "فيوم=6",
+    "قرية ذي عين|ذي عين=34",
+    "القارة=14",
+    "عيون الأحساء=14",
+    "جبل القارة=14",
+    "أم رجوم=6"
+  ]
+},
+
+/* ------------------------------------------------------------------ 8 */
+{
+  id: "saudi-players",
+  cat: "رياضة",
+  q: "اذكر لاعب في المنتخب السعودي لكرة القدم",
+  answers: [
+    "سالم الدوسري|الدوسري|Salem Al-Dawsari=90",
+    "ماجد عبدالله|ماجد=86",
+    "سامي الجابر|الجابر|Sami Al-Jaber=88",
+    "ياسر القحطاني|القحطاني=86",
+    "محمد الدعيع|الدعيع=78",
+    "سعيد العويران|العويران|Saeed Al-Owairan=72",
+    "محمد نور|نور=76",
+    "نواف العابد|العابد=60",
+    "فهد المولد|المولد=66",
+    "سلمان الفرج|الفرج=66",
+    "محمد كنو|كنو=58",
+    "علي البليهي|البليهي=62",
+    "ناصر الشمراني|الشمراني=48",
+    "تيسير الجاسم|الجاسم=56",
+    "صالح الشهري|الشهري=52",
+    "فراس البريكان|البريكان=46",
+    "عبدالله عطيف=48",
+    "أحمد عطيف=40",
+    "عبدالاله المالكي|المالكي=42",
+    "عبدالعزيز البيشي=36",
+    "هتان باهبري|باهبري=40",
+    "سلطان الغنام|الغنام=40",
+    "أسامة هوساوي|هوساوي=40",
+    "عمر هوساوي=34",
+    "معتز هوساوي=28",
+    "عبدالله الزوري=32",
+    "حسن معاذ=22",
+    "مختار فلاته=20",
+    "أحمد الفقي=14",
+    "فيصل الغامدي=24",
+    "عباس الحسن=18",
+    "حمد اليامي=22",
+    "عبدالرحمن غريب=26",
+    "زيدان=12",
+    "سعد الناصر=10",
+    "علي الحسن=10",
+    "سعود عبدالحميد=34",
+    "عبدالله الحمدان=28",
+    "فيصل المطيري=14",
+    "ريان حمدالله=16",
+    "حسن تمبكتي=26",
+    "عبدالإله العمري=24"
+  ]
+,
+  no: ["ميسي", "رونالدو", "نيمار", "صلاح", "محمد صلاح", "بنزيما"]
+},
+
+/* ------------------------------------------------------------------ 9 */
+{
+  id: "gulf-series",
+  cat: "فن",
+  q: "اذكر مسلسل عربي أو خليجي مشهور",
+  answers: [
+    "طاش ما طاش|طاش=90",
+    "باب الحارة=82",
+    "الأسطورة=34",
+    "خلف خلاف=20",
+    "رشاش=44",
+    "شباب البومب=64",
+    "أبو جانتي|ابو جانتي=52",
+    "خميس بن جمعة=26",
+    "سيلفي=46",
+    "الخراز=16",
+    "الحيالة=18",
+    "منايا=10",
+    "شوفوا الناس=8",
+    "عسى ما شر=24",
+    "سكتم بكتم=34",
+    "عيال منفوحه=22",
+    "دمعة رجل=10",
+    "زمن ماض=8",
+    "قمرة=14",
+    "سامحني=10",
+    "حارة الشيخ=18",
+    "العاصوف=56",
+    "صولجان=12",
+    "شد بلد=10",
+    "على قد الحال=14",
+    "الهامورة=16",
+    "كف وملح=8",
+    "وش تبي تعشى=8",
+    "أهل البلد=10",
+    "زمزم=8",
+    "الكونت=10",
+    "غصون=8",
+    "فرصة ثانية=10",
+    "بين الماضي والحاضر=6",
+    "حنين=8",
+    "أم الحسن=10",
+    "خيوط=6",
+    "تحت المرزاب=6",
+    "الديرة=10",
+    "ليلة خميس=8",
+    "عبدالله السدحان=20",
+    "ناصر القصبي=30"
+  ]
+},
+
+/* ------------------------------------------------------------------ 10 */
+{
+  id: "hot-drinks",
+  cat: "أكل",
+  q: "اذكر مشروب ساخن",
+  answers: [
+    "قهوة|القهوة|قهوة عربية|Coffee=96",
+    "شاي|الشاي|Tea=94",
+    "شاي أخضر|شاي اخضر=72",
+    "شاي بالنعنع|شاي نعناع=76",
+    "كرك|شاي كرك=64",
+    "قهوة تركية=58",
+    "إسبريسو|اسبريسو|Espresso=56",
+    "كابتشينو|Cappuccino=62",
+    "لاتيه|Latte=58",
+    "أمريكانو|امريكانو=46",
+    "موكا|Mocha=40",
+    "هوت شوكليت|شوكولاتة ساخنة=44",
+    "زنجبيل|شاي زنجبيل=38",
+    "حلبة=22",
+    "يانسون=26",
+    "بابونج|شاي بابونج=30",
+    "مرمية|شاي مريمي=24",
+    "شاي أسود=40",
+    "شاي أحمر=36",
+    "سحلب|السحلب=34",
+    "قرفة|شاي قرفة=28",
+    "كركديه|شاي كركديه=26",
+    "زعتر|شاي زعتر=24",
+    "حبة البركة=14",
+    "قرنفل=14",
+    "هيل|شاي هيل=30",
+    "قهوة سعودية=54",
+    "قهوة سادة=20",
+    "شاي حليب=44",
+    "ماتشا|Matcha=24",
+    "شاي أخضر بالنعنع=28",
+    "مشروب الشعير=14",
+    "قهوة مختصة=16",
+    "شاي كرك سادة=12",
+    "حليب دافئ|حليب ساخن=18",
+    "نسكافيه|Nescafe=30",
+    "شاي مثلج=10",
+    "عصير ساخن=6"
+  ]
+},
+
+/* ------------------------------------------------------------------ 11 */
+{
+  id: "eastern-cities",
+  cat: "جغرافيا",
+  q: "اذكر مدينة أو محافظة في المنطقة الشرقية",
+  answers: [
+    "الدمام|الدمّام|Dammam=94",
+    "الخبر|Khobar=90",
+    "الأحساء|الهفوف|الاحساء=78",
+    "الظهران|Dhahran=74",
+    "الجبيل|Jubail=72",
+    "القطيف=70",
+    "حفر الباطن=56",
+    "بقيق|البقيق=40",
+    "رأس تنورة|راس تنوره=38",
+    "سيهات|سيحات=34",
+    "صفوى|الصفوى=30",
+    "العيون=28",
+    "تاروت|جزيرة تاروت=32",
+    "سنابس=14",
+    "العوامية|العواميه=20",
+    "القديح=18",
+    "الجش=12",
+    "الملاحة=10",
+    "سلوى=10",
+    "الخفجي=30",
+    "الرفيعة=8",
+    "النعيرية|النعيريه=20",
+    "قرية العليا=16",
+    "الصرار=8",
+    "المبرز|المبرّز=42",
+    "الهفوف=54",
+    "العقير=24",
+    "الشعيبة=10",
+    "اللصافة=6",
+    "أم الساهك=8",
+    "اللؤلؤة=6",
+    "العضيلية=8",
+    "شاطئ العزيزية=10",
+    "الجبيل الصناعية=14",
+    "الفردوس=6",
+    "الرويحة=6",
+    "يبرين=9",
+    "المنصورة=8",
+    "الجفر=6"
+  ]
+,
+  no: ["جدة", "مكة", "الرياض", "أبها", "المدينة", "بريدة", "حائل", "تبوك", "نجران", "جازان", "الطائف"]
+},
+
+/* ------------------------------------------------------------------ 12 */
+{
+  id: "hijaz-cities",
+  cat: "جغرافيا",
+  q: "اذكر مدينة في الحجاز أو المنطقة الغربية",
+  answers: [
+    "مكة|مكه|Makkah|Mecca=96",
+    "المدينة|المدينه المنوره|Medina=94",
+    "جدة|جده|Jeddah=95",
+    "الطائف|الطايف=84",
+    "ينبع=70",
+    "رابغ=44",
+    "بدر=38",
+    "خيبر=32",
+    "المهد=20",
+    "الليث=42",
+    "القنفذة|القنفذه=44",
+    "رنية=16",
+    "العرضيات=10",
+    "الجموم=22",
+    "الكامل=10",
+    "خليص=18",
+    "المظيلف=10",
+    "عسفان=12",
+    "النوارية=8",
+    "الزيمة=14",
+    "بحرة=12",
+    "أضم=10",
+    "الشفا=20",
+    "الهدا=20",
+    "تربة=10",
+    "الخرمة=16",
+    "العلا=60",
+    "ضباء=24",
+    "أملج=22",
+    "الوجه=20",
+    "الصويري=6",
+    "السويرقية=6",
+    "حبونا=6",
+    "القرية=8",
+    "الشعراء=6",
+    "الرايس=6",
+    "الفرع=6",
+    "الغالة=6",
+    "هدية=6",
+    "طلال=5"
+  ]
+,
+  no: ["الدمام", "الخبر", "أبها", "بريدة", "حائل", "تبوك", "نجران", "جازان", "الرياض", "الجبيل", "سكاكا", "عرعر"]
+},
+
+/* ------------------------------------------------------------------ 13 */
+{
+  id: "north-cities",
+  cat: "جغرافيا",
+  q: "اذكر مدينة في شمال السعودية",
+  answers: [
+    "تبوك|Tabuk=90",
+    "حائل|Hail=84",
+    "الجوف|سكاكا|القريات=76",
+    "عرعر|Arar=70",
+    "رفحاء=46",
+    "طريف=38",
+    "دومة الجندل=32",
+    "القريات=44",
+    "سكاكا=56",
+    "العويقيلة=14",
+    "حقل=26",
+    "ضباء=24",
+    "الوجه=22",
+    "أملج=20",
+    "بقعاء=18",
+    "تيماء=30",
+    "خيبر=26",
+    "العلا=54",
+    "شنان=8",
+    "الشملي=8",
+    "موقق=8",
+    "جبة=14",
+    "النعيرية=12",
+    "الصوير=6",
+    "الفويلق=6",
+    "الحديثة=10",
+    "الشقيق=6",
+    "القصيبة=6",
+    "الطوير=6",
+    "القيصومة=8",
+    "الرقعي=6",
+    "العجيرية=5",
+    "الشعراء=6",
+    "القرية العليا=8",
+    "طبرجل=20",
+    "بسيطاء=6",
+    "زليلة=5",
+    "النبك=6",
+    "علقان=5",
+    "المويلح=12"
+  ]
+,
+  no: ["الرياض", "جدة", "الدمام", "أبها", "نجران", "جازان", "مكة", "المدينة", "الطائف"]
+},
+
+/* ------------------------------------------------------------------ 14 */
+{
+  id: "south-cities",
+  cat: "جغرافيا",
+  q: "اذكر مدينة في جنوب السعودية",
+  answers: [
+    "أبها|ابها|Abha=94",
+    "خميس مشيط=86",
+    "جازان|جيزان=84",
+    "نجران=80",
+    "الباحة|الباحه=76",
+    "بيشة|بيشه=66",
+    "الظهران الجنوب=30",
+    "محايل عسير|محايل=48",
+    "صبيا=42",
+    "أبو عريش|ابو عريش=38",
+    "رجال ألمع=32",
+    "النماص=40",
+    "تنومة=30",
+    "بلقرن=22",
+    "المجاردة=24",
+    "بارق=24",
+    "البرك=22",
+    "الحريضة=16",
+    "القحمة=16",
+    "شرورة=34",
+    "الوديعة=14",
+    "حرض=10",
+    "الخوبة=12",
+    "الطوال=10",
+    "صامطة=20",
+    "أحد المسارحة=18",
+    "العيدابي=10",
+    "فيفا=14",
+    "الحرجة=10",
+    "تثليث=18",
+    "وادي الدواسر=30",
+    "السليل=16",
+    "الأفلاج=14",
+    "المضة=6",
+    "الربوعة=6",
+    "الطفيل=6",
+    "الشقيق=10",
+    "الدرب=12",
+    "العارضة=14"
+  ]
+,
+  no: ["الرياض", "جدة", "الدمام", "تبوك", "حائل", "بريدة", "مكة", "المدينة", "الطائف", "الخبر"]
+},
+
+/* ------------------------------------------------------------------ 15 */
+{
+  id: "saudi-mountains",
+  cat: "طبيعة",
+  q: "اذكر جبل في السعودية",
+  answers: [
+    "جبل السودة|السودة=76",
+    "جبل فيفا|فيفا=52",
+    "جبل طويق|طويق=70",
+    "جبل أحد|جبل احد=60",
+    "جبل النور=66",
+    "جبل ثور=50",
+    "جبل عمر=30",
+    "شعيب=8",
+    "جبل رال=10",
+    "جبل قارة=30",
+    "جبل الفيل=46",
+    "جبل ألمع=18",
+    "جبال عسير|جبال السروات|السروات=58",
+    "جبل شمر=24",
+    "جبل أجأ|أجأ=40",
+    "جبل سلمى|سلمى=36",
+    "جبل اللوز=42",
+    "جبل حسمي=14",
+    "جبل ثهلان=20",
+    "جبل خندمة=18",
+    "جبل حضن=16",
+    "جبل ورشان=8",
+    "جبل الصفا والمروة=20",
+    "جبل الرحمة|عرفات=34",
+    "جبل الكعبة=10",
+    "جبل المروة=10",
+    "جبال فيفاء=30",
+    "جبل ضرم=8",
+    "جبل الأعوج=8",
+    "جبل الهدا=14",
+    "جبل الشفا=16",
+    "جبل الجن=10",
+    "جبل ام سنمان=10",
+    "جبل سودة=20",
+    "جبل الوعر=6",
+    "جبل الحمراء=6",
+    "جبل المحرق=6",
+    "جبل طمية=8"
+  ]
+},
+
+/* ------------------------------------------------------------------ 16 */
+{
+  id: "date-types",
+  cat: "أكل",
+  q: "اذكر نوع تمر",
+  answers: [
+    "سكري|السكري=90",
+    "عجوة|العجوة=82",
+    "خلاص|الخلاص=76",
+    "صقعي=52",
+    "نبتة علي=40",
+    "برني|البرني=60",
+    "شيشي=30",
+    "رزيز=14",
+    "صفري=34",
+    "حلوة=18",
+    "مجول|المجول=70",
+    "شقرا=20",
+    "ربيعة=12",
+    "خضري=26",
+    "مكتومي=16",
+    "نبتة سيف=24",
+    "حساوي=18",
+    "دقل=6",
+    "برحي=24",
+    "زهدي=20",
+    "حلا=10",
+    "أم رحيم=16",
+    "عنب=8",
+    "خنيزي=32",
+    "غر=24",
+    "تناجيب=6",
+    "مسكاني=12",
+    "حمراء=8",
+    "سويدي=10",
+    "شهل=8",
+    "يابس=6",
+    "رطب=20",
+    "حيس=8",
+    "بريم=10",
+    "خضر=12",
+    "سكرة=14",
+    "عسيلة=10",
+    "مبروم=6",
+    "حجازي=10",
+    "جاوي=6"
+  ]
+},
+
+/* ------------------------------------------------------------------ 17 */
+{
+  id: "saudi-singers",
+  cat: "فن",
+  q: "اذكر فنان أو مطرب خليجي أو سعودي مشهور",
+  answers: [
+    "محمد عبده=96",
+    "طلال مداح=86",
+    "عبادي الجوهر|عبادي=88",
+    "رابح صقر|رابح=76",
+    "خالد عبدالرحمن=80",
+    "عبدالمجيد عبدالله|عبدالمجيد=78",
+    "فهد بن سعيد=30",
+    "سلامة=20",
+    "بدر بن عبدالمحسن=50",
+    "أحمد فتحي=10",
+    "حسين الجسمي=20",
+    "محمد راشد=16",
+    "ريان=10",
+    "زينة عماد=8",
+    "داليا مبارك=12",
+    "أنغام=10",
+    "عبدالله الرويشد=36",
+    "نوال الكويتية=30",
+    "ميحد حمد=24",
+    "علي بن محمد=26",
+    "فهد الكبيسي=22",
+    "مشعل=10",
+    "تركي=14",
+    "بدر=10",
+    "ياسر؟=6",
+    "أصالة=12",
+    "كاظم الساهر=24",
+    "ملحم زين=10",
+    "الشامي=8",
+    "توفيق=6",
+    "أحمد الهرمي=10",
+    "عبدالرحمن محمد=16",
+    "سعود أبو سلطان=10",
+    "منصور=8",
+    "وليد الشامي=10",
+    "مروان خوري=8",
+    "فلاح=6"
+  ]
+},
+
+/* ------------------------------------------------------------------ 18 */
+{
+  id: "travel-destinations",
+  cat: "سفر",
+  q: "اذكر دولة يسافر لها السعوديين عادة",
+  answers: [
+    "الإمارات|الامارات|دبي|UAE=96",
+    "مصر=88",
+    "تركيا|Turkey=92",
+    "البحرين=90",
+    "الكويت=82",
+    "قطر|الدوحة=76",
+    "الأردن|الاردن=70",
+    "لبنان=62",
+    "المغرب=66",
+    "ماليزيا=70",
+    "إندونيسيا|اندونيسيا=64",
+    "تايلند|تايلاند=62",
+    "بريطانيا|لندن=72",
+    "فرنسا|باريس=66",
+    "أمريكا|امريكا=56",
+    "ألمانيا=50",
+    "إسبانيا|اسبانيا=48",
+    "إيطاليا|ايطاليا=46",
+    "اليونان=34",
+    "جورجيا=46",
+    "أذربيجان|اذربيجان=52",
+    "البوسنة=44",
+    "عمان|سلطنة عمان=64",
+    "اليمن=22",
+    "السودان=16",
+    "تونس=44",
+    "الجزائر=18",
+    "روسيا=34",
+    "الصين=40",
+    "اليابان=44",
+    "كوريا=36",
+    "أستراليا|استراليا=30",
+    "كندا=28",
+    "سويسرا=42",
+    "هولندا=24",
+    "النمسا=30",
+    "الفيليبين|الفلبين=32",
+    "الهند=40",
+    "باكستان=20",
+    "أوكرانيا=8"
+  ]
+},
+
+/* ------------------------------------------------------------------ 19 */
+{
+  id: "redsea-creatures",
+  cat: "طبيعة",
+  q: "اذكر كائن بحري يعيش في البحر الأحمر",
+  answers: [
+    "سمك|السمك=90",
+    "شعاب مرجانية|مرجان=82",
+    "قرش|القرش|Shark=80",
+    "دولفين|الدولفين=82",
+    "سلحفاة بحرية|السلحفاة=66",
+    "أخطبوط|اخطبوط=58",
+    "نجم البحر|نجمة البحر=52",
+    "قنديل البحر|قنديل=50",
+    "جمبري|روبيان=62",
+    "كابوريا|سلطعون|سرطان البحر=52",
+    "حبار|الحبار=44",
+    "سمكة مهرج|مهرج=40",
+    "باراكودا|البراكودا=36",
+    "باربونيا=26",
+    "أسد البحر=30",
+    "خراف البحر|الأطوم|dugong=30",
+    "سمك السيف=28",
+    "سمك القمر=20",
+    "شفنين|رقيطة=34",
+    "إسفنج|اسفنج=26",
+    "محارة|محار=30",
+    "حلزون=18",
+    "سمكة parrotfish؟|سمكة ببغاء=22",
+    "أنقليس=16",
+    "سمكة نابليون=30",
+    "سمكة الهامور|هامور=46",
+    "كنعد|الكنعد=42",
+    "شعور=24",
+    "بوري=26",
+    "قريدس=18",
+    "لسان=16",
+    "سمكة البالون=18",
+    "قرش الحوت=16",
+    "دودة البحر=8",
+    "طحالب|الطحالب=24",
+    "عشب بحري=16",
+    "شقائق النعمان البحرية=20",
+    "قنفذ بحري=18",
+    "خيار البحر=16",
+    "سمكة الأنبوب=8"
+  ]
+},
+
+/* ------------------------------------------------------------------ 20 */
+{
+  id: "arab-teams",
+  cat: "رياضة",
+  q: "اذكر منتخب عربي لكرة القدم",
+  answers: [
+    "السعودية|منتخب السعودية=96",
+    "مصر|منتخب مصر=92",
+    "المغرب|منتخب المغرب=90",
+    "الجزائر|منتخب الجزائر=84",
+    "تونس|منتخب تونس=84",
+    "العراق|منتخب العراق=82",
+    "الأردن|الاردن=76",
+    "الإمارات|الامارات=76",
+    "قطر|منتخب قطر=78",
+    "الكويت|منتخب الكويت=74",
+    "البحرين|منتخب البحرين=70",
+    "عمان|منتخب عمان=72",
+    "لبنان|منتخب لبنان=60",
+    "سوريا|منتخب سوريا=64",
+    "فلسطين|منتخب فلسطين=66",
+    "ليبيا|منتخب ليبيا=54",
+    "السودان|منتخب السودان=50",
+    "اليمن|منتخب اليمن=52",
+    "موريتانيا|منتخب موريتانيا=36",
+    "الصومال=24",
+    "جيبوتي=16",
+    "جزر القمر=18",
+    "الاحساء=6"
+  ]
+},
+
+/* ------------------------------------------------------------------ 21 */
+{
+  id: "saudi-desserts",
+  cat: "أكل",
+  q: "اذكر حلى أو حلوى سعودية",
+  answers: [
+    "لقيمات|اللقيمات=88",
+    "كليجا|الكليجا=74",
+    "بسبوسة=76",
+    "معمول=54",
+    "كنافة=48",
+    "أم علي=40",
+    "مهلبية=46",
+    "حنيني=44",
+    "معصوب=40",
+    "مرصوص=14",
+    "حلاوة شمسية=20",
+    "تمر|التمر=70",
+    "حيس=14",
+    "ثريد=12",
+    "غريبة|الغريبة=52",
+    "بيتفور=30",
+    "شوكولاتة=36",
+    "كيك=40",
+    "دونات=26",
+    "كنافة نابلسية=22",
+    "قطايف=34",
+    "زلابية=32",
+    "بلح الشام=26",
+    "كريمة=20",
+    "رز بلبن|رز بلب=38",
+    "مهلبية قشطة=18",
+    "بسكويت=24",
+    "حلوى الطحينة=22",
+    "أم كباية=8",
+    "مصابيب=16",
+    "ساقو=10",
+    "عصيدة=20",
+    "دبيازة=8",
+    "بخور=6",
+    "وافل=16",
+    "كريم كراميل=20",
+    "تشيز كيك=24",
+    "حلاوة الجبن=14",
+    "سمسمية=16",
+    "مربى=10"
+  ]
+},
+
+/* ------------------------------------------------------------------ 22 */
+{
+  id: "league-stars",
+  cat: "رياضة",
+  q: "اذكر لاعب أجنبي مشهور لعب في الدوري السعودي",
+  answers: [
+    "كريستيانو رونالدو|رونالدو|Ronaldo=98",
+    "نيمار|Neymar=92",
+    "بنزيما|Benzema=88",
+    "ماني|ساديو ماني|Mané=76",
+    "مايكل أوليفيرا=60",
+    "كانتي|N'Golo Kanté=74",
+    "فابينيو=52",
+    "روبن نيفيز|نيفيز=60",
+    "كوليبالي=46",
+    "ميتروفيتش|Mitrovic=70",
+    "مالكوم=44",
+    "لاپورت|لابورت=38",
+    "كانسيلو=42",
+    "أوباميانغ=34",
+    "دييغو كوستا=30",
+    "إيفان توني=36",
+    "دوران=22",
+    "ديابي=38",
+    "جوتا=34",
+    "سايس=24",
+    "بلال=16",
+    "فيرمينو|Firmino=52",
+    "كاراسكو=34",
+    "كادش=20",
+    "شيك=26",
+    "غالي=14",
+    "سيرجيو راموس=36",
+    "ايدير=12",
+    "غوميز=18",
+    "ألكسندر ميتروفيتش=40",
+    "ميراندا=14",
+    "بونو=52",
+    "إدواردو=12",
+    "فيتينيو=20",
+    "خايمي=16",
+    "روجر=10",
+    "سيرجي=12",
+    "جابرييل=14",
+    "لويز=12",
+    "دانييلو=14"
+  ]
+,
+  no: ["ميسي", "صلاح", "محمد صلاح"]
+},
+
+/* ------------------------------------------------------------------ 23 */
+{
+  id: "spices-perfume",
+  cat: "ثقافة",
+  q: "اذكر بهار أو عطر أو بخور معروف في السعودية",
+  answers: [
+    "عود|العود=94",
+    "مسك|المسك=84",
+    "عنبر|العنبر=60",
+    "زعفران|الزعفران=78",
+    "هيل|الهيل=82",
+    "قرفة|القرفة=76",
+    "كمون|الكمون=74",
+    "كزبرة|الكزبرة=72",
+    "فلفل أسود|الفلفل الأسود=70",
+    "كركم|الكركم=66",
+    "زنجبيل|الزنجبيل=62",
+    "قرنفل|القرنفل=56",
+    "دارسين=30",
+    "لومي|اللومي=48",
+    "بهار مشكل|البهارات=64",
+    "شمر=24",
+    "يانسون=26",
+    "حبة البركة=22",
+    "سمسم|السمسم=34",
+    "ورد|الورد الطائفي|الورد=70",
+    "مخلط|المخلط=50",
+    "صندل|الصندل=44",
+    "ريحان|الريحان=38",
+    "نعنع=20",
+    "خزامى|الخزامى=42",
+    "شيبة=16",
+    "جاوي=18",
+    "حناء|الحناء=46",
+    "زباد=8",
+    "مستكة|المستكة=24",
+    "جوزة الطيب=28",
+    "سماق=30",
+    "شطة|الشطة=34",
+    "ليمون أسود=16",
+    "حبة حلوة=12",
+    "مندي بهار=10",
+    "ظفرة=6",
+    "ريحة=6",
+    "عنبر أشهب=8",
+    "عود كمبودي=14"
+  ]
+},
+
+/* ------------------------------------------------------------------ 24 */
+{
+  id: "saudi-tribes",
+  cat: "ثقافة",
+  q: "اذكر قبيلة سعودية",
+  answers: [
+    "عتيبة|العتيبي=92",
+    "القحطاني|قحطان=88",
+    "شمر=84",
+    "عنزة|العنزي=82",
+    "الدوسري|الدواسر=86",
+    "الحربي|حرب=80",
+    "مطير=78",
+    "الشمري=50",
+    "الغامدي|غامد=76",
+    "الزهراني|زهران=74",
+    "العمري=44",
+    "القرني|قرن=40",
+    "الشهري=52",
+    "العسيري|عسير=58",
+    "الحارثي|الحارث=54",
+    "الجهني|جهينة=56",
+    "العتيبي=70",
+    "السهلي=30",
+    "الرشيدي=32",
+    "العجمي=24",
+    "الربيعة=16",
+    "السبيعي|سبيع=52",
+    "العنزي=60",
+    "الظفير=30",
+    "الحويطي=18",
+    "البقمي|بقوم=50",
+    "البلوي|بلي=56",
+    "الرشايدة=12",
+    "الشرارات=10",
+    "الحمادين=8",
+    "المناصير=8",
+    "الصواعد=8",
+    "البدور=8",
+    "اليامي|يام=48",
+    "الكلبي=14",
+    "الأنصاري=18",
+    "الخالدي=22",
+    "الجابري=16",
+    "السلامي=14"
+  ]
+},
+
+/* ------------------------------------------------------------------ 25 */
+{
+  id: "arab-poets",
+  cat: "ثقافة",
+  q: "اذكر شاعر عربي أو سعودي مشهور",
+  answers: [
+    "المتنبي=88",
+    "أحمد شوقي|احمد شوقي=84",
+    "نزار قباني=86",
+    "محمود درويش=82",
+    "بدر شاكر السياب=62",
+    "الجواهري=52",
+    "أبو نواس|ابو نواس=78",
+    "امرؤ القيس=76",
+    "عنترة بن شداد|عنترة=78",
+    "زهير بن أبي سلمى=54",
+    "النابغة=44",
+    "جرير=58",
+    "الفرزدق=56",
+    "المعري|أبو العلاء المعري=60",
+    "حافظ إبراهيم=58",
+    "إيليا أبو ماضي=56",
+    "جبران خليل جبران=64",
+    "أمل دنقل=36",
+    "بدر بن عبدالمحسن|الأمير بدر=76",
+    "الأمير خالد الفيصل|خالد الفيصل=72",
+    "محمد عبدالله البردوني=30",
+    "الأعشى=30",
+    "طرفة بن العبد=34",
+    "لبيد=26",
+    "الشريف الرضي=24",
+    "ابن زيدون=38",
+    "ولادة بنت المستكفي=18",
+    "ابن الرومي=40",
+    "البحتري=48",
+    "أبو تمام|ابو تمام=50",
+    "صلاح جاهين=32",
+    "فهد العسكر=16",
+    "حمد الحجي=14",
+    "سعد علوش=22",
+    "خالد السالم=10",
+    "سليمان العيسى=12",
+    "مظفر النواب=22",
+    "عبدالرحمن الأبنودي=26",
+    "راشد الخلاوي=14"
+  ]
+},
+
+/* ------------------------------------------------------------------ 26 */
+{
+  id: "arab-footballers",
+  cat: "رياضة",
+  q: "اذكر لاعب كرة عربي مشهور",
+  answers: [
+    "محمد صلاح|صلاح|Salah=96",
+    "حكيم زياش|زياش=78",
+    "أشرف حكيمي|حكيمي=80",
+    "رياض محرز|محرز=82",
+    "ساديو ماني=40",
+    "ياسين بونو|بونو=70",
+    "سفيان أمرابط=54",
+    "أيمن يحيى=24",
+    "حسن معاذ=16",
+    "عمر مرموش|مرموش=72",
+    "محمود تريزيجيه=46",
+    "أحمد حجازي=38",
+    "محمد النني=44",
+    "عمر جابر=16",
+    "أيمن حسين=28",
+    "ياسر القحطاني=50",
+    "سالم الدوسري=52",
+    "سعود عبدالحميد=34",
+    "علي البليهي=30",
+    "أكرم عفيف|عفيف=62",
+    "المعز علي|المعز=58",
+    "عبدالله السعيد=30",
+    "يوسف المساكني=26",
+    "وهبي الخزري=28",
+    "عبدالمؤمن جابو=14",
+    "بغداد بونجاح|بونجاح=40",
+    "سفيان فيغولي=30",
+    "إسلام سليماني=26",
+    "حسام غالي=24",
+    "محمد أبو تريكة|أبو تريكة=66",
+    "عمرو زكي=22",
+    "هيثم طمبل=10",
+    "سعد الشهري=20",
+    "نواف العابد=26",
+    "فيصل الغامدي=14",
+    "سامي الجابر=44",
+    "ماجد عبدالله=40",
+    "رابح ماجر=20",
+    "الحاج ضيوف=18",
+    "سالم الهاجري=10"
+  ]
+},
+
+/* ------------------------------------------------------------------ 27 */
+{
+  id: "coffee-tea",
+  cat: "أكل",
+  q: "اذكر نوع قهوة أو شاي",
+  answers: [
+    "قهوة عربية|القهوة العربية=92",
+    "شاي أحمر|الشاي=90",
+    "شاي أخضر=78",
+    "قهوة تركية=64",
+    "إسبريسو=68",
+    "كابتشينو=74",
+    "لاتيه=70",
+    "أمريكانو=60",
+    "موكا=52",
+    "ماكياتو=44",
+    "فرابيه=30",
+    "آيس لاتيه=36",
+    "قهوة سعودية=60",
+    "قهوة مختصة=34",
+    "قهوة سوداء=28",
+    "قهوة بالحليب=42",
+    "شاي كرك=66",
+    "شاي بالنعنع=72",
+    "شاي أخضر بالنعنع=44",
+    "شاي مثلج=38",
+    "شاي فاخر=14",
+    "شاي باكستاني=26",
+    "شاي سيلاني=24",
+    "شاي هندي=22",
+    "شاي أسود=40",
+    "قهوة فرنسية=24",
+    "قهوة إيطالية=20",
+    "قهوة كولومبية=26",
+    "قهوة إثيوبية=22",
+    "قهوة يمنية=30",
+    "ماتشا=30",
+    "شاي أولونغ=14",
+    "شاي أبيض=16",
+    "شاي بالحليب=40",
+    "قهوة بالهيل=46",
+    "قهوة بالزعفران=26",
+    "بلاك كوفي=20",
+    "شاي مورينجا=12",
+    "قهوة باردة=18",
+    "شاي أخضر بالليمون=18"
+  ]
+},
+
+/* ------------------------------------------------------------------ 28 */
+{
+  id: "saudi-big-cities",
+  cat: "جغرافيا",
+  q: "اذكر مدينة سعودية كبيرة أو مشهورة",
+  answers: [
+    "الرياض=98",
+    "جدة|جده=97",
+    "مكة|مكه=95",
+    "المدينة المنورة|المدينه=92",
+    "الدمام=88",
+    "الخبر=82",
+    "الطائف=78",
+    "أبها|ابها=78",
+    "بريدة=74",
+    "تبوك=76",
+    "حائل=74",
+    "الجبيل=66",
+    "الأحساء|الهفوف=70",
+    "خميس مشيط=68",
+    "نجران=62",
+    "جازان|جيزان=64",
+    "ينبع=60",
+    "الظهران=58",
+    "القطيف=54",
+    "حفر الباطن=52",
+    "سكاكا=46",
+    "عرعر=44",
+    "الباحة=48",
+    "القريات=40",
+    "بيشة=40",
+    "العلا=56",
+    "الخرج=46",
+    "المجمعة=36",
+    "الزلفي=32",
+    "وادي الدواسر=30",
+    "رابغ=28",
+    "الليث=26",
+    "صبيا=26",
+    "شرورة=24",
+    "رفحاء=22",
+    "تيماء=22",
+    "محايل=24",
+    "النماص=22",
+    "الدوادمي=32",
+    "عفيف=24",
+    "شقراء=22",
+    "حوطة بني تميم=12"
+  ]
+}
+
+
+,
+
+/* ------------------------------------------------------------------ 29 */
+{
+  id: "central-cities",
+  cat: "جغرافيا",
+  q: "اذكر مدينة أو محافظة في منطقة الرياض أو وسط السعودية",
+  answers: [
+    "الرياض=97",
+    "الخرج=76",
+    "المجمعة=64",
+    "الزلفي=60",
+    "الدوادمي=62",
+    "شقراء=52",
+    "وادي الدواسر=54",
+    "الأفلاج=44",
+    "السليل=42",
+    "حوطة بني تميم=38",
+    "عفيف=46",
+    "الغاط=38",
+    "ثادق=34",
+    "حريملاء=36",
+    "مرات=28",
+    "ضرما=30",
+    "المزاحمية=40",
+    "الدرعية=58",
+    "العيينة=24",
+    "جبيلة=18",
+    "الرياض الخضراء=20",
+    "الرين=22",
+    "البجادية=14",
+    "نفي=12",
+    "القويعية=36",
+    "الشماسية?=20",
+    "الخماسين?=10",
+    "لبخة?=8",
+    "البرة?=16",
+    "الوسيطاء?=10",
+    "الرويضة?=10",
+    "البدائع?=26",
+    "بريدة=58",
+    "عنيزة=52",
+    "الرس=44",
+    "البكيرية=40",
+    "المذنب=36",
+    "رياض الخبراء=30",
+    "الشماسية=24",
+    "عيون الجواء=26",
+    "الأسياح=18",
+    "ضرية?=16",
+    "أبانات?=8",
+    "الخبراء?=12",
+    "الهلالية?=8",
+    "القصب?=10",
+    "شرورة?=10",
+    "نعام?=8",
+    "الحريق?=12",
+    "السيح?=14",
+    "المعضمية?=8",
+    "هلوان?=6",
+    "الحائر?=10",
+    "العمارية?=8",
+    "العودة?=8",
+    "الشرفية?=6",
+    "حوطة سدير=24",
+    "جلاجل=20",
+    "تمير=18",
+    "الروضة?=16",
+    "عشيرة?=10",
+    "سدير?=18",
+    "المحمل?=8",
+    "الخطامة?=8",
+    "أشيقر=12",
+    "الجنيفي?=6"
+  
+  ]
+,
+  no: ["جدة", "الدمام", "أبها", "مكة", "المدينة", "تبوك", "حائل", "جازان", "نجران", "الخبر"]
+},
+
+/* ------------------------------------------------------------------ 30 */
+{
+  id: "arabic-foods",
+  cat: "أكل",
+  q: "اذكر أكلة عربية مشهورة",
+  answers: [
+    "شاورما=92",
+    "فلافل|falafel|Falafel=88",
+    "حمص=86",
+    "متبل=72",
+    "تبولة=78",
+    "فتوش=74",
+    "كباب=84",
+    "كبة=70",
+    "ورق عنب=76",
+    "ملوخية=78",
+    "مسخن=56",
+    "منسف=62",
+    "كسكس=74",
+    "طاجين=66",
+    "برياني=72",
+    "مندي=70",
+    "كبسة=76",
+    "falafel=6",
+    "بامية=54",
+    "فول مدمس=72",
+    "طعمية=68",
+    "بابا غنوج=58",
+    "شكشوكة=54",
+    "مقلوبة=52",
+    "مجدرة=50",
+    "مسقعة=46",
+    "كشري=58",
+    "فتة=44",
+    "حمام محشي=40",
+    "محشي=56",
+    "كوارع=22",
+    "فسيخ=30",
+    "رز بخاري=48",
+    "مضغوط=44",
+    "هريس=38",
+    "ثريد=40",
+    "مقلوبة دجاج=26",
+    "صيادية=32",
+    "سمك مشوي=42",
+    "كبدة=36",
+    "شكشوكة بيض=20",
+    "معصوب=26",
+    "عريكة=30",
+    "جريش=32",
+    "مطازيز=22",
+    "شاورما دجاج=34",
+    "شاورما لحم=28",
+    "برجر?=18",
+    "بيتزا?=16",
+    "معكرونة?=14",
+    "شوربة عدس=36",
+    "شوربة فريك?=16",
+    "كنافة=44",
+    "بقلاوة=48",
+    "بسبوسة=44",
+    "حلاوة الجبن=24",
+    "قطايف=36",
+    "مهلبية=30",
+    "لقيمات=34",
+    "معمول=30",
+    "كليجا=22",
+    "مسخن دجاج=16",
+    "منسف أردني=18",
+    "طاجين دجاج=18"
+  
+  ]
+},
+
+/* ------------------------------------------------------------------ 31 */
+{
+  id: "european-countries",
+  cat: "عالمي",
+  q: "اذكر دولة أوروبية",
+  answers: [
+    "فرنسا=94",
+    "إيطاليا|ايطاليا=92",
+    "إسبانيا|اسبانيا=90",
+    "ألمانيا|المانيا=92",
+    "بريطانيا|إنجلترا|انجلترا=93",
+    "تركيا=80",
+    "هولندا=84",
+    "بلجيكا=80",
+    "سويسرا=86",
+    "النمسا=78",
+    "السويد=78",
+    "النرويج=74",
+    "الدنمارك=72",
+    "فنلندا=70",
+    "البرتغال=78",
+    "اليونان=82",
+    "بولندا=66",
+    "أوكرانيا|اوكرانيا=60",
+    "روسيا=78",
+    "أيرلندا|ايرلندا=60",
+    "اسكتلندا=62",
+    "ويلز=44",
+    "أيسلندا|ايسلندا=52",
+    "المجر=52",
+    "التشيك|التشيك=54",
+    "سلوفاكيا=40",
+    "رومانيا=52",
+    "بلغاريا=50",
+    "صربيا=44",
+    "كرواتيا=54",
+    "سلوفينيا=36",
+    "ألبانيا|البانيا=44",
+    "مقدونيا=30",
+    "البوسنة=38",
+    "الجبل الأسود=24",
+    "قبرص=36",
+    "مالطا=30",
+    "لوكسمبورغ=28",
+    "موناكو=32",
+    "أندورا|اندورا=20",
+    "ليتوانيا=22",
+    "لاتفيا=22",
+    "إستونيا|استونيا=24",
+    "بيلاروسيا=26",
+    "مولدوفا=18",
+    "أرمينيا|ارمينيا=28",
+    "جورجيا=36",
+    "أذربيجان|اذربيجان=38",
+    "كوسوفو=18",
+    "الفاتيكان=24",
+    "سان مارينو=12",
+    "ليختنشتاين=10"
+  
+  ]
+},
+
+/* ------------------------------------------------------------------ 32 */
+{
+  id: "boys-names",
+  cat: "ثقافة",
+  q: "اذكر اسم ولد عربي أو سعودي",
+  answers: [
+    "محمد=98",
+    "عبدالله|عبد الله=96",
+    "أحمد|احمد=93",
+    "علي=92",
+    "خالد=92",
+    "فهد=90",
+    "سلطان=88",
+    "سعود=88",
+    "عبدالعزيز=90",
+    "فيصل=88",
+    "ناصر=82",
+    "ماجد=82",
+    "سالم=80",
+    "صالح=80",
+    "عمر=86",
+    "سعد=84",
+    "يوسف=82",
+    "إبراهيم|ابراهيم=78",
+    "حسن=78",
+    "حسين=76",
+    "زياد=72",
+    "ريان=70",
+    "طلال=70",
+    "بندر=74",
+    "مشعل=66",
+    "تركي=78",
+    "نواف=72",
+    "مازن=62",
+    "وليد=68",
+    "منصور=72",
+    "بدر=70",
+    "هاني=58",
+    "أيمن|ايمن=60",
+    "أنس|انس=58",
+    "مروان=60",
+    "كريم=54",
+    "أمين|امين=56",
+    "حمزة|حمزه=66",
+    "معاذ=54",
+    "بلال=56",
+    "سليمان=66",
+    "إسماعيل|اسماعيل=52",
+    "ياسر=64",
+    "عادل=62",
+    "سامي=62",
+    "عصام=44",
+    "راشد=56",
+    "سيف=52",
+    "راكان=58",
+    "ثامر=40",
+    "عبدالرحمن=80",
+    "عبدالمجيد=54",
+    "مهند=48",
+    "تامر=36",
+    "جاسر=34",
+    "حمود=40",
+    "نايف=60",
+    "سيف الدين=20",
+    "متعب=52",
+    "رياض=40"
+  
+  ]
+},
+
+/* ------------------------------------------------------------------ 33 */
+{
+  id: "girls-names",
+  cat: "ثقافة",
+  q: "اذكر اسم بنت عربي أو سعودي",
+  answers: [
+    "نورة|نوره=93",
+    "سارة|ساره=94",
+    "فاطمة|فاطمه=92",
+    "مريم=90",
+    "هيا=86",
+    "لمى=82",
+    "ريم=84",
+    "دانة|دانه=80",
+    "شهد=80",
+    "جواهر=74",
+    "عائشة|عايشه=80",
+    "خديجة|خديجه=78",
+    "أمل|امل=76",
+    "هند=74",
+    "منى=74",
+    "ليلى=76",
+    "سلمى=72",
+    "رنا=68",
+    "لينا=70",
+    "مي=66",
+    "غادة|غاده=62",
+    "نجود=56",
+    "ابتسام=52",
+    "أسماء|اسماء=62",
+    "إيمان|ايمان=64",
+    "وفاء=58",
+    "هيفاء=60",
+    "عبير=52",
+    "نوف=66",
+    "رزان=60",
+    "شما=48",
+    "مشاعل=52",
+    "بشرى=44",
+    "أروى|اروى=46",
+    "لطيفة|لطيفه=48",
+    "جنى=56",
+    "تالا=52",
+    "يارا=58",
+    "زينة|زينه=54",
+    "غلا=50",
+    "أريج|اريج=46",
+    "سندس=40",
+    "رغد=54",
+    "وعد=48",
+    "ملاك=52",
+    "دلال=52",
+    "حصه=56",
+    "منيرة|منيره=58",
+    "بدرية|بدريه=46",
+    "موضي=44",
+    "العنود=50",
+    "شوق=44",
+    "نجلاء=42",
+    "هالة|هاله=40",
+    "إسراء|اسراء=38"
+  
+  ]
+},
+
+/* ------------------------------------------------------------------ 34 */
+{
+  id: "sports",
+  cat: "رياضة",
+  q: "اذكر رياضة",
+  answers: [
+    "كرة القدم|كوره=98",
+    "كرة السلة=90",
+    "كرة اليد=82",
+    "الطائرة|كرة الطائرة=84",
+    "التنس=84",
+    "السباحة=80",
+    "الجمباز=70",
+    "الملاكمة|ملاكمة|بوكس|boxing=74",
+    "الكاراتيه=68",
+    "التايكوندو=56",
+    "الجودو=60",
+    "المصارعة|مصارعة|wrestling=62",
+    "رفع الأثقال|رفع اثقال=58",
+    "ألعاب القوى=56",
+    "الجري|الركض|running=74",
+    "المشي=60",
+    "الدراجات=62",
+    "التزلج=52",
+    "الهوكي=48",
+    "الغولف=54",
+    "البولينج=50",
+    "الاسكواش=36",
+    "تنس الطاولة=58",
+    "الريشة الطائرة=50",
+    "الفروسية=56",
+    "سباق السيارات=58",
+    "المبارزة=34",
+    "الرماية=44",
+    "القوس والسهم=36",
+    "الشراع=22",
+    "الغطس=30",
+    "كرة الماء=26",
+    "الركبي=40",
+    "البيسبول=34",
+    "الكريكيت=38",
+    "الهجن|سباق الهجن=44",
+    "الملاكمة التايلاندية=18",
+    "كمال الأجسام=52",
+    "البادل=44",
+    "الشطرنج=48",
+    "الرياضات الإلكترونية=34",
+    "الباركور=28",
+    "الرولر سكيت=14",
+    "الكروكيت=8",
+    "الدودجبول=6",
+    "الفنون القتالية المختلطة=20",
+    "رفع الأثقال الأولمبي=10",
+    "الترايثلون=12"
+  
+  ]
+},
+
+/* ------------------------------------------------------------------ 35 */
+{
+  id: "car-brands",
+  cat: "عام",
+  q: "اذكر ماركة سيارة",
+  answers: [
+    "تويوتا=96",
+    "نيسان=90",
+    "هيونداي=92",
+    "كيا=90",
+    "هوندا=88",
+    "فورد=88",
+    "شفروليت|شيفروليه=86",
+    "مرسيدس=90",
+    "بي إم دبليو|BMW=88",
+    "أودي=80",
+    "لكزس=82",
+    "لاند روفر|رينج روفر=74",
+    "جيب=76",
+    "دودج=70",
+    "شيري=72",
+    "جيلي=74",
+    "هافال=66",
+    "شانجان=64",
+    "جي إم سي=62",
+    "كاديلاك=60",
+    "فولكسفاغن=68",
+    "بورش=62",
+    "فيراري=60",
+    "لامبورغيني=56",
+    "بنتلي=48",
+    "رولز رويس=50",
+    "مازيراتي=40",
+    "جاكوار=44",
+    "فولفو=54",
+    "بيجو=52",
+    "رينو=54",
+    "سكودا=44",
+    "سوزوكي=58",
+    "ميتسوبيشي=66",
+    "سوبارو=40",
+    "مازدا=64",
+    "إنفينيتي=42",
+    "أكورا=30",
+    "لينكولن=34",
+    "تسلا=68",
+    "بريليانس=26",
+    "جريت وول=42",
+    "أومودا=36",
+    "شانجان أونيون=12",
+    "بي واي دي=50",
+    "إم جي=52",
+    "لادا=24",
+    "سيات=28",
+    "فيات=36",
+    "أوبل=30"
+  
+  ]
+},
+
+/* ------------------------------------------------------------------ 36 */
+{
+  id: "social-apps",
+  cat: "عام",
+  q: "اذكر تطبيق تواصل أو برنامج مشهور",
+  answers: [
+    "واتساب|WhatsApp=98",
+    "سناب شات|سناب|Snapchat=96",
+    "إنستقرام|انستقرام|Instagram=94",
+    "تويتر|إكس|X=93",
+    "تيك توك|TikTok=92",
+    "يوتيوب|YouTube=94",
+    "تلغرام|تليجرام|Telegram=86",
+    "فيسبوك|Facebook=82",
+    "لينكدإن|LinkedIn=66",
+    "ديسكورد|Discord=62",
+    "تيليجرام=20",
+    "تويتش|Twitch=58",
+    "بنترست|Pinterest=56",
+    "ريديت|Reddit=54",
+    "كواي|Kuaishou=20",
+    "وي تشات|WeChat=24",
+    "لاين|Line=22",
+    "فايبر|Viber=28",
+    "سيجنال|Signal=30",
+    "زووم|Zoom=64",
+    "تيمز|Teams=60",
+    "جوجل ميت|Meet=46",
+    "سكايب|Skype=40",
+    "آوتلوك|Outlook=50",
+    "جيميل|Gmail=70",
+    "آي مسج|iMessage=34",
+    "فيس تايم|FaceTime=44",
+    "بلاك بيري مسنجر|BBM=16",
+    "كيك|Kik=10",
+    "تيندر|Tinder=44",
+    "بامبل|Bumble=22",
+    "كلوب هاوس|Clubhouse=20",
+    "نتفليكس|Netflix=66",
+    "شاهد|Shahid=56",
+    "سبوتيفاي|Spotify=58",
+    "أبل ميوزك=40",
+    "أنغامي|Anghami=44",
+    "خرائط جوجل|Google Maps=62",
+    "أوبر|Uber=58",
+    "كريم|Careem=46",
+    "هنقرستيشن|HungerStation=54",
+    "جاهز|Jahez=44",
+    "مرسول|Mrsool=40",
+    "نون|Noon=48",
+    "أمازون|Amazon=54",
+    "علي إكسبريس=42",
+    "شي إن|Shein=44",
+    "تيمو|Temu=36",
+    "توكلنا=30",
+    "أبشر=24"
+  
+  ]
+},
+
+/* ------------------------------------------------------------------ 37 */
+{
+  id: "birds",
+  cat: "طبيعة",
+  q: "اذكر نوع طائر",
+  answers: [
+    "حمامة=90",
+    "عصفور=90",
+    "غراب=88",
+    "صقر=86",
+    "نسر=82",
+    "بومة|بوم=82",
+    "بلبل=74",
+    "كناري=72",
+    "ببغاء=80",
+    "دجاجة=84",
+    "ديك=78",
+    "بط=74",
+    "إوز|وز=56",
+    "نعامة|نعام=70",
+    "بجعة=48",
+    "طاووس=62",
+    "نورس=64",
+    "مالك الحزين=44",
+    "كركي=36",
+    "لقلق=38",
+    "هدهد=58",
+    "قمري|قمري=52",
+    "شقراق=26",
+    "سمنة=22",
+    "صعو=18",
+    "حبارى=32",
+    "قطا=22",
+    "واقواق?=16",
+    "فلامنغو|فلامنجو=54",
+    "بطة برية=24",
+    "شاهين=34",
+    "عقاب=48",
+    "باشق=26",
+    "حدأة|حدأة=40",
+    "بومة الحقول=16",
+    "طائر النورس=20",
+    "السنونو=32",
+    "التينة?=8",
+    "الجرجس?=10",
+    "الزرزور=36",
+    "الكروان=24",
+    "الغاطس=12",
+    "طائر الجنة=18",
+    "الوقواق=20",
+    "البلشون=16",
+    "الخضيري?=10",
+    "العقعق=22",
+    "القرقف=14",
+    "الرفراف=18",
+    "أبو قردان=26"
+  
+  ]
+},
+
+/* ------------------------------------------------------------------ 38 */
+{
+  id: "seas-rivers",
+  cat: "جغرافيا",
+  q: "اذكر بحر أو نهر أو محيط",
+  answers: [
+    "البحر الأحمر=94",
+    "البحر المتوسط=92",
+    "المحيط الأطلسي=84",
+    "المحيط الهندي=82",
+    "المحيط الهادي=80",
+    "الخليج العربي=86",
+    "نهر النيل=94",
+    "نهر الفرات=82",
+    "نهر دجلة=82",
+    "نهر الأمازون|الامازون=76",
+    "نهر المسيسيبي=60",
+    "نهر اليانغتسي=44",
+    "نهر الغانج=48",
+    "نهر الدانوب=54",
+    "نهر الراين=46",
+    "نهر السين=36",
+    "نهر التايمز=34",
+    "نهر الفولغا|الفولجا=42",
+    "نهر الكونغو=36",
+    "نهر النيجر=32",
+    "نهر الزمبيزي=20",
+    "نهر ميكونغ=26",
+    "نهر الأردن|الاردن=58",
+    "نهر الليطاني=20",
+    "نهر العاصي=24",
+    "نهر بردى=16",
+    "وادي حنيفة=40",
+    "وادي بيشة=22",
+    "البحر الأسود=62",
+    "البحر الأبيض?=20",
+    "بحر قزوين=40",
+    "بحر العرب=64",
+    "بحر عمان=56",
+    "خليج عدن=44",
+    "خليج العقبة=52",
+    "بحر البلطيق=36",
+    "بحر الشمال=34",
+    "البحر الكاريبي=46",
+    "بحر الصين=32",
+    "بحر اليابان=30",
+    "المحيط المتجمد=38",
+    "خليج المكسيك=32",
+    "خليج البنغال=28",
+    "بحر مرمرة=22",
+    "بحر إيجه=26",
+    "البحر الأدرياتيكي=22",
+    "البحر الميت=58",
+    "بحيرة طبريا=26"
+  
+  ]
+},
+
+/* ------------------------------------------------------------------ 39 */
+{
+  id: "european-clubs",
+  cat: "رياضة",
+  q: "اذكر نادي كرة قدم أوروبي مشهور",
+  answers: [
+    "ريال مدريد=97",
+    "برشلونة=96",
+    "مانشستر يونايتد=92",
+    "ليفربول=93",
+    "مانشستر سيتي=90",
+    "تشيلسي=90",
+    "أرسنال=89",
+    "بايرن ميونخ=88",
+    "يوفنتوس=86",
+    "ميلان|إيه سي ميلان=84",
+    "إنتر ميلان=82",
+    "باريس سان جيرمان|باريس=86",
+    "أتلتيكو مدريد=78",
+    "بوروسيا دورتموند=74",
+    "أياكس=66",
+    "بنفيكا=62",
+    "بورتو=62",
+    "سبورتنغ لشبونة=50",
+    "إشبيلية=66",
+    "فالنسيا=58",
+    "روما=70",
+    "نابولي=72",
+    "لاتسيو=62",
+    "توتنهام=78",
+    "نيوكاسل=58",
+    "أستون فيلا=52",
+    "إيفرتون=56",
+    "وست هام=50",
+    "ليستر سيتي=46",
+    "ليدز يونايتد=38",
+    "سيلتيك=36",
+    "رينجرز=34",
+    "غلاسكو?=10",
+    "باير ليفركوزن=54",
+    "لايبزيغ=52",
+    "شتوتغارت=40",
+    "فولفسبورغ=32",
+    "مارسيليا=48",
+    "ليون=44",
+    "موناكو=42",
+    "ليل=34",
+    "نيس=26",
+    "بنفيكا لشبونة=12",
+    "فينورد=30",
+    "بي إس في=28",
+    "دينامو كييف=24",
+    "شاختار=22",
+    "غلطة سراي=48",
+    "فنربخشة=46",
+    "بشكتاش=42",
+    "زينيت=26"
+  
+  ]
+,
+  no: ["الهلال", "النصر", "الاتحاد", "الأهلي"]
+},
+
+/* ------------------------------------------------------------------ 40 */
+{
+  id: "world-players",
+  cat: "رياضة",
+  q: "اذكر لاعب كرة قدم عالمي مشهور",
+  answers: [
+    "ميسي|ليونيل ميسي|Messi=98",
+    "كريستيانو رونالدو|رونالدو=98",
+    "نيمار=94",
+    "كيليان مبابي|مبابي=93",
+    "إيرلينغ هالاند|هالاند=92",
+    "محمد صلاح=88",
+    "لوكا مودريتش|مودريتش=82",
+    "كيفن دي بروين|دي بروين=84",
+    "فيرجيل فان دايك=82",
+    "روبرت ليفاندوفسكي|ليفاندوفسكي=84",
+    "سيرجيو راموس=82",
+    "أندريس إنييستا=80",
+    "تشافي هيرنانديز|تشافي=80",
+    "مانويل نوير=72",
+    "تيبو كورتوا|كورتوا=72",
+    "فينيسيوس جونيور|فينيسيوس=80",
+    "رودري=66",
+    "جود بيلينغهام|بيلينغهام=78",
+    "لامين يامال|يامال=78",
+    "بيدري=70",
+    "غافي=62",
+    "أنطوان غريزمان|غريزمان=70",
+    "بول بوغبا|بوغبا=64",
+    "إبراهيموفيتش=68",
+    "ديفيد بيكهام=72",
+    "زين الدين زيدان=80",
+    "رونالدينيو=80",
+    "رونالدو نازاريو|الظاهرة=76",
+    "ماركو فان باستن=48",
+    "روبرتو كارلوس=62",
+    "كاكا=64",
+    "لويس سواريز=66",
+    "سيرجيو أغويرو|أغويرو=60",
+    "تييري هنري=70",
+    "فرانك لامبارد=56",
+    "ستيفن جيرارد=56",
+    "واين روني=62",
+    "أوزيل=54",
+    "بوسكيتس=54",
+    "كارفاخال=44",
+    "أليسون=52",
+    "إيديرسون=44",
+    "دورانت?=10",
+    "أنطونيو روديغر=42",
+    "أوريلين تشواميني=44",
+    "مودريتش=40",
+    "نغولو كانتي=54",
+    "حكيم زياش=44",
+    "رياض محرز=46",
+    "أشرف حكيمي=48"
+  
+  ]
+},
+
+/* ------------------------------------------------------------------ 41 */
+{
+  id: "cold-drinks",
+  cat: "أكل",
+  q: "اذكر مشروب بارد أو عصير",
+  answers: [
+    "عصير برتقال=94",
+    "عصير مانجو=90",
+    "كولا|بيبسي=92",
+    "ماء|مويه=88",
+    "عصير ليمون=84",
+    "عصير فراولة=82",
+    "عصير تفاح=78",
+    "مخفوق الحليب|ميلك شيك=80",
+    "سموذي=62",
+    "عصير رمان=68",
+    "عصير عنب=70",
+    "عصير جوافة=66",
+    "عصير أناناس|اناناس=64",
+    "عصير كيوي=48",
+    "ماء جوز الهند=36",
+    "عصير قصب|قصب السكر=54",
+    "شاي مثلج=64",
+    "قهوة مثلجة=66",
+    "آيس لاتيه=62",
+    "ماتشا مثلجة=36",
+    "موهيتو=52",
+    "ليمون بالنعنع=58",
+    "مشروب طاقة|ريد بُل=66",
+    "مشروب غازي=62",
+    "سفن أب=54",
+    "ميرندا=44",
+    "شويبس=34",
+    "فيمتو=42",
+    "توت وردي?=14",
+    "عصير أفوكادو=44",
+    "عصير خوخ=40",
+    "عصير مشمش=38",
+    "عصير توت=42",
+    "عصير شمندر=24",
+    "عصير جزر=34",
+    "لبن|لبن رائب=58",
+    "عيران=46",
+    "عصير بطيخ=48",
+    "ليمونادة=40",
+    "كركديه بارد=32",
+    "تمر هندي=40",
+    "عصير جريب فروت=28",
+    "ماء الورد=22",
+    "عصير باشن فروت=20",
+    "سلاش=34"
+  
+  ]
+}
+
+];
+
+window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
+
+
+/* =====================================================================
+   كريليون سعودي — محرك تقييم الندرة
+   ---------------------------------------------------------------------
+   المشكلة القديمة: إذا إجابتك صحيحة بس مو مكتوبة حرفياً في القائمة → صفر.
+   الحل هنا ثلاث طبقات:
+     1) مطابقة دقيقة بعد تطبيع عربي كامل  (جدة = جده = الجده = JEDDAH)
+     2) مطابقة تقريبية (أخطاء إملائية)      (الرياظ → الرياض، تويوتا → تويوتا)
+     3) نموذج تقدير الندرة                 (إجابة صحيحة غير مسجّلة → نقيّمها)
+   والنقاط تُحسب من *رتبة الإجابة داخل نفس السؤال* (percentile) مو من رقم ثابت.
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  /* ---------------------------------------------------------------- 1. تطبيع */
+  var AR_DIACRITICS = /[\u064B-\u0652\u0670\u0640\u06D6-\u06ED]/g;
+
+  function normalize(str) {
+    if (!str) return "";
+    var s = String(str).trim().toLowerCase();
+    s = s.replace(AR_DIACRITICS, "");           // تشكيل وتطويل
+    s = s.replace(/[إأآٱ]/g, "ا");
+    s = s.replace(/ى/g, "ي");
+    s = s.replace(/ة/g, "ه");
+    s = s.replace(/ؤ/g, "و");
+    s = s.replace(/ئ/g, "ي");
+    s = s.replace(/[^\w\u0600-\u06FF\s]/g, " "); // رموز
+    s = s.replace(/\s+/g, " ").trim();
+    return s;
+  }
+
+  // مفتاح المطابقة: بدون مسافات + بدون "ال" التعريف
+  function key(str) {
+    var s = normalize(str).replace(/\s+/g, "");
+    if (s.length > 4 && s.indexOf("ال") === 0) s = s.slice(2);
+    return s;
+  }
+
+  /* --------------------------------------------------- 2. مسافة ليفنشتاين */
+  function levenshtein(a, b) {
+    if (a === b) return 0;
+    var m = a.length, n = b.length;
+    if (!m) return n;
+    if (!n) return m;
+    var prev = new Array(n + 1), cur = new Array(n + 1), i, j;
+    for (j = 0; j <= n; j++) prev[j] = j;
+    for (i = 1; i <= m; i++) {
+      cur[0] = i;
+      for (j = 1; j <= n; j++) {
+        var cost = a.charCodeAt(i - 1) === b.charCodeAt(j - 1) ? 0 : 1;
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+      }
+      for (j = 0; j <= n; j++) prev[j] = cur[j];
+    }
+    return prev[n];
+  }
+
+  // نسبة التشابه 0..1
+  function similarity(a, b) {
+    if (!a || !b) return 0;
+    var d = levenshtein(a, b);
+    return 1 - d / Math.max(a.length, b.length);
+  }
+
+  function fuzzyThreshold(len) {
+    if (len <= 4) return 0;       // كلمات قصيرة: دقة تامة
+    if (len <= 7) return 1;       // خطأ واحد
+    if (len <= 12) return 2;      // خطأين
+    return 3;
+  }
+
+  /* --------------------------- 2.5 فهرس الإجابات عبر كل الأسئلة */
+  // يعرفنا إن «حوطة بني تميم» إجابة معروفة — لكن في سؤال المدن مو سؤال الحلى
+  var crossIndex = null;
+  function buildCrossIndex() {
+    if (crossIndex) return crossIndex;
+    crossIndex = Object.create(null);
+    var prompts = window.KR_PROMPTS || [];
+    for (var i = 0; i < prompts.length; i++) {
+      var answers = parseAnswers(prompts[i]);
+      for (var j = 0; j < answers.length; j++) {
+        var a = answers[j];
+        for (var k = 0; k < a.keys.length; k++) {
+          var kk = a.keys[k];
+          if (!kk) continue;
+          if (!crossIndex[kk]) crossIndex[kk] = { prompts: Object.create(null), pop: 0 };
+          crossIndex[kk].prompts[prompts[i].id] = 1;
+          crossIndex[kk].pop = Math.max(crossIndex[kk].pop, a.pop);
+        }
+      }
+    }
+    return crossIndex;
+  }
+
+  /* هل الإجابة معروفة في سؤال ثاني؟ (يعني غالباً ما تنتمي لهذا السؤال) */
+  function knownElsewhere(prompt, rawText) {
+    var ci = buildCrossIndex();
+    var k = key(rawText);
+    var entry = ci[k];
+    if (!entry) return null;
+    if (entry.prompts[prompt.id]) return null;   // تنتمي لنفس السؤال
+    var ids = Object.keys(entry.prompts);
+    return { pop: entry.pop, prompts: ids };
+  }
+
+  /* ------------------------------------------- 3. فهرس الشهرة العام */
+  // نجمع شهرة كل اسم من كل الأسئلة: «الرياض» مشهورة في كل سؤال تظهر فيه
+  var fameIndex = null;
+  function buildFameIndex() {
+    if (fameIndex) return fameIndex;
+    fameIndex = Object.create(null);
+    var prompts = window.KR_PROMPTS || [];
+    for (var i = 0; i < prompts.length; i++) {
+      var answers = parseAnswers(prompts[i]);
+      for (var j = 0; j < answers.length; j++) {
+        var a = answers[j];
+        for (var k = 0; k < a.names.length; k++) {
+          var kk = key(a.names[k]);
+          if (!kk) continue;
+          if (!(kk in fameIndex) || fameIndex[kk] < a.pop) fameIndex[kk] = a.pop;
+        }
+      }
+    }
+    return fameIndex;
+  }
+
+  /* ------------------------------------------------ 4. تفكيك قائمة إجابات */
+  var parseCache = Object.create(null);
+  function parseAnswers(prompt) {
+    if (parseCache[prompt.id]) return parseCache[prompt.id];
+    var out = [];
+    for (var i = 0; i < prompt.answers.length; i++) {
+      var raw = prompt.answers[i];
+      var eq = raw.lastIndexOf("=");
+      if (eq < 0) continue;
+      var names = raw.slice(0, eq).split("|").map(function (x) { return x.trim(); }).filter(Boolean);
+      var pop = parseInt(raw.slice(eq + 1), 10);
+      if (isNaN(pop)) pop = 50;
+      if (!names.length) continue;
+      out.push({
+        names: names,
+        display: names[0],
+        pop: pop,
+        keys: names.map(key).filter(Boolean),
+        order: i
+      });
+    }
+    parseCache[prompt.id] = out;
+    return out;
+  }
+
+  /* --------------------------------- 5. رتبة الإجابة داخل نفس السؤال (نسبة) */
+  /* rarity = نسبة الإجابات الأندر من إجابتك
+     1.0 = أندر إجابة في السؤال   |   0.0 = أكثر إجابة مكررة */
+  function percentileOf(prompt, pop) {
+    var list = parseAnswers(prompt);
+    var rarer = 0;
+    for (var i = 0; i < list.length; i++) if (list[i].pop > pop) rarer++;
+    return list.length > 1 ? rarer / (list.length - 1) : 0.5;
+  }
+
+  /* ------------------------------------------------------- 6. سلّم النقاط */
+  window.KR_TIERS = [
+    { id: "miss",     minPop: -1,  pts: 0,   name: "فاتك",                 emoji: "⬛", color: "#64748b", line: "ما جبتها هذي المرة" },
+    { id: "krillion", minPop: 0,   pts: 100, name: "واحد في الكريليون",    emoji: "🌟", color: "#f43f5e", line: "إجابة ما أحد تقريباً جاوبها" },
+    { id: "deep",     minPop: 15,  pts: 85,  name: "غوصة عميقة",           emoji: "🏮", color: "#fb923c", line: "إجابة عميقة ونادرة" },
+    { id: "rare",     minPop: 30,  pts: 60,  name: "نادر",                 emoji: "🦑", color: "#fbbf24", line: "إجابة نادرة" },
+    { id: "schooler", minPop: 45,  pts: 30,  name: "سمكة متوسطة",          emoji: "🐟", color: "#34d399", line: "إجابة متوسطة الشهرة" },
+    { id: "clever",   minPop: 62,  pts: 15,  name: "ذكي زيادة عن اللزوم",  emoji: "🤡", color: "#a78bfa", line: "إجابة قريبة وباينة" },
+    { id: "plankton", minPop: 80,  pts: 10,  name: "عوالق",                emoji: "🫧", color: "#7dd3fc", line: "إجابة يعرفها الكل" }
+  ];
+
+  /* الفئة تُحدد من شهرة الإجابة نفسها (0-100) — نفس منطق اللعبة الأصلية */
+  function tierForPopularity(pop) {
+    var t = window.KR_TIERS[1];
+    for (var i = 0; i < window.KR_TIERS.length; i++) {
+      if (pop >= window.KR_TIERS[i].minPop) t = window.KR_TIERS[i];
+    }
+    return t;
+  }
+
+  // توافق مع الاسم القديم
+  function tierForPercentile(pop) { return tierForPopularity(pop); }
+
+  /* --------------------------------------------- 7. كلمات ممنوعة/عامة */
+  var STOPWORDS = [
+    "مدينه", "نادي", "شي", "شيء", "اي", "اي شي", "لا اعرف", "ما اعرف", "مدري",
+    "ما ادري", "مااعرف", "لااعرف", "سؤال", "جواب", "اجابه", "اسم", "اكله",
+    "حيوان", "فاكهه", "بهار", "لاعب", "شاعر", "مطرب", "فنان", "دوله", "نوع",
+    "مكان", "منطقه", "تمر", "قهوه", "شاي", "عصير", "لعبه", "تطبيق", "برنامج",
+    "ماركه", "سياره", "جبل", "بحر", "نهر", "طاير", "طائر", "سمك", "رياضه",
+    "اكل", "شرب", "حلو", "حلي", "وقت", "شخص", "ولد", "بنت", "عاصمه", "قبيله",
+    "منتخب", "دوله", "دولة", "فاكهه", "اكله", "مشروب", "اكل", "بهار", "عطر",
+    "بخور", "حيوان", "طائر", "سمك", "جبل", "مدينه", "نهر", "بحر", "محيط",
+    "x", "test", "؟", "?", "-", ".", "ق"
+  ];
+  var STOP_SET = Object.create(null);
+  STOPWORDS.forEach(function (w) { STOP_SET[key(w)] = true; });
+
+  function isJunk(raw) {
+    var k = key(raw);
+    if (k.length < 2) return true;
+    if (STOP_SET[k]) return true;
+    if (/^(.)\1+$/.test(k)) return true;                 // ااااا
+    if (/^[0-9]+$/.test(k)) return true;                 // أرقام فقط
+    if (!/[\u0600-\u06FFa-zA-Z]/.test(raw)) return true; // ما فيه حروف
+    return false;
+  }
+
+  /* ---------------------------- 8. نموذج تقدير الندرة لإجابة غير مسجّلة */
+  /*
+     الفكرة: إذا الإجابة صحيحة لكن ماهي في المكتبة، نقيس «كم هي محددة؟»
+     الإجابة العامة القصيرة = مشهورة (نقاط أقل)
+     الإجابة المحددة الطويلة/المركبة = نادرة (نقاط أكثر)
+     ونعدّلها بشهرة الكلمات نفسها من فهرس الشهرة العام.
+  */
+  /*
+     تقدير محافظ لإجابة صحيحة غير مسجّلة في المكتبة.
+     المبدأ: ما نخمّن كثير — نعطيها فئة «متوسطة» افتراضياً (30 نقطة)
+     ونرفعها أو ننزلها بس بأدلة واضحة:
+       • تحتوي كلمة يعرفها الكل  → أقل نقاط (إجابة عامة)
+       • إجابة طويلة/مركبة جداً  → أكثر نقاط (إجابة محددة)
+     النتيجة: ما تنصفّر أبداً، وما تنفجر لـ100 بالنصب.
+  */
+  function estimatePopularity(raw, prompt) {
+    var norm = normalize(raw);
+    var words = norm.split(" ").filter(Boolean);
+    var k = key(raw);
+    var fame = buildFameIndex();
+
+    // كلمة مشهورة داخل الإجابة؟
+    var famousWord = 0;
+    if (k in fame) famousWord = Math.max(famousWord, fame[k]);
+    for (var i = 0; i < words.length; i++) {
+      var wk = key(words[i]);
+      if (!wk || STOP_SET[wk]) continue;
+      if (wk in fame) famousWord = Math.max(famousWord, fame[wk]);
+    }
+
+    var p;
+    if (famousWord >= 75) {
+      p = 66;                                   // إجابة عامة معروفة → 15 نقطة
+    } else if (words.length >= 3 || k.length >= 15) {
+      p = 37;                                   // إجابة محددة طويلة → 60 نقطة
+    } else if (words.length === 2) {
+      p = 47;                                   // اسم مركب → 30 نقطة
+    } else {
+      p = 52;                                   // كلمة واحدة غير مسجّلة → 30 نقطة
+    }
+    if (famousWord >= 90) p = Math.max(p, 80);   // كلمة يعرفها الكل → 10 نقاط
+
+    return Math.max(5, Math.min(90, Math.round(p)));
+  }
+
+  /* --------------------------------------------- 9. المطابقة الرئيسية */
+  var JUNK_CONFIDENCE = 0;
+
+  function scoreAnswer(prompt, rawText) {
+    rawText = (rawText || "").trim();
+    var result = {
+      ok: false,
+      raw: rawText,
+      matchedName: null,
+      popularity: 0,
+      percentile: 0,
+      points: 0,
+      tier: window.KR_TIERS[0],
+      estimated: false,
+      famousWrong: false,
+      confidence: 0,
+      reason: ""
+    };
+
+    if (!rawText) { result.reason = "empty"; return result; }
+
+    var userNorm = normalize(rawText);
+    var userKey = key(rawText);
+    var list = parseAnswers(prompt);
+    var bestMatch = null, bestScore = 0;
+
+    for (var i = 0; i < list.length; i++) {
+      var a = list[i];
+      for (var j = 0; j < a.keys.length; j++) {
+        var ak = a.keys[j];
+        var sc = 0;
+        if (ak === userKey) sc = 1;
+        else if (userNorm === a.names[j] || normalize(a.names[j]) === userNorm) sc = 1;
+        else if (ak.indexOf(userKey) === 0 && userKey.length >= 4) sc = 0.94;  // بداية مطابقة
+        else {
+          var thr = fuzzyThreshold(Math.max(ak.length, userKey.length));
+          if (thr > 0) {
+            var d = levenshtein(ak, userKey);
+            if (d <= thr) sc = 1 - d / Math.max(ak.length, userKey.length) * 0.5;
+            else if (ak.length >= 6 || userKey.length >= 6) {
+              var sim = similarity(ak, userKey);
+              if (sim >= 0.75) sc = sim * 0.85;
+            }
+          }
+        }
+        if (sc > bestScore) { bestScore = sc; bestMatch = a; }
+      }
+      // مطابقة متعددة الكلمات: «محمد صلاح» داخل «محمد صلاح الدين»
+      if (bestScore < 0.85 && userNorm.length > 4) {
+        for (var m = 0; m < a.names.length; m++) {
+          var an = normalize(a.names[m]);
+          if (an.length >= 5 && (userNorm.indexOf(an) !== -1 || an.indexOf(userNorm) !== -1)) {
+            var partial = 0.88;
+            if (partial > bestScore) { bestScore = partial; bestMatch = a; }
+          }
+        }
+      }
+    }
+
+    if (bestMatch && bestScore >= 0.8) {
+      result.ok = true;
+      result.matchedName = bestMatch.display;
+      result.popularity = bestMatch.pop;
+      result.confidence = bestScore;
+      result.percentile = percentileOf(prompt, bestMatch.pop);
+      result.estimated = false;
+    } else {
+      // ما لقيناها → هل هي إجابة معقولة ولا كلام فاضي؟
+      if (isJunk(rawText)) {
+        result.reason = "junk";
+        return result;
+      }
+      if (isFamousWrong(prompt, rawText)) {
+        result.ok = false;
+        result.famousWrong = true;
+        result.reason = "famous-wrong";
+        return result;
+      }
+      // معروفة في سؤال ثاني؟ → غالباً إجابة ما تنتمي لهذا السؤال
+      var elsewhere = knownElsewhere(prompt, rawText);
+      if (elsewhere && elsewhere.pop >= 40) {
+        result.ok = false;
+        result.famousWrong = true;
+        result.reason = "other-prompt";
+        result.popularity = elsewhere.pop;
+        return result;
+      }
+      result.ok = true;
+      result.popularity = estimatePopularity(rawText, prompt);
+      result.confidence = 0.5;
+      result.percentile = percentileOf(prompt, result.popularity);
+      result.estimated = true;
+      result.matchedName = rawText;
+    }
+
+    // ترتيب الإجابة داخل السؤال نفسه يعدّل الشهرة شوي (لو السؤال كله إجابات نادرة)
+    var rank = percentileOf(prompt, result.popularity);
+    var adjusted = result.popularity * 0.82 + (100 - rank * 100) * 0.18;
+    result.tier = tierForPopularity(Math.round(adjusted));
+    result.points = result.tier.pts;
+    result.adjusted = Math.round(adjusted);
+    return result;
+  }
+
+  /* --------------------------------------------------- 10. أدوات مساعدة */
+  // أعلى 3 إجابات مشهورة ما تم ذكرها — للتلميح
+  function hintsFor(prompt, used) {
+    var usedKeys = Object.create(null);
+    (used || []).forEach(function (u) { usedKeys[key(u)] = true; });
+    var list = parseAnswers(prompt).slice().sort(function (a, b) { return b.pop - a.pop; });
+    var out = [];
+    for (var i = 0; i < list.length && out.length < 3; i++) {
+      if (usedKeys[key(list[i].display)]) continue;
+      out.push(list[i].display);
+    }
+    return out;
+  }
+
+  /* هل هذي الإجابة «مشهورة بس غلط»؟ (مثال: تقول الدمام في سؤال البحر الأحمر) */
+  function isFamousWrong(prompt, rawText) {
+    if (!prompt || !prompt.no) return false;
+    var uk = key(rawText);
+    for (var i = 0; i < prompt.no.length; i++) {
+      var nk = key(prompt.no[i]);
+      if (nk && (nk === uk || (nk.length > 4 && uk.length > 4 && levenshtein(nk, uk) <= 1))) return true;
+    }
+    return false;
+  }
+
+  // إحصاء توزيع الإجابات في سؤال (لعرض «نسبة اللي جابوها»)
+  function promptStats(prompt) {
+    var list = parseAnswers(prompt);
+    return {
+      total: list.length,
+      common: list.filter(function (a) { return a.pop >= 80; }).length,
+      rare: list.filter(function (a) { return a.pop <= 35; }).length,
+      avgPop: list.reduce(function (s, a) { return s + a.pop; }, 0) / Math.max(1, list.length)
+    };
+  }
+
+  window.KR_Rarity = {
+    normalize: normalize,
+    key: key,
+    levenshtein: levenshtein,
+    similarity: similarity,
+    parseAnswers: parseAnswers,
+    percentileOf: percentileOf,
+    tierForPercentile: tierForPercentile,
+    estimatePopularity: estimatePopularity,
+    scoreAnswer: scoreAnswer,
+    isFamousWrong: isFamousWrong,
+    knownElsewhere: knownElsewhere,
+    hintsFor: hintsFor,
+    promptStats: promptStats,
+    isJunk: isJunk,
+    buildFameIndex: buildFameIndex
+  };
+})();
+
+
+/* =====================================================================
+   كريليون سعودي — محرك الأصوات
+   كل الأصوات تُولّد بالكود (Web Audio API) — بدون أي ملف خارجي
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  var ctx = null;
+  var master = null;
+  var enabled = true;
+  var unlocked = false;
+
+  function ensure() {
+    if (ctx) return ctx;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = 0.34;
+    master.connect(ctx.destination);
+    return ctx;
+  }
+
+  // لازم لمسة من المستخدم قبل ما يشتغل الصوت في المتصفحات
+  function unlock() {
+    var c = ensure();
+    if (!c) return;
+    if (c.state === "suspended") c.resume();
+    unlocked = true;
+  }
+
+  function now() { return ctx ? ctx.currentTime : 0; }
+
+  /* ---------------------------------------------------- أدوات توليد الصوت */
+  function tone(freq, start, dur, type, gainVal, glideTo) {
+    if (!ctx || !enabled) return;
+    var t0 = now() + start;
+    var osc = ctx.createOscillator();
+    var g = ctx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, t0);
+    if (glideTo) osc.frequency.exponentialRampToValueAtTime(glideTo, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(gainVal || 0.2, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g); g.connect(master);
+    osc.start(t0); osc.stop(t0 + dur + 0.02);
+  }
+
+  function noise(start, dur, filterFreq, gainVal, sweepTo) {
+    if (!ctx || !enabled) return;
+    var t0 = now() + start;
+    var len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    var src = ctx.createBufferSource();
+    src.buffer = buf;
+    var bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(filterFreq || 900, t0);
+    if (sweepTo) bp.frequency.exponentialRampToValueAtTime(sweepTo, t0 + dur);
+    bp.Q.value = 1.1;
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(gainVal || 0.16, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(bp); bp.connect(g); g.connect(master);
+    src.start(t0);
+  }
+
+  /* ------------------------------------------------------------- المؤثرات */
+  var API = {
+    unlock: unlock,
+
+    setEnabled: function (v) {
+      enabled = !!v;
+      if (master) master.gain.value = enabled ? 0.34 : 0;
+    },
+    isEnabled: function () { return enabled; },
+
+    /* ضغطة زر */
+    click: function () {
+      ensure();
+      tone(520, 0, 0.06, "triangle", 0.1, 380);
+    },
+
+    /* ظهور سؤال */
+    whoosh: function () {
+      ensure();
+      noise(0, 0.45, 300, 0.12, 1800);
+      tone(160, 0, 0.28, "sine", 0.06, 90);
+    },
+
+    /* آخر 5 ثواني */
+    tick: function (urgent) {
+      ensure();
+      tone(urgent ? 1100 : 820, 0, 0.05, "square", urgent ? 0.11 : 0.055);
+    },
+
+    /* إجابة صحيحة — نغمة تعلو حسب الفئة */
+    correct: function (tierId) {
+      ensure();
+      var seqs = {
+        plankton: [[523, 0], [659, 0.09]],
+        clever:   [[523, 0], [659, 0.09], [784, 0.18]],
+        schooler: [[523, 0], [659, 0.09], [784, 0.18], [988, 0.27]],
+        rare:     [[659, 0], [784, 0.09], [988, 0.18], [1175, 0.27]],
+        deep:     [[659, 0], [880, 0.08], [1047, 0.16], [1319, 0.24], [1568, 0.32]],
+        krillion: [[784, 0], [988, 0.07], [1175, 0.14], [1568, 0.21], [1976, 0.28], [2349, 0.36]]
+      };
+      var seq = seqs[tierId] || seqs.plankton;
+      for (var i = 0; i < seq.length; i++) {
+        tone(seq[i][0], seq[i][1], 0.22, "sine", 0.19);
+        tone(seq[i][0] * 2, seq[i][1], 0.14, "triangle", 0.05);
+      }
+      if (tierId === "krillion" || tierId === "deep") {
+        noise(0.32, 0.6, 3000, 0.1, 6000);
+      }
+    },
+
+    /* إجابة غلط */
+    wrong: function () {
+      ensure();
+      tone(210, 0, 0.22, "sawtooth", 0.13, 120);
+      tone(150, 0.12, 0.28, "sine", 0.1, 70);
+      noise(0.02, 0.18, 400, 0.07);
+    },
+
+    /* فقاعة — صوت الخلفية اللطيف */
+    bubble: function () {
+      ensure();
+      var f = 380 + Math.random() * 520;
+      tone(f, 0, 0.12, "sine", 0.045, f * 2.4);
+    },
+
+    /* انتهى الوقت */
+    timeout: function () {
+      ensure();
+      tone(440, 0, 0.15, "square", 0.1);
+      tone(330, 0.16, 0.15, "square", 0.1);
+      tone(220, 0.32, 0.35, "sawtooth", 0.1, 140);
+    },
+
+    /* عدّاد النقاط */
+    score: function () {
+      ensure();
+      tone(880, 0, 0.07, "triangle", 0.09);
+      tone(1320, 0.05, 0.09, "triangle", 0.07);
+    },
+
+    /* نهاية الغوصة — فانفير */
+    fanfare: function (good) {
+      ensure();
+      var base = good ? 523 : 392;
+      var notes = [0, 4, 7, 12, 16];
+      for (var i = 0; i < notes.length; i++) {
+        var f = base * Math.pow(2, notes[i] / 12);
+        tone(f, i * 0.11, 0.45, "sine", 0.16);
+        tone(f * 2, i * 0.11, 0.3, "triangle", 0.045);
+      }
+      noise(0.55, 0.9, 2500, 0.1, 800);
+    },
+
+    /* فتح/إغلاق */
+    swipe: function () {
+      ensure();
+      noise(0, 0.16, 1200, 0.06, 400);
+    }
+  };
+
+  window.KR_SFX = API;
+})();
+
+
+/* =====================================================================
+   كريليون سعودي — منطق اللعبة الرئيسي
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  var R = window.KR_Rarity;
+  var SFX = window.KR_SFX;
+  var PROMPTS = window.KR_PROMPTS;
+  var TIERS = window.KR_TIERS;
+
+  var QUESTIONS_PER_DIVE = 7;
+  var SECONDS = 25;
+
+  var els = {};
+  var state = {
+    mode: "daily",
+    queue: [],
+    index: 0,
+    answers: [],
+    totalPoints: 0,
+    timeLeft: SECONDS,
+    timerId: null,
+    tickAt: 0,
+    locked: false,
+    startTs: 0,
+    used: []           // إجابات مستخدمة في نفس الغوصة (لتلميحات)
+  };
+
+  var STORE_KEY = "kr_saudi_v2";
+  var SETTINGS_KEY = "kr_saudi_settings_v2";
+
+  /* ------------------------------------------------------------ أدوات */
+  function $(s) { return document.querySelector(s); }
+  function $$(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
+
+  function loadStore() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { return {}; }
+  }
+  function saveStore(o) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(o)); } catch (e) {}
+  }
+  function loadSettings() {
+    try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || { sound: true, motion: true }; }
+    catch (e) { return { sound: true, motion: true }; }
+  }
+  function saveSettings(o) {
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(o)); } catch (e) {}
+  }
+
+  // تشفير تاريخ اليوم (نفس ترتيب الأسئلة لكل الناس في نفس اليوم)
+  function daySeed() {
+    var d = new Date();
+    var s = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+    return s;
+  }
+  function hashSeed(n) {
+    var x = Math.sin(n * 12.9898) * 43758.5453;
+    return x - Math.floor(x);
+  }
+  function dailyQueue() {
+    var seed = daySeed();
+    var idx = PROMPTS.map(function (_, i) { return i; });
+    // خلط ثابت حسب اليوم
+    for (var i = idx.length - 1; i > 0; i--) {
+      var r = hashSeed(seed + i * 7.31);
+      var j = Math.floor(r * (i + 1));
+      var tmp = idx[i]; idx[i] = idx[j]; idx[j] = tmp;
+    }
+    return idx.slice(0, QUESTIONS_PER_DIVE).map(function (i) { return PROMPTS[i]; });
+  }
+  function randomQueue() {
+    var idx = PROMPTS.map(function (_, i) { return i; });
+    for (var i = idx.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = idx[i]; idx[i] = idx[j]; idx[j] = tmp;
+    }
+    return idx.slice(0, QUESTIONS_PER_DIVE).map(function (i) { return PROMPTS[i]; });
+  }
+
+  function show(screenId) {
+    $$(".screen").forEach(function (s) { s.classList.remove("active"); });
+    var el = $("#" + screenId);
+    if (el) el.classList.add("active");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function toast(msg, ms) {
+    var t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.classList.remove("show"); }, ms || 2000);
+  }
+
+  /* ---------------------------------------------------- خلفية البابل */
+  function spawnBubbles() {
+    var ocean = $("#ocean");
+    if (!ocean || ocean.dataset.ready) return;
+    ocean.dataset.ready = "1";
+    var rays = 4;
+    for (var r = 0; r < rays; r++) {
+      var ray = document.createElement("div");
+      ray.className = "light-ray";
+      ray.style.left = (8 + r * 24 + Math.random() * 8) + "%";
+      ray.style.animationDelay = (Math.random() * 4) + "s";
+      ray.style.animationDuration = (7 + Math.random() * 5) + "s";
+      ocean.appendChild(ray);
+    }
+    var n = window.innerWidth < 520 ? 14 : 22;
+    for (var i = 0; i < n; i++) {
+      var b = document.createElement("div");
+      b.className = "bubble";
+      var size = 5 + Math.random() * 20;
+      b.style.width = size + "px";
+      b.style.height = size + "px";
+      b.style.left = Math.random() * 100 + "%";
+      b.style.animationDuration = (9 + Math.random() * 13) + "s";
+      b.style.animationDelay = (-Math.random() * 20) + "s";
+      ocean.appendChild(b);
+    }
+  }
+
+  /* ------------------------------------------------ الإرسال التلقائي */
+  function autoOn() {
+    var s = loadSettings();
+    return s.autoSubmit !== false;
+  }
+  function renderAutoBtn() {
+    var b = $("#autoBtn");
+    if (!b) return;
+    b.classList.toggle("on", autoOn());
+    b.textContent = autoOn() ? "⚡ إرسال تلقائي: شغال" : "⚡ إرسال تلقائي: مقفل";
+  }
+  function toggleAuto() {
+    var s = loadSettings();
+    s.autoSubmit = s.autoSubmit === false;
+    saveSettings(s);
+    renderAutoBtn();
+    if (SFX) SFX.click();
+    toast(s.autoSubmit ? "بنسلّم إجابتك أول ما تضغط مسافة" : "الإرسال صار بزر ↵ بس");
+  }
+
+  /* ------------------------------------------------------- المؤقّت */
+  function startTimer() {
+    stopTimer();
+    state.timeLeft = SECONDS;
+    state.tickAt = SECONDS;
+    updateTimerUI();
+    state.timerId = setInterval(function () {
+      state.timeLeft -= 0.1;
+      if (state.timeLeft <= 0) {
+        state.timeLeft = 0;
+        updateTimerUI();
+        stopTimer();
+        if (!state.locked) submit(true);
+        return;
+      }
+      var secs = Math.ceil(state.timeLeft);
+      if (secs !== state.tickAt && secs <= 5 && secs > 0) {
+        state.tickAt = secs;
+        if (window.KR_SFX) SFX.tick(secs <= 2);
+      }
+      updateTimerUI();
+    }, 100);
+  }
+  function stopTimer() {
+    if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+  }
+  function updateTimerUI() {
+    var pct = Math.max(0, state.timeLeft / SECONDS) * 100;
+    var fill = $("#timerFill");
+    var num = $("#timerNum");
+    if (!fill) return;
+    fill.style.width = pct + "%";
+    var secs = Math.ceil(state.timeLeft);
+    num.textContent = secs;
+    fill.className = "timer-fill" + (secs <= 5 ? " danger" : secs <= 10 ? " warn" : "");
+    num.className = "timer-num" + (secs <= 5 ? " danger" : "");
+  }
+
+  /* --------------------------------------------------- شاشة السؤال */
+  function renderQuestion() {
+    var p = state.queue[state.index];
+    state.locked = false;
+    $("#qCat").textContent = p.cat || "سؤال";
+    $("#qText").textContent = p.q;
+    $("#qText").style.animation = "none";
+    // إعادة تشغيل الأنيميشن
+    void $("#qText").offsetWidth;
+    $("#qText").style.animation = "";
+
+    var input = $("#answerInput");
+    input.value = "";
+    input.disabled = false;
+    $("#sendBtn").disabled = false;
+    $("#qNum").textContent = (state.index + 1) + " / " + state.queue.length;
+
+    // نقاط التقدم
+    var dots = $("#dots");
+    dots.innerHTML = "";
+    for (var i = 0; i < state.queue.length; i++) {
+      var d = document.createElement("div");
+      d.className = "dot" + (i < state.index ? " done" : i === state.index ? " current" : "");
+      dots.appendChild(d);
+    }
+
+    $("#liveScore").innerHTML = 'غوصك: <span class="n">' + state.totalPoints + "</span> نقطة";
+    renderAutoBtn();
+
+    show("screenGame");
+    if (SFX) SFX.whoosh();
+    setTimeout(function () { try { input.focus({ preventScroll: true }); } catch (e) {} }, 260);
+    startTimer();
+  }
+
+  /* ------------------------------------------------------- الإرسال */
+  function submit(isTimeout) {
+    if (state.locked) return;
+    state.locked = true;
+    stopTimer();
+
+    var p = state.queue[state.index];
+    var raw = ($("#answerInput").value || "").trim();
+    $("#answerInput").disabled = true;
+    $("#sendBtn").disabled = true;
+
+    var res;
+    if (isTimeout && !raw) {
+      res = {
+        ok: false, raw: "", matchedName: null, popularity: 0, percentile: 0,
+        points: 0, tier: TIERS[0], estimated: false, famousWrong: false,
+        reason: "timeout", confidence: 0
+      };
+    } else {
+      res = R.scoreAnswer(p, raw);
+      if (!res.ok && !res.famousWrong && res.reason === "junk") {
+        // كلام غير مفهوم → نحسبه فاتك
+        res.tier = TIERS[0];
+        res.points = 0;
+      }
+    }
+
+    state.answers.push({ prompt: p, result: res, raw: raw });
+    state.totalPoints += res.points;
+    if (res.ok || res.famousWrong) state.used.push(res.matchedName || raw);
+
+    renderFeedback(p, res, isTimeout, raw);
+  }
+
+  /* ----------------------------------------------- شاشة التغذية الراجعة */
+  function renderFeedback(p, res, isTimeout, raw) {
+    var tier = res.tier;
+    var isMiss = !res.ok;
+
+    $("#fbEmoji").textContent = tier.emoji;
+    $("#fbEmoji").style.color = tier.color;
+
+    var title, line;
+    if (isTimeout) {
+      title = "خلص الوقت! ⏰";
+      line = "ما لحقت تكتب — الفئة: فاتك";
+    } else if (res.famousWrong) {
+      title = "إجابة مشهورة… بس مو هنا 😅";
+      line = "«" + raw + "» صحيحة في سؤال ثاني، بس مو من إجابات هذا السؤال";
+    } else if (isMiss) {
+      title = "فاتك هذي المرة";
+      line = raw ? "«" + raw + "» ما تنحسب لهذا السؤال" : "ما فيه إجابة";
+    } else {
+      title = tier.name;
+      line = tier.line;
+    }
+
+    $("#fbTitle").textContent = title;
+    $("#fbTitle").style.color = isMiss && !res.famousWrong ? "#cbd5e1" : tier.color;
+    $("#fbLine").textContent = line;
+
+    $("#fbPoints").textContent = (res.points > 0 ? "+" : "") + res.points;
+    $("#fbPoints").style.color = res.points > 0 ? tier.color : "#64748b";
+
+    // صندوق الإجابة — بدون قائمة إجابات، بس إجابتك
+    var box = $("#fbAnswer");
+    if (res.ok) {
+      var why = res.estimated
+        ? "إجابة صحيحة ✅ قيّمنا ندرتها تلقائياً وحسبنا نقاطها."
+        : (tier.pts >= 60
+            ? "إجابة صحيحة ✅ فئة نادرة — قليل اللي جاوبها."
+            : "إجابة صحيحة ✅ بس مشهورة، في إجابات أندر منها.");
+      box.innerHTML = '<div class="fb-user">إجابتك: <b>' + escapeHtml(raw) + "</b></div>" +
+        '<div class="fb-why">' + why + "</div>";
+      box.style.display = "block";
+    } else if (res.famousWrong) {
+      box.innerHTML = '<div class="fb-user">إجابتك: <b>' + escapeHtml(raw) + "</b></div>" +
+        '<div class="fb-why">مشهورة… بس ما تنتمي لهذا السؤال 🤏</div>';
+      box.style.display = "block";
+    } else {
+      box.style.display = "none";
+    }
+
+    // عمق الغوص
+    var depthTotal = state.totalPoints * 10;
+    $("#depthNow").textContent = depthTotal.toLocaleString("en-US") + " م";
+    $("#depthBar").style.width = Math.min(100, (state.totalPoints / (QUESTIONS_PER_DIVE * 100)) * 100) + "%";
+
+    // صوت
+    if (SFX) {
+      if (res.ok) SFX.correct(tier.id);
+      else if (isTimeout) SFX.timeout();
+      else SFX.wrong();
+    }
+
+    // اهتزاز بسيط للغلط
+    if (!res.ok && navigator.vibrate) { try { navigator.vibrate([28, 40, 28]); } catch (e) {} }
+    if (res.ok && tier.pts >= 60 && navigator.vibrate) { try { navigator.vibrate(18); } catch (e) {} }
+
+    var isLast = state.index === state.queue.length - 1;
+    $("#nextBtn").textContent = isLast ? "شوف غوصتك 🏁" : "السؤال التالي ←";
+
+    show("screenFeedback");
+    setTimeout(function () {
+      var bar = $("#depthBar");
+      bar.style.width = Math.min(100, (state.totalPoints / (QUESTIONS_PER_DIVE * 100)) * 100) + "%";
+    }, 60);
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  /* -------------------------------------------------------- التالي */
+  function next() {
+    if (SFX) SFX.click();
+    state.index++;
+    if (state.index >= state.queue.length) {
+      renderFinal();
+    } else {
+      renderQuestion();
+    }
+  }
+
+  /* ---------------------------------------------------- شاشة النهاية */
+  function rankFor(points) {
+    if (points <= 70) return { name: "عوالق", emoji: "🫧", line: "تراها بداية، البحر قدامك" };
+    if (points <= 140) return { name: "سمكة صغيرة", emoji: "🐟", line: "تعرف الأساسيات، كمّل غوص" };
+    if (points <= 220) return { name: "غواص", emoji: "🤿", line: "مستواك حلو! جبت إجابات مو الكل يعرفها" };
+    if (points <= 320) return { name: "غواص عميق", emoji: "🦑", line: "ما شاء الله، معلوماتك غزيرة" };
+    if (points <= 450) return { name: "واحد في الكريليون", emoji: "🌟", line: "قليل اللي يوصل هنا" };
+    return { name: "أسطورة البحر الأحمر", emoji: "👑", line: "دخلت التاريخ — نادر جداً" };
+  }
+
+  function renderFinal() {
+    var pts = state.totalPoints;
+    var depth = pts * 10;
+    var rank = rankFor(pts);
+
+    $("#finalDepth").textContent = depth.toLocaleString("en-US");
+    $("#rankBadge").innerHTML = rank.emoji + " " + rank.name;
+    $("#rankLine").textContent = rank.line;
+
+    // تفصيل الأسئلة
+    var bd = $("#breakdown");
+    bd.innerHTML = "";
+    state.answers.forEach(function (a, i) {
+      var row = document.createElement("div");
+      row.className = "bd-row";
+      row.style.animationDelay = (i * 70) + "ms";
+      row.innerHTML =
+        '<span class="e">' + a.result.tier.emoji + "</span>" +
+        '<span class="q">' + escapeHtml(a.prompt.q) + "</span>" +
+        '<span class="p">' + a.result.points + "</span>";
+      bd.appendChild(row);
+    });
+
+    // نص المشاركة
+    var tierEmoji = state.answers.map(function (a) { return a.result.tier.emoji; }).join("");
+    var shareTxt =
+      "🐋 كريليون سعودي — غوصة " + (state.mode === "daily" ? "اليوم" : "حرة") + "\n" +
+      tierEmoji + "\n" +
+      "📍 العمق: " + depth.toLocaleString("en-US") + " متر (" + pts + "/700)\n" +
+      rank.emoji + " اللقب: " + rank.name + "\n" +
+      "جرّبها: أنت أعمق ولا أنا؟";
+    $("#shareBox").textContent = shareTxt;
+
+    // أفضل نتيجة
+    var store = loadStore();
+    var key = state.mode === "daily" ? ("daily-" + daySeed()) : "free";
+    var bestPrev = store[key] || 0;
+    var isBest = pts > bestPrev;
+    if (isBest) { store[key] = pts; store.bestEver = Math.max(store.bestEver || 0, pts); saveStore(store); }
+    $("#bestLine").textContent = isBest
+      ? (bestPrev > 0 ? "🎉 رقمك الشخصي الجديد! (كان " + bestPrev + ")" : "🎉 أول غوصة لك محفوظة: " + pts + " نقطة")
+      : "أفضل نتيجة لك في هذا الوضع: " + Math.max(pts, bestPrev) + " نقطة";
+
+    show("screenFinal");
+    if (SFX) SFX.fanfare(pts >= 300);
+    if (pts >= 450 && navigator.vibrate) { try { navigator.vibrate([30, 60, 30, 60, 60]); } catch (e) {} }
+  }
+
+  /* ------------------------------------------------------ بدء اللعبة */
+  function startGame(mode) {
+    if (SFX) { SFX.unlock(); SFX.click(); }
+    state.mode = mode;
+    state.queue = mode === "daily" ? dailyQueue() : randomQueue();
+    state.index = 0;
+    state.answers = [];
+    state.totalPoints = 0;
+    state.used = [];
+    state.startTs = Date.now();
+    renderQuestion();
+  }
+
+  /* ------------------------------------------------------ الإعدادات */
+  function applySettings() {
+    var s = loadSettings();
+    if (SFX) SFX.setEnabled(s.sound !== false);
+    $("#soundBtn").textContent = s.sound !== false ? "🔊" : "🔇";
+    updateBestOnHome();
+  }
+  function toggleSound() {
+    var s = loadSettings();
+    s.sound = s.sound === false;
+    saveSettings(s);
+    if (SFX) { SFX.unlock(); SFX.setEnabled(s.sound); }
+    $("#soundBtn").textContent = s.sound ? "🔊" : "🔇";
+    if (s.sound && SFX) SFX.click();
+    toast(s.sound ? "الصوت شغال 🔊" : "الصوت مقفل 🔇");
+  }
+  function updateBestOnHome() {
+    var store = loadStore();
+    var el = $("#bestHome");
+    if (!el) return;
+    var best = store.bestEver || 0;
+    el.textContent = best > 0 ? "🏆 أفضل غوص لك: " + best + " نقطة (" + (best * 10) + " م)" : "";
+  }
+
+  /* ------------------------------------------------------- التشغيل */
+  function init() {
+    els.ocean = $("#ocean");
+    spawnBubbles();
+    applySettings();
+
+    // ربط الأزرار
+    $("#startDaily").addEventListener("click", function () { startGame("daily"); });
+    $("#startFree").addEventListener("click", function () { startGame("free"); });
+    $("#sendBtn").addEventListener("click", function () { submit(false); });
+    $("#nextBtn").addEventListener("click", next);
+    $("#soundBtn").addEventListener("click", toggleSound);
+    $("#autoBtn").addEventListener("click", toggleAuto);
+
+    // إرسال تلقائي عند المسافة (حلو للجوال)
+    $("#answerInput").addEventListener("input", function (e) {
+      var v = e.target.value;
+      if (autoOn() && /\s$/.test(v) && v.trim().length >= 2 && !state.locked) {
+        e.target.value = v.trim();
+        submit(false);
+      }
+    });
+    $("#againBtn").addEventListener("click", function () { startGame(state.mode === "free" ? "free" : "free"); });
+    $("#homeBtn").addEventListener("click", function () { if (SFX) SFX.click(); updateBestOnHome(); show("screenStart"); });
+
+    $("#copyBtn").addEventListener("click", function () {
+      var txt = $("#shareBox").textContent;
+      var done = function () { toast("تم النسخ ✅ شاركها مع ربعك"); if (SFX) SFX.score(); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done).catch(function () { fallbackCopy(txt, done); });
+      } else fallbackCopy(txt, done);
+    });
+
+    $("#shareBtn").addEventListener("click", function () {
+      var txt = $("#shareBox").textContent;
+      if (navigator.share) {
+        navigator.share({ title: "كريليون سعودي", text: txt }).catch(function () {});
+      } else {
+        fallbackCopy(txt, function () { toast("تم النسخ — الصقه في الواتساب"); });
+      }
+    });
+
+    // اختصارات لوحة المفاتيح
+    document.addEventListener("keydown", function (e) {
+      if ($("#screenGame").classList.contains("active")) {
+        if (e.key === "Enter") { e.preventDefault(); submit(false); }
+      } else if ($("#screenFeedback").classList.contains("active")) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); next(); }
+      }
+    });
+
+    // أول لمسة تفتح الصوت
+    document.addEventListener("pointerdown", function once() {
+      if (SFX) SFX.unlock();
+      document.removeEventListener("pointerdown", once);
+    }, { once: true });
+
+    // فقاعة خلفية كل فترة
+    setInterval(function () {
+      if (SFX && Math.random() > 0.55 && $("#soundBtn").textContent === "🔊") SFX.bubble();
+    }, 4200);
+
+    show("screenStart");
+  }
+
+  function fallbackCopy(txt, cb) {
+    var ta = document.createElement("textarea");
+    ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); cb && cb(); } catch (e) { toast("ما قدرنا ننسخ، انسخ يدوي"); }
+    document.body.removeChild(ta);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+
+</script>
+<script>
+  /* عرض شريط الفئات في البداية */
+  (function () {
+    var box = document.getElementById("tierLegend");
+    if (!box || !window.KR_TIERS) return;
+    window.KR_TIERS.filter(function (t) { return t.id !== "miss"; }).forEach(function (t) {
+      var s = document.createElement("span");
+      s.className = "tier-chip";
+      s.innerHTML = t.emoji + " " + t.name + ' <span class="pt">' + t.pts + "</span>";
+      box.appendChild(s);
+    });
+  })();
+</script>
+</body>
+</html>

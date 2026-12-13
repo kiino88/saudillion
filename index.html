@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#071a33">
+<meta name="description" content="كريليون سعودي — لعبة الغوص اليومية: ٧ أسئلة، ٢٥ ثانية للسؤال، وكل ما كانت إجابتك أندر كانت نقاطك أكثر.">
+<meta property="og:title" content="كريليون سعودي 🐋">
+<meta property="og:description" content="٧ أسئلة · ٢٥ ثانية · كل ما كانت إجابتك أندر غصت أعمق">
+<title>كريليون سعودي 🐋 — غوصة اليوم</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐋</text></svg>">
+</head>
+<body>
+
+<div id="ocean" aria-hidden="true"></div>
+
+<div class="app">
+
+  <!-- ================= الشريط العلوي ================= -->
+  <div class="topbar">
+    <div class="brand">
+      <span class="mark">🐋</span>
+      <span>كريليون سعودي</span>
+    </div>
+    <div class="spacer"></div>
+    <button class="icon-btn" id="soundBtn" aria-label="الصوت" title="تشغيل/إيقاف الصوت">🔊</button>
+  </div>
+
+  <!-- ================= شاشة البداية ================= -->
+  <section class="screen active" id="screenStart">
+    <div class="card hero">
+      <div class="logo">🐋</div>
+      <h1>كريليون سعودي</h1>
+      <p class="sub">
+        سبعة أسئلة. خمسة وعشرين ثانية لكل سؤال.<br>
+        كل ما كانت <b style="color:#fbbf24">إجابتك أندر</b>، غصت أعمق.
+      </p>
+
+      <span class="pill">🌊 غوصة اليوم — كل الناس نفس الأسئلة</span>
+
+      <div class="rules">
+        <div class="rule">
+          <div class="big">٧</div>
+          <div class="lbl">أسئلة</div>
+        </div>
+        <div class="rule">
+          <div class="big">٢٥</div>
+          <div class="lbl">ثانية للسؤال</div>
+        </div>
+        <div class="rule">
+          <div class="big">٧٠٠٠</div>
+          <div class="lbl">متر أقصى عمق</div>
+        </div>
+      </div>
+
+      <div style="margin-top:20px; display:flex; flex-direction:column; gap:10px;">
+        <button class="btn row" id="startDaily">🌊 ابدأ غوصة اليوم</button>
+        <button class="btn ghost row" id="startFree">🎲 غوصة حرة (أسئلة عشوائية)</button>
+      </div>
+
+      <p id="bestHome" style="margin-top:14px; font-size:.84rem; color:#fbbf24; font-weight:800;"></p>
+
+      <div class="tier-legend" id="tierLegend"></div>
+
+      <p style="margin-top:16px; font-size:.76rem; color:#7fa8c2; line-height:1.7;">
+        بعد كل سؤال يطلع لك فئتك ونقاطك — بدون عرض قائمة الإجابات.<br>
+        إجابة صحيحة مو مسجّلة عندنا؟ نموذج الندرة يقيّمها ويحسب نقاطها.
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= شاشة اللعب ================= -->
+  <section class="screen" id="screenGame">
+    <div class="progress-wrap">
+      <div class="dots" id="dots"></div>
+      <span class="qcount" id="qNum">1 / 7</span>
+    </div>
+
+    <div class="timer-row">
+      <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+      <div class="timer-num" id="timerNum">25</div>
+    </div>
+
+    <div class="card q-card">
+      <span class="q-cat" id="qCat">سؤال</span>
+      <h2 class="q-text" id="qText">…</h2>
+      <div class="q-hint" id="qHint"></div>
+
+      <div class="input-wrap" id="inputWrap">
+        <input
+          class="answer-input"
+          id="answerInput"
+          type="text"
+          placeholder="اكتب إجابتك هنا…"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="send">
+        <button class="send-btn" id="sendBtn" aria-label="إرسال">↵</button>
+      </div>
+
+      <div class="game-footer">
+        <button class="mini-toggle" id="autoBtn" title="إرسال تلقائي عند المسافة">⚡ إرسال تلقائي</button>
+        <div class="live-score" id="liveScore">غوصك: <span class="n">0</span> نقطة</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= شاشة النتيجة ================= -->
+  <section class="screen" id="screenFeedback">
+    <div class="card">
+      <div class="fb-head">
+        <div class="fb-emoji" id="fbEmoji">🐟</div>
+        <div style="flex:1; min-width:0;">
+          <h2 class="fb-title" id="fbTitle">…</h2>
+          <div class="fb-line" id="fbLine">…</div>
+        </div>
+        <div class="fb-points" id="fbPoints">+0</div>
+      </div>
+
+      <div class="fb-answer" id="fbAnswer" style="display:none;"></div>
+
+      <div class="fb-depth">
+        <span class="depth-ico">🌊</span>
+        <div class="depth-bar"><div class="depth-fill" id="depthBar"></div></div>
+        <span class="depth-val" id="depthNow">0 م</span>
+      </div>
+
+      <div style="margin-top:18px;">
+        <button class="btn row" id="nextBtn">السؤال التالي ←</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= شاشة النهاية ================= -->
+  <section class="screen" id="screenFinal">
+    <div class="card">
+      <div class="final-score">
+        <div class="final-depth" id="finalDepth">0</div>
+        <div class="final-unit">متر تحت سطح البحر</div>
+        <div><span class="rank-badge" id="rankBadge">🫧 عوالق</span></div>
+        <p id="rankLine" style="color:#9ec4dd; font-size:.9rem; margin-top:10px;"></p>
+        <p id="bestLine" style="color:#fbbf24; font-size:.84rem; font-weight:800; margin-top:4px;"></p>
+      </div>
+
+      <div class="breakdown" id="breakdown"></div>
+
+      <div class="share-box" id="shareBox"></div>
+
+      <div style="margin-top:16px; display:flex; flex-direction:column; gap:9px;">
+        <button class="btn row gold" id="shareBtn">📤 شارك نتيجتك</button>
+        <button class="btn ghost row" id="copyBtn">📋 انسخ النتيجة</button>
+        <button class="btn ghost row" id="againBtn">🔁 غوصة جديدة</button>
+        <button class="btn ghost row" id="homeBtn">🏠 الرئيسية</button>
+      </div>
+
+      <p style="margin-top:16px; font-size:.74rem; color:#7fa8c2; text-align:center; line-height:1.7;">
+        كريليون سعودي — نسخة غير رسمية مستوحاة من فكرة Krillion · صُنعت بالعربي
+      </p>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/data.js"></script>
+<script src="js/rarity.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+<script>
+  /* عرض شريط الفئات في البداية */
+  (function () {
+    var box = document.getElementById("tierLegend");
+    if (!box || !window.KR_TIERS) return;
+    window.KR_TIERS.filter(function (t) { return t.id !== "miss"; }).forEach(function (t) {
+      var s = document.createElement("span");
+      s.className = "tier-chip";
+      s.innerHTML = t.emoji + " " + t.name + ' <span class="pt">' + t.pts + "</span>";
+      box.appendChild(s);
+    });
+  })();
+</script>
+</body>
+</html>
