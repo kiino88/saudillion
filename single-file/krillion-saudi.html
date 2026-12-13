@@ -44,6 +44,27 @@
   --contour: #31576c;
   --floor: #081524;
   --shadow: rgb(0 0 0 / 35%);
+  --water-top: #0c91a1;
+  --water-base: #0a3c55;
+  --twilight-top: #145081;
+  --twilight-base: #081b34;
+  --violet: #292b58;
+  --abyss: #040d1e;
+  --dawn-blue: #165174;
+  --dawn-haze: #77b3bb;
+  --dawn-gold: #ffc88e;
+  --sun-core: #fff4ca;
+  --crest: #69e5df;
+  --far-cliff: #497789;
+  --ridge: #12344a;
+  --mantle: #10475d;
+  --jelly: #7beee4;
+  --aura: rgb(102 249 255 / 68%);
+  --light: rgb(199 255 247 / 22%);
+  --shade: rgb(6 19 33 / 55%);
+  --shade-strong: rgb(6 16 30 / 91%);
+  --shadow-soft: rgb(0 0 0 / 12%);
+  --glass: rgb(12 29 43 / 94%);
   --radius: 14px;
   --font: "SF Arabic", "Segoe UI", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", Consolas, "Liberation Mono", monospace;
@@ -53,7 +74,7 @@ body, h1, h2, h3, p { margin: 0; }
 body {
   background: var(--deep-0); color: var(--text);
   font: 400 16px/1.6 var(--font);
-  direction: rtl; min-height: 100dvh;
+  direction: rtl; min-height: 100dvh; isolation: isolate;
   padding: 20px 14px 26px;
   -webkit-font-smoothing: antialiased;
 }
@@ -66,7 +87,7 @@ button:active:not(:disabled) { transform: translateY(1px); }
 svg { display: block; width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
 h1, h2, strong { line-height: 1.38; font-weight: 800; }
 h2 { font-size: clamp(1.5rem, 3vw, 2.375rem); }
-.app { max-width: 1248px; margin-inline: auto; }
+.app { position: relative; max-width: 1248px; margin-inline: auto; }
 .topbar, .brand, .mode, footer, footer span, .question-top, .game-footer,
 .tracker-head, .tracker-foot, .fb-summary, .fb-depth, .final-score, .legend h3 { display: flex; align-items: center; }
 .topbar { gap: 6px; }
@@ -77,10 +98,13 @@ h2 { font-size: clamp(1.5rem, 3vw, 2.375rem); }
 .mode { display: none; gap: 8px; color: var(--glow); font-size: .81rem; }
 .mode::before, .mini-toggle::before, .tier-chip i { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
 .help-btn, .icon-btn, .btn.ghost, kbd { border: 1px solid var(--stroke); border-radius: 7px; background: transparent; }
-.help-btn, .icon-btn { font-size: .8rem; font-weight: 500; min-height: 40px; }
+.help-btn, .icon-btn {
+  font-size: .8rem; font-weight: 500; min-height: 40px;
+  background-color: var(--shade); border-color: var(--line);
+}
 .help-btn { padding: 0 9px; gap: 5px; }
 .help-btn svg { width: 15px; height: 15px; color: var(--muted); }
-.icon-btn { width: 38px; color: var(--muted); }
+.icon-btn { width: 38px; }
 .icon-btn[aria-pressed="true"] .sound-off, .icon-btn[aria-pressed="false"] .sound-on { display: none; }
 #instructions {
   max-width: min(410px, 90vw); margin: auto; padding: 25px; background: var(--card); color: var(--text);
@@ -309,6 +333,109 @@ kbd { font-size: .7rem; padding: 3px 6px; border-radius: 4px; direction: ltr; }
   .stage { grid-template-columns: minmax(0,736fr) minmax(0,492fr); }
   .tier-legend { column-gap: 48px; }
 }
+/* سطح البحر، ثم الشفق ومنتصف الليل والخندق */
+#ocean {
+  position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background: linear-gradient(var(--water-top), var(--water-base) 58%, var(--deep-0));
+  --waterline: 145px;
+  --distance: 0px; --lift: 0px; --dusk: 0; --night: 0; --trench: 0;
+}
+#ocean::before, #ocean::after, .sunbeams, .ocean-shade, .plankton, .silt {
+  content: ""; position: absolute; inset: 0;
+}
+#ocean::before {
+  background: linear-gradient(var(--twilight-top),var(--twilight-base) 60%,var(--deep-0));
+  opacity: var(--dusk);
+}
+#ocean::after {
+  background: radial-gradient(ellipse at 27% 20%, var(--violet), var(--abyss) 63%);
+  opacity: var(--trench);
+}
+.sunbeams {
+  z-index: 1;
+  background:
+    repeating-conic-gradient(from 12deg at 35% -20%, transparent 0deg 4deg, var(--light) 7deg, transparent 10deg 15deg, var(--light) 16deg, transparent 19deg 23deg),
+    radial-gradient(ellipse at 26% 5%, var(--crest), transparent 55%);
+  mask-image: linear-gradient(var(--deep-0), transparent 86%);
+  opacity: calc(.62 - .59 * var(--night));
+  animation: light-shift 13s alternate ease-in-out infinite;
+}
+.horizon { position: absolute; top: 0; width: 100%; height: var(--waterline); z-index: 4; transform: translateY(calc(-1 * var(--lift))); }
+#ocean svg { position: absolute; left: 0; display: block; overflow: visible; stroke: none; }
+#ocean .sky { width: max(100%, 900px); height: 100%; left: min(0px, calc(38vw - 256px)); }
+.wavelets { animation: ripple 6s ease-in-out infinite alternate; }
+#ocean .wildlife {
+  width: clamp(440px, 57vw, 860px); height: auto; z-index: 3;
+  left: max(calc((100vw - 1440px) / 2), -82px);
+  top: calc(var(--waterline) - clamp(115px, 15vw, 226px) + 10px);
+  overflow: visible;
+}
+.shoal, .ray, .jellies, .angler { opacity: 0; }
+.shoal { animation: swim 16s alternate ease-in-out infinite; }
+.ray { animation: glide 12s alternate ease-in-out infinite; }
+.jellies { filter: drop-shadow(0 0 9px var(--aura)); animation: float 7s alternate ease-in-out infinite; }
+.angler circle { filter: drop-shadow(0 0 6px var(--glow)); }
+.plankton, .silt {
+  z-index: 3;
+  background-image: radial-gradient(circle at 14px 18px, var(--foam) 1px, transparent 1.7px),
+    radial-gradient(circle at 80px 120px, var(--glow) 1px, transparent 2.5px),
+    radial-gradient(circle at 114px 72px, var(--foam) .7px, transparent 1.5px);
+  background-size: 156px 127px, 263px 283px, 233px 149px;
+  background-position-y: calc(-1 * var(--distance));
+  opacity: calc(.27 + .32 * var(--night));
+  animation: float 9s alternate ease-in-out infinite;
+}
+.silt {
+  background-image: radial-gradient(circle at 32px 38px, transparent 1.6px, var(--foam) 2px, transparent 2.8px),
+    radial-gradient(circle at 24px 90px, var(--foam) 1px, transparent 1.8px);
+  background-position-y: calc(-1.9 * var(--distance)); background-size: 217px 216px, 179px 157px;
+  animation-delay: -5s; opacity: .38;
+}
+.ocean-shade {
+  z-index: 5;
+  background:
+    linear-gradient(to left, var(--shade-strong) 0%, var(--shade) 42%, transparent 74%),
+    linear-gradient(var(--shade-strong), transparent 15%, transparent 23%, var(--shade) 72%, var(--shade-strong));
+}
+.app.descending { transform: translateY(var(--descent)) scale(var(--scale)); will-change: transform; transform-origin: 50% 40vh; }
+.topbar, .intro, footer { text-shadow: 0 1px 7px var(--deep-0); }
+.intro .sub { color: var(--text); }
+.stage > .card { background: var(--glass); border-color: var(--line); box-shadow: 0 12px 48px var(--shadow-soft); }
+.stage .chart { background-color: var(--deep-0); }
+.depth-status { display: flex; align-items: center; gap: 9px; color: var(--foam); min-height: 25px; font-weight: 600; font-size: .95rem; }
+.depth-status svg { width: 19px; height: 19px; }
+.depth-status bdi { font: 600 1.08rem var(--mono); }
+.depth-status .current-zone { font-size: .83rem; color: var(--text); font-weight: 500; }
+.depth-status .current-zone::before { content: "·"; margin-left: 9px; }
+.app:has(#screenStart.active) .depth-status, .app:not(:has(#screenStart.active)) .intro .sub { display: none; }
+.app.descending .depth-status { color: var(--glow); }
+.chart .beacon, .chart .here { transition: top .8s ease, left .8s ease; }
+.fb-depth .depth-gain { font-variant-numeric: tabular-nums; color: var(--glow); }
+.fb-depth .depth-gain:empty { display: none; }
+.final-score:focus-visible { outline: none; box-shadow: 3px 0 var(--glow); padding-inline-start: 10px; }
+@keyframes light-shift { from { transform: scale(1.05) skewX(-3deg); } to { transform: scale(1.15) skewX(5deg); } }
+@keyframes ripple { from { transform: translateX(-42px); } to { transform: translateX(42px); } }
+@keyframes swim { from { transform: translate(-24px,3px); } to { transform: translate(60px,-8px); } }
+@keyframes glide { from { transform: translate(-16px,9px); } to { transform: translate(26px,-12px); } }
+@keyframes float { from { transform: translate(4px,8px); } to { transform: translate(-4px,-12px); } }
+@media (min-width: 960px) {
+  #ocean { --waterline: 169px; }
+  .ocean-shade {
+    background:
+      linear-gradient(to left, var(--shade-strong), var(--shade) 38%, transparent 65%),
+      linear-gradient(var(--shade-strong), var(--shade) 9%, transparent 16%, transparent 25%, var(--shade) 70%, var(--shade-strong));
+  }
+}
+@media (max-width: 519px) {
+  #ocean { --waterline: 140px; }
+  #ocean .wildlife { left: calc(28vw - 220px); }
+  .intro { margin-top: 22px; }
+  .intro .sub { margin-top: 13px; font-size: .84rem; }
+  .depth-status { margin-top: 9px; }
+  .fb-depth { gap: 8px; }
+  .mode { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
@@ -317,7 +444,110 @@ kbd { font-size: .7rem; padding: 3px 6px; border-radius: 4px; direction: ltr; }
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐋</text></svg>">
 </head>
 <body>
-<div id="ocean" aria-hidden="true"></div>
+<!-- المشهد زخرفي، وقيم العمق ظاهرة كنص في الواجهة -->
+<div id="ocean" aria-hidden="true">
+  <div class="sunbeams"></div>
+  <div class="horizon">
+    <svg class="sky" viewBox="0 0 1440 200" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="dawn" x2="0" y2="1">
+          <stop stop-color="var(--deep-0)"/><stop offset=".42" stop-color="var(--dawn-blue)"/>
+          <stop offset=".82" stop-color="var(--dawn-haze)"/><stop offset="1" stop-color="var(--dawn-gold)"/>
+        </linearGradient>
+        <radialGradient id="daylight">
+          <stop stop-color="var(--sun-core)"/><stop offset=".3" stop-color="var(--dawn-gold)" stop-opacity=".7"/>
+          <stop offset="1" stop-color="var(--dawn-gold)" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="water-sheen" x2="0" y2="1">
+          <stop stop-color="var(--crest)"/><stop offset="1" stop-color="var(--crest)" stop-opacity="0"/>
+        </linearGradient>
+        <path id="gull" d="M0 0q8 -3 13 4 3 -6 12 -6" stroke-linecap="round" stroke-width="2" fill="none" stroke="var(--ridge)"/>
+      </defs>
+      <path fill="url(#dawn)" d="M0 0H1440V200H0Z"/>
+      <ellipse cx="410" cy="202" rx="310" ry="126" fill="url(#daylight)"/>
+      <circle cx="412" cy="182" r="36" fill="var(--sun-core)"/>
+      <g fill="var(--sun-core)" opacity=".35">
+        <path d="M93 156l63 -3 20 -3 27 2 39 4zm216 16 43 -4 49 3zm142 -18 54 -3 23 -4 59 6zm-59 28 95 -5 71 5z"/>
+      </g>
+      <path fill="var(--far-cliff)" d="M0 134L85 161 126 155 210 176 251 169 333 191 375 191 398 200H0ZM436 200l53 -13 38 -2 55 -23 37 8 66 -29 135 10 280 -40 340 50v39Z"/>
+      <path fill="var(--ridge)" d="M0 153l45 10 43 -10 26 14 51 5 38 14 55 -6 34 8 41 12H0Zm482 47 84 -15 45 1 36 -12 28 6 39 -18 43 4 65 -24 431 -20 187 -31v109z"/>
+      <g fill="var(--deep-1)">
+        <path d="M0 174l80 6 53 10 52 -7 33 -5 48 4 38 11 36 7H0z"/>
+        <path fill="var(--sun-core)" d="M223 140h9l4 41h-17z"/>
+        <path d="M228 140h5l4 41h-7zm-9 -3h18v4h-18zm2 -13h13v13h-13zm-3 0 10 -7 9 7zm9 -12h2v7h-2zm9 60 12 -6 13 6v12h-25zm-36 1 9 -6 9 6v7h-18z"/>
+        <path fill="var(--sun-core)" d="M224 127h7v8h-7zm17 47h3v4h-3zm8 0h3v4h-3z"/>
+      </g>
+      <g><use href="#gull" transform="translate(316 133) rotate(-10) scale(.73)"/><use href="#gull" transform="translate(347 116) rotate(8)"/><use href="#gull" transform="translate(369 130) scale(.52)"/></g>
+      <path fill="url(#water-sheen)" d="M0 197Q60 184 117 195T236 196T355 198T474 193T593 197T712 192T831 197T950 193T1069 195T1188 194T1307 196T1440 194V294H0Z"/>
+      <g fill="var(--sun-core)" opacity=".72">
+        <path d="M343 201l78 -4 71 4 -84 3zm33 11 36 -5 47 3 -43 3zm-36 6 61 -3 34 4zm56 5 34 -2 19 2 -21 3zm-24 6 35 -2 26 3zm27 10 21 -5 18 3z"/>
+      </g>
+      <g class="wavelets" fill="none" stroke="var(--foam)" stroke-width="1.5">
+        <path d="M-100 199q51 -7 107 -1t111 0 130 2 157 -1 145 1 170 -3 180 3 205 0 150 -3 210 2 180 -1"/>
+        <path opacity=".5" d="M-100 210q40 -10 104 -2t90 -1 124 3 166 0 121 0 177 1 185 -3 225 3 179 1 171 -1 200 -2"/>
+      </g>
+    </svg>
+  </div>
+  <div class="plankton"></div>
+  <svg class="wildlife" viewBox="0 0 760 400" aria-hidden="true">
+    <defs>
+      <path id="reef-fish" d="M0 0Q-19 -13 -35 -2L-46 -9Q-42 -2 -46 8L-35 2Q-13 12 0 0Z"/>
+      <g id="school">
+        <use href="#reef-fish" transform="translate(0 0) scale(.81)"/>
+        <use href="#reef-fish" transform="translate(41 23) scale(.49)"/>
+        <use href="#reef-fish" transform="translate(-72 14) scale(.65)"/>
+        <use href="#reef-fish" transform="translate(-38 37) scale(.43)"/>
+        <use href="#reef-fish" transform="translate(-26 -28) scale(.36)"/>
+        <use href="#reef-fish" transform="translate(-92 -9) scale(.39)"/>
+        <use href="#reef-fish" transform="translate(-116 25) scale(.32)"/>
+      </g>
+      <linearGradient id="mantle" x2=".4" y2="1">
+        <stop stop-color="var(--crest)"/><stop offset=".35" stop-color="var(--mantle)"/><stop offset="1" stop-color="var(--ridge)"/>
+      </linearGradient>
+      <linearGradient id="bell" x2="0" y2="1">
+        <stop stop-color="var(--jelly)" stop-opacity=".8"/><stop offset=".66" stop-color="var(--jelly)" stop-opacity=".13"/>
+        <stop offset="1" stop-color="var(--foam)" stop-opacity=".6"/>
+      </linearGradient>
+      <g id="jelly">
+        <g fill="none" stroke="var(--jelly)" stroke-linecap="round">
+          <path d="M-23 0c-12 26 6 27 -13 60M-12 0c-6 18 1 26 -8 42s-12 26 -7 30M12 0q-10 24 1 37t-4 41M23 0c8 26 -10 19 -3 52" opacity=".75"/>
+          <path d="M-6 0q-9 13 -4 27t-9 27M6 0q-8 13 -4 22t-4 21" stroke-width="4" opacity=".4"/>
+        </g>
+        <path fill="url(#bell)" stroke="var(--jelly)" d="M-33 1C-36 -46 34 -46 33 1Q28 9 21 3Q14 11 7 4Q0 11 -8 4Q-18 10 -22 3Q-30 8 -33 1Z"/>
+        <path fill="none" stroke="var(--foam)" d="M-22 1q1 -20 17 -32Q-16 -14 -8 2M8 2q6 -14 -5 -33Q21 -20 22 1M-33 1Q0 -12 33 1" opacity=".6"/>
+      </g>
+    </defs>
+    <g class="shoal" fill="var(--ridge)">
+      <use href="#school" transform="translate(297 207) rotate(-11)"/>
+      <use href="#school" transform="translate(544 153) scale(.56) rotate(9)"/>
+      <use href="#school" transform="translate(655 288) scale(.94)"/>
+    </g>
+    <g class="ray">
+      <g transform="translate(368 203) rotate(-9)">
+        <path stroke="var(--mantle)" stroke-width="3" d="M-19 4Q-114 -7 -185 23T-265 19" fill="none"/>
+        <path fill="url(#mantle)" d="M-75 3Q-10 -29 14 -79Q45 -59 42 -20L80 -11Q102 -20 107 -8L100 -5Q119 4 103 7L95 6Q68 22 46 19Q4 22 -62 77Q-9 9 -75 3Z"/>
+        <path fill="var(--deep-1)" d="M-82 2Q12 -25 77 -6L99 -9L91 0Q69 13 41 13T-62 77Q-15 12 -82 2Z"/>
+        <path fill="none" stroke="var(--crest)" d="M-72 0Q11 -19 47 -15M5 -51Q34 -41 39 -23" opacity=".5"/>
+        <circle cx="76" cy="-5" r="2" fill="var(--foam)"/>
+      </g>
+      <use href="#school" transform="translate(607 216) scale(.52)" fill="var(--mantle)"/>
+    </g>
+    <g class="jellies">
+      <use href="#jelly" transform="translate(385 188) rotate(21) scale(1.22)"/>
+      <use href="#jelly" transform="translate(248 216) rotate(-4) scale(.64)"/>
+      <use href="#jelly" transform="translate(504 156) rotate(22) scale(.53)"/>
+      <use href="#jelly" transform="translate(139 147) rotate(-16) scale(.36)"/>
+      <use href="#jelly" transform="translate(592 236) rotate(5) scale(.39)"/>
+    </g>
+    <g class="angler" transform="translate(335 200)">
+      <path fill="var(--mantle)" stroke="var(--jelly)" stroke-width="1" d="M-61 -4Q-15 -42 1 -22Q60 -47 72 -5L43 10L76 6Q60 43 12 34T-61 3L-104 22Q-92 1 -106 -23Z"/>
+      <path fill="none" stroke="var(--jelly)" stroke-width="2" d="M22 -25Q43 -91 92 -46L99 -32"/>
+      <circle cx="99" cy="-32" r="8" fill="var(--foam)"/><circle cx="47" cy="-9" r="3" fill="var(--glow)"/>
+    </g>
+  </svg>
+  <div class="silt"></div>
+  <div class="ocean-shade"></div>
+</div>
 <div class="app">
   <header class="topbar">
     <div class="brand">
@@ -334,8 +564,8 @@ kbd { font-size: .7rem; padding: 3px 6px; border-radius: 4px; direction: ltr; }
     </button>
     <aside id="instructions" popover aria-label="كيف تلعب؟">
       <h2>كيف تلعب؟</h2>
-      <p>عندك ٢٥ ثانية لكل سؤال. اكتب إجابة واحدة وأرسلها. إذا فعّلت الإرسال التلقائي، المسافة ترسل الإجابة المكتملة.</p>
-      <p>إذا ما قدرنا نتحقق من إجابتك، تقدر تحاول مرّة ثانية قبل ما يخلص الوقت. الجواب الغلط أو انتهاء الوقت يعطيك صفر.</p>
+      <p>عندك ٢٥ ثانية لكل سؤال. اكتب إجابتك واضغط إرسال. إذا فعّلت الإرسال التلقائي، المسافة ترسل الإجابة المكتملة.</p>
+      <p>غلطت؟ جرّب قد ما تبي بنفس الوقت المتبقي. أول إجابة صحيحة تنهي السؤال. إذا خلص الوقت يبقى عمقك مثل ما هو.</p>
       <p>كل نقطة تنزّلك ١٠ أمتار. بعد سبعة أسئلة تشوف عمق غوصتك وتقدر تشاركه مع ربعك.</p>
       <button class="btn row" popovertarget="instructions" popovertargetaction="hide">فهمت</button>
     </aside>
@@ -344,6 +574,11 @@ kbd { font-size: .7rem; padding: 3px 6px; border-radius: 4px; direction: ltr; }
   <div class="intro">
     <div class="eyebrow"><span class="dive-label">الغوص اليومي</span><span aria-hidden="true"> / </span><span class="dive-number"></span></div>
     <h1>غوصة اليوم</h1>
+    <div class="depth-status" aria-hidden="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 8 5 8-5M4 12l8 5 8-5"/></svg>
+      <span><bdi class="current-depth" dir="ltr">0</bdi> م</span>
+      <span class="current-zone">السطح</span>
+    </div>
     <p class="sub">فكّر أبعد من أول جواب يجي ببالك. كل ما كانت إجابتك أندر، غصت أعمق.</p>
   </div>
 
@@ -409,6 +644,7 @@ kbd { font-size: .7rem; padding: 3px 6px; border-radius: 4px; direction: ltr; }
       <div class="fb-answer" id="fbAnswer"></div>
       <div class="fb-depth">
         <span>عمقك الآن</span>
+        <span class="depth-gain"></span>
         <div class="depth-bar"><div class="depth-fill" id="depthBar"></div></div>
         <b class="depth-val" id="depthNow">0 م</b>
       </div>
@@ -3209,7 +3445,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     timerId: null,
     tickAt: 0,
     locked: false,
-    retried: false,
     deadline: 0,
     startTs: 0,
     used: []           // إجابات مستخدمة في نفس الغوصة (لتلميحات)
@@ -3295,11 +3530,76 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
       var lower = levels[i], upper = levels[i - 1];
       if (meters < lower[0]) {
         var ratio = (meters - upper[0]) / (lower[0] - upper[0]);
-        return { y: upper[1] + ratio * (lower[1] - upper[1]), zone: upper[2] };
+        var zone = i === 1 && meters > 0 ? "منطقة الضوء" : upper[2];
+        return { y: upper[1] + ratio * (lower[1] - upper[1]), zone: zone };
       }
     }
     return { y: levels[4][1], zone: levels[4][2] };
   }
+
+  /* موضع الكاميرا من العمق الفعلي، بمعزل عن عدّاد السؤال وحساب النقاط. */
+  var camera = { meters: 0, target: 0, frame: 0 };
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function drawOcean(meters) {
+    var ocean = $("#ocean");
+    function ramp(from, to) {
+      return Math.max(0, Math.min(1, (meters - from) / (to - from)));
+    }
+    // المشهد يتحرك بسرعات مختلفة بحسب بُعد كل طبقة عن اللاعب.
+    ocean.style.setProperty("--lift", Math.min(meters * 3, 340) + "px");
+    ocean.style.setProperty("--distance", (meters * .64 + 120 * ramp(0, 120)) + "px");
+    ocean.style.setProperty("--dusk", ramp(90, 600));
+    ocean.style.setProperty("--night", ramp(130, 1450));
+    ocean.style.setProperty("--trench", ramp(2200, 5000));
+    $(".shoal").style.opacity = 1 - ramp(150, 310);
+    $(".ray").style.opacity = ramp(125, 260) - ramp(860, 1100);
+    $(".jellies").style.opacity = ramp(900, 1100) - ramp(3700, 4100);
+    $(".angler").style.opacity = ramp(3700, 4100);
+    var drift = 70 * (1 - ramp(0, 100)) - 16 * Math.sin(meters / 270);
+    $(".wildlife").style.transform = "translateY(" + drift + "px)";
+    var displayMeters = Math.round(meters);
+    $(".current-depth").textContent = displayMeters.toLocaleString("en-US");
+    var zone = depthPosition(displayMeters).zone;
+    if ($(".current-zone").textContent !== zone) $(".current-zone").textContent = zone;
+    camera.meters = meters;
+  }
+
+  function diveTo(meters) {
+    var ocean = $("#ocean");
+    var app = $(".app");
+    var from = camera.meters;
+    if (ocean.dataset.depth === String(meters) && !reducedMotion.matches) return;
+    cancelAnimationFrame(camera.frame);
+    camera.target = meters;
+    ocean.dataset.depth = meters;
+    if (meters <= from || reducedMotion.matches) {
+      app.classList.remove("descending");
+      drawOcean(meters);
+      return;
+    }
+
+    // كل إجابة أندر تعطي نزول أطول، من دون تعطيل زر السؤال التالي.
+    var gain = meters - from;
+    var duration = 760 + Math.min(gain, 1000) * .65;
+    var start = performance.now();
+    app.classList.add("descending");
+    function step(now) {
+      var t = Math.max(0, Math.min(1, (now - start) / duration));
+      var progress = t * t * (3 - 2 * t);
+      var dip = Math.sin(Math.PI * t);
+      app.style.setProperty("--descent", (dip * (4 + Math.min(gain, 1000) / 170)) + "vh");
+      app.style.setProperty("--scale", 1 - dip * .045);
+      drawOcean(from + gain * progress);
+      if (t < 1) camera.frame = requestAnimationFrame(step);
+      else app.classList.remove("descending");
+    }
+    camera.frame = requestAnimationFrame(step);
+  }
+
+  reducedMotion.addEventListener("change", function () {
+    if (reducedMotion.matches) diveTo(camera.target);
+  });
 
   function renderDive(screenId) {
     var start = screenId === "screenStart";
@@ -3314,6 +3614,7 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     $(".fb-index").textContent = $("#qNum").textContent;
 
     var points = start ? 0 : state.totalPoints;
+    diveTo(points * 10);
     $(".meter-num").textContent = (points * 10).toLocaleString("en-US");
     $("#liveScore .n").textContent = points;
     var meters = 0, x = 265, depth = depthPosition(0);
@@ -3409,13 +3710,16 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
   }
 
   /* --------------------------------------------------- شاشة السؤال */
+  function resetHint() {
+    $("#qHint").textContent = "جرّب قد ما تبي لين تصيب أو يخلص الوقت.";
+    $("#qHint").classList.remove("retry");
+    $("#answerInput").removeAttribute("aria-invalid");
+  }
+
   function renderQuestion() {
     var p = state.queue[state.index];
     state.locked = false;
-    state.retried = false;
-    $("#qHint").textContent = "اكتب إجابة وحدة. الإجابات الأقل شيوعًا تكسبك نقاط أكثر.";
-    $("#qHint").classList.remove("retry");
-    $("#answerInput").removeAttribute("aria-invalid");
+    resetHint();
     $("#qCat").textContent = p.cat || "سؤال";
     $("#qText").textContent = p.q;
     $("#qText").style.animation = "none";
@@ -3455,15 +3759,17 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     var res = R.scoreAnswer(p, isTimeout ? "" : raw);
     if (isTimeout) res.reason = "timeout";
 
-    // المحاولة الثانية ضمن نفس المهلة، قبل تثبيت النتيجة أو إيقاف العدّاد.
-    if (res.reason === "unverified" && !state.retried) {
-      state.retried = true;
+    // الخطأ ما ينهي السؤال ولا يغيّر موعد انتهاء الوقت.
+    if (!isTimeout && !res.ok) {
       $("#qHint").classList.add("retry");
-      $("#qHint").textContent = "ما قدرنا نتحقق من إجابتك. باقي لك محاولة، جرّب اسم ثاني أو عدّل الكتابة.";
+      $("#qHint").textContent = !raw ? "اكتب إجابتك قبل ما يخلص الوقت." :
+        res.reason === "unverified" ? "ما عرفنا الإجابة. عدّلها أو جرّب غيرها." :
+        "هالإجابة ما تنحسب. جرّب مرّة ثانية.";
       var input = $("#answerInput");
       input.setAttribute("aria-invalid", "true");
       input.focus();
       input.select();
+      if (SFX && raw) SFX.wrong();
       return;
     }
 
@@ -3474,7 +3780,7 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
 
     state.answers.push({ prompt: p, result: res, raw: raw });
     state.totalPoints += res.points;
-    if (res.ok || res.famousWrong) state.used.push(res.matchedName || raw);
+    if (res.ok) state.used.push(res.matchedName || raw);
 
     renderFeedback(p, res, isTimeout, raw);
   }
@@ -3482,16 +3788,10 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
   /* ----------------------------------------------- شاشة التغذية الراجعة */
   function renderFeedback(p, res, isTimeout, raw) {
     var tier = res.tier;
-    var isMiss = !res.ok;
-
     $("#screenFeedback").dataset.status = res.ok ? "correct" : "miss";
     $("#fbEmoji").textContent = tier.emoji;
-    $("#fbTitle").textContent = isTimeout ? "خلص الوقت!" : (isMiss ? "فاتك هالمرّة" : tier.name);
-    var line = tier.line;
-    if (isTimeout) line = "انتهت الـ٢٥ ثانية قبل إرسال الإجابة.";
-    else if (res.reason === "unverified") line = "ما قدرنا نتحقق من إجابتك بعد محاولتين.";
-    else if (isMiss) line = raw ? "هالإجابة ما تنحسب لهذا السؤال." : "ما أرسلت إجابة.";
-    $("#fbLine").textContent = line;
+    $("#fbTitle").textContent = isTimeout ? "خلص الوقت!" : tier.name;
+    $("#fbLine").textContent = isTimeout ? "انتهت الـ٢٥ ثانية. عمقك ما تغيّر." : tier.line;
     $("#fbPoints").textContent = (res.points > 0 ? "+" : "") + res.points;
 
     // نعرض إجابة اللاعب وحدها، بدون أي إجابات من المكتبة.
@@ -3507,14 +3807,14 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
 
     // عمق الغوص
     var depthTotal = state.totalPoints * 10;
+    $(".depth-gain").textContent = res.ok ? "نزلت " + (res.points * 10).toLocaleString("en-US") + " م" : "";
     $("#depthNow").textContent = depthTotal.toLocaleString("en-US") + " م";
     $("#depthBar").style.width = Math.min(100, (state.totalPoints / (QUESTIONS_PER_DIVE * 100)) * 100) + "%";
 
     // صوت
     if (SFX) {
       if (res.ok) SFX.correct(tier.id);
-      else if (isTimeout) SFX.timeout();
-      else SFX.wrong();
+      else SFX.timeout();
     }
 
     // اهتزاز بسيط للغلط
@@ -3661,7 +3961,7 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     // المسافة ترسل الإجابة الكاملة فقط، ولا تقطع اسماً مركّباً أو تستهلك محاولة.
     $("#answerInput").addEventListener("input", function (e) {
       var v = e.target.value;
-      e.target.removeAttribute("aria-invalid");
+      if (e.target.hasAttribute("aria-invalid")) resetHint();
       if (!autoOn() || e.isComposing || state.locked || !/\s$/.test(v) || !v.trim()) return;
       var p = state.queue[state.index];
       var k = R.key(v);
