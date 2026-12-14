@@ -109,23 +109,40 @@
 
   var camera = { meters: 0, target: 0, frame: 0 };
   var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var waterStops = [
+    [0, "lagoon"], [200, "reef"], [1000, "blue"], [2500, "midnight"],
+    [4000, "abyss"], [5500, "trench"], [7000, "seabed"]
+  ];
 
   function drawOcean(meters) {
     var ocean = $("#ocean");
     function ramp(from, to) {
       return Math.max(0, Math.min(1, (meters - from) / (to - from)));
     }
-    ocean.style.setProperty("--lift", Math.min(meters * 3, 340) + "px");
+    var i = 1;
+    while (i < waterStops.length - 1 && meters > waterStops[i][0]) i++;
+    var from = waterStops[i - 1], to = waterStops[i];
+    var blend = (100 * ramp(from[0], to[0])).toFixed(2) + "%";
+    ["top", "base"].forEach(function (edge) {
+      ocean.style.setProperty("--water-" + edge, "color-mix(in srgb, var(--" + from[1] + "-" + edge +
+        "), var(--" + to[1] + "-" + edge + ") " + blend + ")");
+    });
+
+    var submerged = ramp(0, 100);
+    ocean.style.setProperty("--sink", submerged + ramp(70, 400));
+    ocean.style.setProperty("--submerged", submerged);
     ocean.style.setProperty("--distance", (meters * .64 + 120 * ramp(0, 120)) + "px");
-    ocean.style.setProperty("--dusk", ramp(90, 600));
-    ocean.style.setProperty("--night", ramp(130, 1450));
-    ocean.style.setProperty("--trench", ramp(2200, 5000));
+    ocean.style.setProperty("--night", ramp(0, 1600));
+    ocean.style.setProperty("--trench", ramp(3200, 7000));
+    var app = $(".app");
+    app.classList.toggle("sunlit", meters < 55);
+    app.style.setProperty("--darkness", ramp(200, 7000));
     $(".shoal").style.opacity = 1 - ramp(150, 310);
     $(".ray").style.opacity = ramp(125, 260) - ramp(860, 1100);
     $(".jellies").style.opacity = ramp(900, 1100) - ramp(3700, 4100);
-    $(".angler").style.opacity = ramp(3700, 4100);
-    var drift = 70 * (1 - ramp(0, 100)) - 16 * Math.sin(meters / 270);
-    $(".wildlife").style.transform = "translateY(" + drift + "px)";
+    $(".angler").style.opacity = ramp(3700, 4200) - .82 * ramp(5000, 7000);
+    var drift = 7 * (1 - submerged) - 2.4 * Math.sin(meters / 235);
+    $(".wildlife").style.transform = "translateY(" + drift + "svh)";
     var displayMeters = Math.round(meters);
     $(".current-depth").textContent = displayMeters.toLocaleString("en-US");
     var zone = depthPosition(displayMeters).zone;
@@ -168,15 +185,26 @@
     if (reducedMotion.matches) diveTo(camera.target);
   });
 
+  var numberTimer;
+  function updateDiveNumber() {
+    var now = new Date();
+    var year = now.getFullYear(), month = now.getMonth(), date = now.getDate();
+    // Compare local calendar days without counting daylight-saving hours.
+    var days = (Date.UTC(year, month, date) - Date.UTC(2026, 11, 13)) / 86400000;
+    $(".dive-number").textContent = "رقم " + Math.max(1, days + 1).toLocaleString("ar-EG", { useGrouping: false });
+    if ($("#screenStart").classList.contains("active")) {
+      numberTimer = setTimeout(updateDiveNumber, new Date(year, month, date + 1) - now + 50);
+    }
+  }
+
   function renderDive(screenId) {
     var start = screenId === "screenStart";
     var daily = start || state.mode === "daily";
-    var today = new Date();
-    var year = today.getFullYear();
-    var day = (Date.UTC(year, today.getMonth(), today.getDate()) - Date.UTC(year, 0, 0)) / 86400000;
+    clearTimeout(numberTimer);
     $(".mode").textContent = daily ? "تحدّي يومي" : "غوصة حرّة";
     $(".dive-label").textContent = daily ? "الغوص اليومي" : "الغوص الحر";
-    $(".dive-number").textContent = daily ? "رقم " + String(day).padStart(3, "0") : "أسئلة عشوائية";
+    if (start || (daily && screenId === "screenGame" && state.index === 0)) updateDiveNumber();
+    else if (!daily) $(".dive-number").textContent = "أسئلة عشوائية";
     $("h1").textContent = screenId === "screenFinal" ? "حصيلة غوصتك" : (daily ? "غوصة اليوم" : "غوصة حرّة");
     $(".fb-index").textContent = $("#qNum").textContent;
 
