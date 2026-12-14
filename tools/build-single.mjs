@@ -11,4 +11,4 @@ const html = read("index.html")
 if (/<script[^>]+src=|<link rel="stylesheet"/.test(html)) {
   throw new Error("بقيت ملفات محلية خارج النسخة المجمّعة");
 }
-writeFileSync("single-file/krillion-saudi.html", html);
+writeFileSync("single-file/saudillion.html", html);

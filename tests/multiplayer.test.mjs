@@ -7,21 +7,35 @@ await import('../js/data.js');
 await import('../js/rarity.js');
 const question = KR_PROMPTS.find(q => q.id === 'redsea-cities');
 
-test('normalization, articles and exact listed aliases', () => {
+test('the duel uses the same normalization, corrections and tier points as solo', () => {
   assert.equal(normalizeArabic('  إِجَابَةٌ   أُخْرَىٰ  '), 'اجابه اخري');
   assert.equal(normalizeArabic('آخ\u065fر'), 'اخر');
-  assert.equal(grade(question, 'الْجَدّة').rarity, 4);
-  assert.equal(grade(question, 'JEDDAH').rarity, 4);
+  assert.equal(grade(question, 'الْجَدّة').rarity, 10);
+  assert.equal(grade(question, 'JEDDAH').rarity, 10);
+  assert.equal(grade(question, 'الحريضة').rarity, 100);
   const city = KR_PROMPTS.find(q => KR_Rarity.parseAnswers(q).some(a => a.display === 'الرياض'));
   assert.ok(city);
   assert.equal(grade(city, 'رياض').rarity, grade(city, 'الرياض').rarity);
-  assert.equal(grade(city, 'الرياظ').valid, false);
+  assert.equal(grade(city, 'الرياظ').rarity, grade(city, 'الرياض').rarity);
+  assert.equal(grade(question, 'الرياض').reason, 'famous-wrong');
+  assert.equal(grade(question, 'كبسة').reason, 'other-prompt');
+  assert.equal(grade(question, 'تراب').reason, 'unverified');
+  assert.equal(grade(question, '؟؟؟').reason, 'junk');
+  assert.equal(grade(question, '   ').reason, 'empty');
+  const tiers = new Set();
   for (const prompt of KR_PROMPTS) {
     assert.equal(grade(prompt, 'تراب').valid, false);
     for (const answer of KR_Rarity.parseAnswers(prompt)) {
-      for (const name of answer.names) assert.equal(grade(prompt, name).rarity, 100 - answer.pop, name);
+      for (const name of answer.names) {
+        const solo = KR_Rarity.scoreAnswer(prompt, name);
+        const duel = grade(prompt, name);
+        assert.equal(duel.valid, true, name);
+        assert.equal(duel.rarity, solo.points, name);
+        tiers.add(duel.rarity);
+      }
     }
   }
+  assert.deepEqual([...tiers].sort((a,b) => a-b), [10,15,30,60,85,100]);
 });
 
 function room(a, b) {
@@ -31,7 +45,7 @@ function room(a, b) {
 
 test('point for the rarer listed answer, and three types of tie', () => {
   for (const [a,b,winner] of [['جدة','ثول','p2'],['جدة','تراب','p1'],['تراب','جده','p2'],
-    ['جدة','الْجَدَّه','tie'],['جدة','Jeddah','tie'],['ثول','ذهبان','p1'],
+    ['جدة','الْجَدَّه','tie'],['جدة','Jeddah','tie'],['ثول','ذهبان','tie'],
     ['الشقيق','الحريضة','p2'],['المظيلف','الدرب','tie'],['تراب','كلام','tie']]) {
     const result = resolveRound(room(a,b), 'one');
     assert.equal(result.lastRoundResult.winner, winner);

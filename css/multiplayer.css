@@ -62,6 +62,7 @@ body:has(#duel[open]) { overflow: hidden; }
 #duel #mpLink { font: .84rem var(--mono); text-overflow: ellipsis; }
 .mp-copy { min-height: 26px; margin: 4px 0; }
 .mp-copy, .mp-verdict, #mpSubmit:has(:disabled) + #mpSent { color: var(--glow); }
+#mpSubmit:has([aria-invalid="true"]) + #mpSent { color: var(--coral); }
 .mp-score, .mp-results { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 20px 0; }
 .mp-person, .mp-answer {
   min-width: 0; border-radius: 10px; padding: 13px; background: var(--deep-1);
@@ -82,7 +83,24 @@ body:has(#duel[open]) { overflow: hidden; }
 .mp-results { margin-top: 12px; }
 .mp-answer { display: flex; flex-direction: column; gap: 5px; }
 .mp-text { font-weight: 700; flex: 1; }
-.mp-validity { font-size: .81rem; }
+.mp-validity { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: .81rem; }
+.mp-validity strong { font-size: .96rem; white-space: nowrap; }
+.mp-meter {
+  margin-top: 4px; height: 7px; border-radius: 8px; overflow: hidden; background: var(--track);
+}
+.mp-meter i {
+  display: block; width: var(--mp-fill); height: 100%; background: var(--jelly); border-radius: inherit;
+  transform-origin: right; animation: mp-fill .7s ease-out both;
+}
+.mp-best .mp-meter i { background: var(--glow); }
+.mp-best { animation: mp-highlight .55s .65s ease-out both; border-color: var(--glow); }
+.mp-verdict { animation: mp-reveal .3s .6s ease-out both; }
+@keyframes mp-fill { from { transform: scaleX(0); } }
+@keyframes mp-highlight {
+  from { border-color: var(--reef); }
+  45% { box-shadow: 0 0 0 4px var(--halo), 0 0 24px var(--halo); transform: translateY(-3px); }
+}
+@keyframes mp-reveal { from { opacity: 0; transform: translateY(4px); } }
 .mp-next { position: relative; text-align: center; padding-bottom: 12px; }
 .mp-next::after {
   content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--sea);
@@ -94,7 +112,8 @@ body:has(#duel[open]) { overflow: hidden; }
   .mp-person, .mp-answer { padding: 10px; }
   #mpSubmit .mp-pair { flex-direction: column; align-items: stretch; }
   .mp-results { grid-template-columns: 1fr; }
-  .mp-answer { display: grid; grid-template-columns: 1fr 1.55fr; align-items: center; }
-  .mp-text { grid-row: 2; grid-column: 1 / -1; }
-  .mp-validity { text-align: end; }
+  .mp-answer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .mp-answer [data-player] { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+  .mp-text, .mp-meter { grid-column: 1 / -1; }
+  .mp-validity { grid-area: 1 / 2; }
 }

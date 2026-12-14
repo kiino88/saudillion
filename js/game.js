@@ -1,5 +1,5 @@
 /* =====================================================================
-   كريليون سعودي — منطق اللعبة الرئيسي
+   سعوديليون — منطق اللعبة الرئيسي
    ===================================================================== */
 (function () {
   "use strict";
@@ -7,6 +7,9 @@
   var R = window.KR_Rarity;
   var SFX = window.KR_SFX;
   var PROMPTS = window.KR_PROMPTS;
+  // اسم العرض مشترك بين دليل الفئات ونتائج الغوصة والمواجهة.
+  var topTier = window.KR_TIERS.find(function (tier) { return tier.pts === 100; });
+  topTier.name = "واحد في السعوديليون";
 
   var QUESTIONS_PER_DIVE = 7;
   var SECONDS = 25;
@@ -431,7 +434,7 @@
     if (points <= 140) return { name: "سمكة صغيرة", emoji: "🐟", line: "تعرف الأساسيات، كمّل غوص" };
     if (points <= 220) return { name: "غواص", emoji: "🤿", line: "مستواك حلو! جبت إجابات مو الكل يعرفها" };
     if (points <= 320) return { name: "غواص عميق", emoji: "🦑", line: "ما شاء الله، معلوماتك غزيرة" };
-    if (points <= 450) return { name: "واحد في الكريليون", emoji: "🌟", line: "قليل اللي يوصل هنا" };
+    if (points <= 450) return { name: topTier.name, emoji: "🌟", line: "قليل اللي يوصل هنا" };
     return { name: "أسطورة البحر الأحمر", emoji: "👑", line: "دخلت التاريخ — نادر جداً" };
   }
 
@@ -462,7 +465,7 @@
     // نص المشاركة
     var tierEmoji = state.answers.map(function (a) { return a.result.tier.emoji; }).join("");
     var shareTxt =
-      "🐋 كريليون سعودي — غوصة " + (state.mode === "daily" ? "اليوم" : "حرة") + "\n" +
+      "🐋 سعوديليون — غوصة " + (state.mode === "daily" ? "اليوم" : "حرة") + "\n" +
       tierEmoji + "\n" +
       "📍 العمق: " + depth.toLocaleString("en-US") + " متر (" + pts + "/700)\n" +
       rank.emoji + " اللقب: " + rank.name + "\n" +
@@ -564,7 +567,7 @@
     $("#shareBtn").addEventListener("click", function () {
       var txt = $("#shareBox").textContent;
       if (navigator.share) {
-        navigator.share({ title: "كريليون سعودي", text: txt }).catch(function () {});
+        navigator.share({ title: "سعوديليون", text: txt }).catch(function () {});
       } else {
         fallbackCopy(txt, function () { toast("تم النسخ — الصقه في الواتساب"); });
       }

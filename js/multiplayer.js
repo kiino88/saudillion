@@ -16,23 +16,25 @@ const PLAYERS = ["p1", "p2"];
 const bank = () => window.KR_PROMPTS;
 const questionFor = room => bank().find(q => q.id === room.questionIds[room.currentRound]);
 
-// المطابقة هنا تقتصر على الأسماء والمرادفات المسجلة، بدون تخمين أو تصحيح إملائي.
 export function normalizeArabic(str) {
   return window.KR_Rarity.normalize(String(str ?? "").replace(/[\u064B-\u065F\u0670]/g, ""));
 }
 
 export function grade(prompt, text) {
-  const normalized = normalizeArabic(text);
-  const bare = normalized.replace(/^ال/, "");
-  const entry = window.KR_Rarity.key(normalized) && window.KR_Rarity.parseAnswers(prompt).find(answer =>
-    answer.names.some(name => {
-      const candidate = normalizeArabic(name);
-      return normalized === candidate ||
-        (bare && bare === candidate.replace(/^ال/, ""));
-    })
-  );
-  return { text, valid: !!entry, rarity: entry ? 100 - entry.pop : null };
+  // نفس المطابقة وسلّم النقاط في الغوصة الفردية، عند الإرسال وعند حسم الجولة.
+  const score = window.KR_Rarity.scoreAnswer(prompt, normalizeArabic(text) || text);
+  if (!score.ok) return { text, valid: false, rarity: null, reason: score.reason };
+  return { text, valid: true, rarity: score.points };
 }
+
+const answerHint = "جرّب قد ما تبي. أول إجابة صحيحة تعتمد، والأندر تكسب الجولة.";
+const retryMessages = {
+  empty: "اكتب إجابتك أولًا.",
+  junk: "اكتب إجابة محدّدة تناسب السؤال وجرّب مرة ثانية.",
+  "other-prompt": "هذي إجابة لسؤال ثاني. جرّب إجابة تناسب هالسؤال.",
+  "famous-wrong": "إجابتك ما تنطبق على هالسؤال. جرّب غيرها.",
+  unverified: "ما لقينا إجابتك ضمن إجابات هالسؤال. راجع الكتابة أو جرّب غيرها."
+};
 
 export function shuffleIds() {
   const ids = bank().map(q => q.id);
@@ -316,7 +318,7 @@ function initDuel() {
   function lobby(error = "") {
     clearRoom();
     page("العب ضد خويك", `
-      <p class="mp-tip">لكل لاعب إجابة وحدة في كل جولة. الإجابة الصحيحة الأندر تكسب نقطة، وأول من يجمع ٥ نقاط يفوز.</p>
+      <p class="mp-tip">أول إجابة صحيحة تعتمد لكل لاعب. نقارن ندرة الإجابتين من ١٠ إلى ١٠٠ نقطة. الأندر تكسب الجولة، وإذا تساوت الدرجات تتعادلون. أول من يكسب ٥ جولات يفوز بالمباراة.</p>
       <div class="mp-lobby">
         <label for="mpName">اسمك <span>(اختياري)</span></label>
         <input id="mpName" class="answer-input" autocomplete="nickname" dir="auto" maxlength="24" placeholder="اكتب اسمك">
@@ -376,7 +378,7 @@ function initDuel() {
       <div class="mp-person ${key === active.seat ? "mp-me" : ""}">
         <span>${key === active.seat ? "أنت" : "خويك"}</span>
         <bdi dir="auto" data-player="${key}"></bdi>
-        <strong>${room.scores[key]}</strong>
+        <strong aria-label="فاز بـ${room.scores[key]} من ٥ جولات">${room.scores[key]}</strong>
         <div class="mp-dots" aria-hidden="true">${Array.from({length: TARGET}, (_, i) =>
           i < room.scores[key] ? '<i class="mp-lit"></i>' : '<i></i>').join("")}</div>
       </div>`).join("")}</div>`;
@@ -402,12 +404,12 @@ function initDuel() {
         <form id="mpSubmit">
           <label for="mpAnswer">إجابتك</label>
           <div class="mp-pair">
-            <input class="answer-input" id="mpAnswer" dir="auto" aria-describedby="mpQuestion"
-              autocomplete="off" maxlength="90" spellcheck="false" enterkeyhint="send" required>
+            <input class="answer-input" id="mpAnswer" dir="auto" aria-describedby="mpQuestion mpSent"
+              autocomplete="off" maxlength="90" spellcheck="false" enterkeyhint="send">
             <button class="btn" type="submit">أرسل إجابتك</button>
           </div>
         </form>
-        <p id="mpSent" role="status" class="mp-tip">إجابة وحدة لكل لاعب. أول من يجمع ٥ نقاط يفوز.</p>`, label);
+        <p id="mpSent" role="status" class="mp-tip">${answerHint}</p>`, label);
       find(".q-cat").textContent = prompt.cat;
       find("#mpQuestion").textContent = prompt.q;
       if (room.submitted?.[active.seat] === turn) lockInput("تم إرسال إجابتك، بانتظار خويك...");
@@ -428,7 +430,8 @@ function initDuel() {
           <div class="mp-answer ${result.winner === key ? "mp-best" : ""}" data-result="${key}">
             <bdi dir="auto" data-player="${key}"></bdi>
             <bdi class="mp-text" dir="auto"></bdi>
-            <span class="mp-validity"></span>
+            <div class="mp-validity"><span></span><strong></strong></div>
+            <div class="mp-meter" aria-hidden="true"><i></i></div>
           </div>`).join("")}
         </div>
         ${final ? `<div class="mp-end">
@@ -436,11 +439,11 @@ function initDuel() {
           ${homeButton}</div>` : `<div class="mp-next">الجولة التالية بعد ٤ ثوانٍ</div>`}`, label);
       find("#mpQuestion").textContent = prompt.q;
       const winner = find("#mpWinner");
-      if (tie) winner.textContent = "ما فيه نقاط هالجولة.";
+      if (tie) winner.textContent = "نفس درجة الندرة. النتيجة ما تغيّرت.";
       else {
         const name = document.createElement("bdi");
         name.textContent = room.players[result.winner].name;
-        winner.append(name, final ? " فاز بنتيجة " : " كسب نقطة");
+        winner.append(name, final ? " فاز بنتيجة " : " جاب الإجابة الأندر وكسب الجولة.");
         if (final) {
           const score = document.createElement("bdi");
           score.dir = "ltr";
@@ -453,7 +456,12 @@ function initDuel() {
         const answer = result[key];
         item.querySelector(".mp-text").textContent = answer.text;
         const summary = item.querySelector(".mp-validity");
-        summary.textContent = answer.valid ? `صحيحة · الندرة ${answer.rarity} من ١٠٠` : "غير صحيحة · بلا درجة";
+        const tier = window.KR_TIERS.find(t => t.pts === answer.rarity);
+        const points = Number.isInteger(answer.rarity) && answer.rarity >= 0 && answer.rarity <= 100
+          ? answer.rarity : 0;
+        summary.querySelector("span").textContent = answer.valid ? tier?.name || "صحيحة" : "غير صحيحة";
+        summary.querySelector("strong").textContent = points + (points === 10 ? " نقاط" : " نقطة");
+        item.style.setProperty("--mp-fill", points + "%");
         summary.classList.toggle("mp-invalid", !answer.valid);
       }
     }
@@ -473,14 +481,18 @@ function initDuel() {
     const id = room.state.roundId;
     const field = find("#mpAnswer");
     if (field.disabled) return;
-    if (!field.value.trim()) {
-      find("#mpSent").textContent = "اكتب إجابتك أولًا.";
+    const text = field.value.trim();
+    const answer = grade(questionFor(room.state), text);
+    if (!answer.valid) {
+      field.setAttribute("aria-invalid", "true");
+      find("#mpSent").textContent = retryMessages[answer.reason] || retryMessages.unverified;
       field.focus();
+      field.select();
       return;
     }
     lockInput("جاري إرسال إجابتك...");
     try {
-      await room.submit(field.value.trim(), id);
+      await room.submit(text, id);
       if (field.isConnected) lockInput("تم إرسال إجابتك، بانتظار خويك...");
     } catch (error) {
       if (!field.isConnected) return;
@@ -572,6 +584,11 @@ function initDuel() {
         break;
       }
     }
+  });
+  dialog.addEventListener("input", event => {
+    if (event.target.id !== "mpAnswer" || !event.target.hasAttribute("aria-invalid")) return;
+    event.target.removeAttribute("aria-invalid");
+    find("#mpSent").textContent = answerHint;
   });
   dialog.addEventListener("submit", event => {
     event.preventDefault();

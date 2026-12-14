@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="كريليون سعودي — لعبة الغوص اليومية: ٧ أسئلة، ٢٥ ثانية للسؤال، وكل ما كانت إجابتك أندر كانت نقاطك أكثر.">
-<meta property="og:title" content="كريليون سعودي 🐋">
-<meta property="og:description" content="٧ أسئلة · ٢٥ ثانية · كل ما كانت إجابتك أندر غصت أعمق">
-<title>كريليون سعودي — غوصة اليوم</title>
+<meta name="description" content="سعوديليون لعبة أسئلة سعودية. كل ما كانت إجابتك أندر غصت أعمق. العب غوصة اليوم أو تحدّ خويك في مواجهة.">
+<meta property="og:title" content="سعوديليون 🐋">
+<meta property="og:description" content="غُص بإجاباتك النادرة في ٧ أسئلة، أو تحدّ خويك وشوف مين يسبق ويفوز بـ٥ جولات.">
+<title>سعوديليون — غوصة اليوم</title>
 <style>
-/* كريليون سعودي — كل درجات الألوان والخطوط محليّة */
+/* سعوديليون — كل درجات الألوان والخطوط محليّة */
 :root {
   color-scheme: dark;
   --deep-0: #09121b;
@@ -506,6 +506,7 @@ body:has(#duel[open]) { overflow: hidden; }
 #duel #mpLink { font: .84rem var(--mono); text-overflow: ellipsis; }
 .mp-copy { min-height: 26px; margin: 4px 0; }
 .mp-copy, .mp-verdict, #mpSubmit:has(:disabled) + #mpSent { color: var(--glow); }
+#mpSubmit:has([aria-invalid="true"]) + #mpSent { color: var(--coral); }
 .mp-score, .mp-results { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 20px 0; }
 .mp-person, .mp-answer {
   min-width: 0; border-radius: 10px; padding: 13px; background: var(--deep-1);
@@ -526,7 +527,24 @@ body:has(#duel[open]) { overflow: hidden; }
 .mp-results { margin-top: 12px; }
 .mp-answer { display: flex; flex-direction: column; gap: 5px; }
 .mp-text { font-weight: 700; flex: 1; }
-.mp-validity { font-size: .81rem; }
+.mp-validity { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: .81rem; }
+.mp-validity strong { font-size: .96rem; white-space: nowrap; }
+.mp-meter {
+  margin-top: 4px; height: 7px; border-radius: 8px; overflow: hidden; background: var(--track);
+}
+.mp-meter i {
+  display: block; width: var(--mp-fill); height: 100%; background: var(--jelly); border-radius: inherit;
+  transform-origin: right; animation: mp-fill .7s ease-out both;
+}
+.mp-best .mp-meter i { background: var(--glow); }
+.mp-best { animation: mp-highlight .55s .65s ease-out both; border-color: var(--glow); }
+.mp-verdict { animation: mp-reveal .3s .6s ease-out both; }
+@keyframes mp-fill { from { transform: scaleX(0); } }
+@keyframes mp-highlight {
+  from { border-color: var(--reef); }
+  45% { box-shadow: 0 0 0 4px var(--halo), 0 0 24px var(--halo); transform: translateY(-3px); }
+}
+@keyframes mp-reveal { from { opacity: 0; transform: translateY(4px); } }
 .mp-next { position: relative; text-align: center; padding-bottom: 12px; }
 .mp-next::after {
   content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--sea);
@@ -538,9 +556,10 @@ body:has(#duel[open]) { overflow: hidden; }
   .mp-person, .mp-answer { padding: 10px; }
   #mpSubmit .mp-pair { flex-direction: column; align-items: stretch; }
   .mp-results { grid-template-columns: 1fr; }
-  .mp-answer { display: grid; grid-template-columns: 1fr 1.55fr; align-items: center; }
-  .mp-text { grid-row: 2; grid-column: 1 / -1; }
-  .mp-validity { text-align: end; }
+  .mp-answer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .mp-answer [data-player] { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+  .mp-text, .mp-meter { grid-column: 1 / -1; }
+  .mp-validity { grid-area: 1 / 2; }
 }
 
 </style>
@@ -655,7 +674,7 @@ body:has(#duel[open]) { overflow: hidden; }
   <header class="topbar">
     <div class="brand">
       <span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 7 8 5 8-5M4 12l8 5 8-5"/></svg></span>
-      كريليون سعودي
+      سعوديليون
     </div>
     <span class="mode">تحدّي يومي</span>
     <button class="icon-btn" id="soundBtn" aria-label="الصوت" title="تشغيل وإيقاف الصوت">
@@ -3531,7 +3550,7 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
 </script>
 <script>
 /* =====================================================================
-   كريليون سعودي — منطق اللعبة الرئيسي
+   سعوديليون — منطق اللعبة الرئيسي
    ===================================================================== */
 (function () {
   "use strict";
@@ -3539,6 +3558,9 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
   var R = window.KR_Rarity;
   var SFX = window.KR_SFX;
   var PROMPTS = window.KR_PROMPTS;
+  // اسم العرض مشترك بين دليل الفئات ونتائج الغوصة والمواجهة.
+  var topTier = window.KR_TIERS.find(function (tier) { return tier.pts === 100; });
+  topTier.name = "واحد في السعوديليون";
 
   var QUESTIONS_PER_DIVE = 7;
   var SECONDS = 25;
@@ -3963,7 +3985,7 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     if (points <= 140) return { name: "سمكة صغيرة", emoji: "🐟", line: "تعرف الأساسيات، كمّل غوص" };
     if (points <= 220) return { name: "غواص", emoji: "🤿", line: "مستواك حلو! جبت إجابات مو الكل يعرفها" };
     if (points <= 320) return { name: "غواص عميق", emoji: "🦑", line: "ما شاء الله، معلوماتك غزيرة" };
-    if (points <= 450) return { name: "واحد في الكريليون", emoji: "🌟", line: "قليل اللي يوصل هنا" };
+    if (points <= 450) return { name: topTier.name, emoji: "🌟", line: "قليل اللي يوصل هنا" };
     return { name: "أسطورة البحر الأحمر", emoji: "👑", line: "دخلت التاريخ — نادر جداً" };
   }
 
@@ -3994,7 +4016,7 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     // نص المشاركة
     var tierEmoji = state.answers.map(function (a) { return a.result.tier.emoji; }).join("");
     var shareTxt =
-      "🐋 كريليون سعودي — غوصة " + (state.mode === "daily" ? "اليوم" : "حرة") + "\n" +
+      "🐋 سعوديليون — غوصة " + (state.mode === "daily" ? "اليوم" : "حرة") + "\n" +
       tierEmoji + "\n" +
       "📍 العمق: " + depth.toLocaleString("en-US") + " متر (" + pts + "/700)\n" +
       rank.emoji + " اللقب: " + rank.name + "\n" +
@@ -4096,7 +4118,7 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     $("#shareBtn").addEventListener("click", function () {
       var txt = $("#shareBox").textContent;
       if (navigator.share) {
-        navigator.share({ title: "كريليون سعودي", text: txt }).catch(function () {});
+        navigator.share({ title: "سعوديليون", text: txt }).catch(function () {});
       } else {
         fallbackCopy(txt, function () { toast("تم النسخ — الصقه في الواتساب"); });
       }
@@ -4146,13 +4168,14 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
 <script type="module">
 // انسخ إعدادات تطبيق الويب من Firebase هنا. فعّل الدخول المجهول وانشر قواعد الغرف.
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_AUTH_DOMAIN",
-  databaseURL: "YOUR_DATABASE_URL",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_STORAGE_BUCKET",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyA6bNyQzR-21XtEiEiu6_I-N-MSMo2kzIQ",
+  authDomain: "saudillion.firebaseapp.com",
+  databaseURL: "https://saudillion-default-rtdb.firebaseio.com",
+  projectId: "saudillion",
+  storageBucket: "saudillion.firebasestorage.app",
+  messagingSenderId: "876354397463",
+  appId: "1:876354397463:web:d1a9efe0774b53c83f8352",
+  measurementId: "G-877Q7CNKRY"
 };
 
 const TARGET = 5;
@@ -4161,23 +4184,25 @@ const PLAYERS = ["p1", "p2"];
 const bank = () => window.KR_PROMPTS;
 const questionFor = room => bank().find(q => q.id === room.questionIds[room.currentRound]);
 
-// المطابقة هنا تقتصر على الأسماء والمرادفات المسجلة، بدون تخمين أو تصحيح إملائي.
 export function normalizeArabic(str) {
   return window.KR_Rarity.normalize(String(str ?? "").replace(/[\u064B-\u065F\u0670]/g, ""));
 }
 
 export function grade(prompt, text) {
-  const normalized = normalizeArabic(text);
-  const bare = normalized.replace(/^ال/, "");
-  const entry = window.KR_Rarity.key(normalized) && window.KR_Rarity.parseAnswers(prompt).find(answer =>
-    answer.names.some(name => {
-      const candidate = normalizeArabic(name);
-      return normalized === candidate ||
-        (bare && bare === candidate.replace(/^ال/, ""));
-    })
-  );
-  return { text, valid: !!entry, rarity: entry ? 100 - entry.pop : null };
+  // نفس المطابقة وسلّم النقاط في الغوصة الفردية، عند الإرسال وعند حسم الجولة.
+  const score = window.KR_Rarity.scoreAnswer(prompt, normalizeArabic(text) || text);
+  if (!score.ok) return { text, valid: false, rarity: null, reason: score.reason };
+  return { text, valid: true, rarity: score.points };
 }
+
+const answerHint = "جرّب قد ما تبي. أول إجابة صحيحة تعتمد، والأندر تكسب الجولة.";
+const retryMessages = {
+  empty: "اكتب إجابتك أولًا.",
+  junk: "اكتب إجابة محدّدة تناسب السؤال وجرّب مرة ثانية.",
+  "other-prompt": "هذي إجابة لسؤال ثاني. جرّب إجابة تناسب هالسؤال.",
+  "famous-wrong": "إجابتك ما تنطبق على هالسؤال. جرّب غيرها.",
+  unverified: "ما لقينا إجابتك ضمن إجابات هالسؤال. راجع الكتابة أو جرّب غيرها."
+};
 
 export function shuffleIds() {
   const ids = bank().map(q => q.id);
@@ -4461,7 +4486,7 @@ function initDuel() {
   function lobby(error = "") {
     clearRoom();
     page("العب ضد خويك", `
-      <p class="mp-tip">لكل لاعب إجابة وحدة في كل جولة. الإجابة الصحيحة الأندر تكسب نقطة، وأول من يجمع ٥ نقاط يفوز.</p>
+      <p class="mp-tip">أول إجابة صحيحة تعتمد لكل لاعب. نقارن ندرة الإجابتين من ١٠ إلى ١٠٠ نقطة. الأندر تكسب الجولة، وإذا تساوت الدرجات تتعادلون. أول من يكسب ٥ جولات يفوز بالمباراة.</p>
       <div class="mp-lobby">
         <label for="mpName">اسمك <span>(اختياري)</span></label>
         <input id="mpName" class="answer-input" autocomplete="nickname" dir="auto" maxlength="24" placeholder="اكتب اسمك">
@@ -4521,7 +4546,7 @@ function initDuel() {
       <div class="mp-person ${key === active.seat ? "mp-me" : ""}">
         <span>${key === active.seat ? "أنت" : "خويك"}</span>
         <bdi dir="auto" data-player="${key}"></bdi>
-        <strong>${room.scores[key]}</strong>
+        <strong aria-label="فاز بـ${room.scores[key]} من ٥ جولات">${room.scores[key]}</strong>
         <div class="mp-dots" aria-hidden="true">${Array.from({length: TARGET}, (_, i) =>
           i < room.scores[key] ? '<i class="mp-lit"></i>' : '<i></i>').join("")}</div>
       </div>`).join("")}</div>`;
@@ -4547,12 +4572,12 @@ function initDuel() {
         <form id="mpSubmit">
           <label for="mpAnswer">إجابتك</label>
           <div class="mp-pair">
-            <input class="answer-input" id="mpAnswer" dir="auto" aria-describedby="mpQuestion"
-              autocomplete="off" maxlength="90" spellcheck="false" enterkeyhint="send" required>
+            <input class="answer-input" id="mpAnswer" dir="auto" aria-describedby="mpQuestion mpSent"
+              autocomplete="off" maxlength="90" spellcheck="false" enterkeyhint="send">
             <button class="btn" type="submit">أرسل إجابتك</button>
           </div>
         </form>
-        <p id="mpSent" role="status" class="mp-tip">إجابة وحدة لكل لاعب. أول من يجمع ٥ نقاط يفوز.</p>`, label);
+        <p id="mpSent" role="status" class="mp-tip">${answerHint}</p>`, label);
       find(".q-cat").textContent = prompt.cat;
       find("#mpQuestion").textContent = prompt.q;
       if (room.submitted?.[active.seat] === turn) lockInput("تم إرسال إجابتك، بانتظار خويك...");
@@ -4573,7 +4598,8 @@ function initDuel() {
           <div class="mp-answer ${result.winner === key ? "mp-best" : ""}" data-result="${key}">
             <bdi dir="auto" data-player="${key}"></bdi>
             <bdi class="mp-text" dir="auto"></bdi>
-            <span class="mp-validity"></span>
+            <div class="mp-validity"><span></span><strong></strong></div>
+            <div class="mp-meter" aria-hidden="true"><i></i></div>
           </div>`).join("")}
         </div>
         ${final ? `<div class="mp-end">
@@ -4581,11 +4607,11 @@ function initDuel() {
           ${homeButton}</div>` : `<div class="mp-next">الجولة التالية بعد ٤ ثوانٍ</div>`}`, label);
       find("#mpQuestion").textContent = prompt.q;
       const winner = find("#mpWinner");
-      if (tie) winner.textContent = "ما فيه نقاط هالجولة.";
+      if (tie) winner.textContent = "نفس درجة الندرة. النتيجة ما تغيّرت.";
       else {
         const name = document.createElement("bdi");
         name.textContent = room.players[result.winner].name;
-        winner.append(name, final ? " فاز بنتيجة " : " كسب نقطة");
+        winner.append(name, final ? " فاز بنتيجة " : " جاب الإجابة الأندر وكسب الجولة.");
         if (final) {
           const score = document.createElement("bdi");
           score.dir = "ltr";
@@ -4598,7 +4624,12 @@ function initDuel() {
         const answer = result[key];
         item.querySelector(".mp-text").textContent = answer.text;
         const summary = item.querySelector(".mp-validity");
-        summary.textContent = answer.valid ? `صحيحة · الندرة ${answer.rarity} من ١٠٠` : "غير صحيحة · بلا درجة";
+        const tier = window.KR_TIERS.find(t => t.pts === answer.rarity);
+        const points = Number.isInteger(answer.rarity) && answer.rarity >= 0 && answer.rarity <= 100
+          ? answer.rarity : 0;
+        summary.querySelector("span").textContent = answer.valid ? tier?.name || "صحيحة" : "غير صحيحة";
+        summary.querySelector("strong").textContent = points + (points === 10 ? " نقاط" : " نقطة");
+        item.style.setProperty("--mp-fill", points + "%");
         summary.classList.toggle("mp-invalid", !answer.valid);
       }
     }
@@ -4618,14 +4649,18 @@ function initDuel() {
     const id = room.state.roundId;
     const field = find("#mpAnswer");
     if (field.disabled) return;
-    if (!field.value.trim()) {
-      find("#mpSent").textContent = "اكتب إجابتك أولًا.";
+    const text = field.value.trim();
+    const answer = grade(questionFor(room.state), text);
+    if (!answer.valid) {
+      field.setAttribute("aria-invalid", "true");
+      find("#mpSent").textContent = retryMessages[answer.reason] || retryMessages.unverified;
       field.focus();
+      field.select();
       return;
     }
     lockInput("جاري إرسال إجابتك...");
     try {
-      await room.submit(field.value.trim(), id);
+      await room.submit(text, id);
       if (field.isConnected) lockInput("تم إرسال إجابتك، بانتظار خويك...");
     } catch (error) {
       if (!field.isConnected) return;
@@ -4717,6 +4752,11 @@ function initDuel() {
         break;
       }
     }
+  });
+  dialog.addEventListener("input", event => {
+    if (event.target.id !== "mpAnswer" || !event.target.hasAttribute("aria-invalid")) return;
+    event.target.removeAttribute("aria-invalid");
+    find("#mpSent").textContent = answerHint;
   });
   dialog.addEventListener("submit", event => {
     event.preventDefault();
