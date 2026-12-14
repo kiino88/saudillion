@@ -3,569 +3,842 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#071a33">
-<meta name="description" content="كريليون سعودي — لعبة الغوص اليومية: ٧ أسئلة، ٢٥ ثانية للسؤال، وكل ما كانت إجابتك أندر كانت نقاطك أكثر.">
-<meta property="og:title" content="كريليون سعودي 🐋">
-<meta property="og:description" content="٧ أسئلة · ٢٥ ثانية · كل ما كانت إجابتك أندر غصت أعمق">
-<title>كريليون سعودي 🐋 — غوصة اليوم</title>
+<meta name="color-scheme" content="dark">
+<meta name="description" content="سعوديليون لعبة أسئلة سعودية. كل ما كانت إجابتك أندر غصت أعمق. العب غوصة اليوم أو تحدّ خويك في مواجهة.">
+<meta property="og:title" content="سعوديليون 🐋">
+<meta property="og:description" content="غُص بإجاباتك النادرة في ٧ أسئلة، أو تحدّ خويك وشوف مين يسبق ويفوز بـ٥ جولات.">
+<title>سعوديليون — غوصة اليوم</title>
 <style>
-/* =====================================================================
-   كريليون سعودي — التصميم
-   ===================================================================== */
+/* سعوديليون — كل درجات الألوان والخطوط محليّة */
 :root {
-  --deep-0: #050b1c;
-  --deep-1: #071a33;
-  --deep-2: #0b2a4a;
-  --deep-3: #10405f;
-  --glow: #67e8f9;
-  --gold: #fbbf24;
-  --coral: #fb7185;
-  --sea: #34d399;
-  --text: #eaf6ff;
-  --muted: #9ec4dd;
-  --card: rgba(10, 36, 62, .72);
-  --stroke: rgba(103, 232, 249, .22);
-  --radius: 22px;
-  --font: "SF Arabic", "Segoe UI", "Tahoma", "Noto Kufi Arabic", "Cairo", system-ui, -apple-system, sans-serif;
+  color-scheme: dark;
+  --deep-0: #09121b;
+  --deep-1: #0b1822;
+  --deep-2: #102337;
+  --deep-3: #25516a;
+  --card: #101e2a;
+  --stroke: #263e4e;
+  --track: #354b59;
+  --glow: #8bf2cc;
+  --sea: #56ab98;
+  --foam: #acfadc;
+  --pine: #18362f;
+  --reef: #315e50;
+  --ink: #09221e;
+  --text: #edf5f8;
+  --muted: #a2b6c4;
+  --caption: #99b7c9;
+  --coral: #ff9c9c;
+  --gold: #ffd28c;
+  --error-bg: #36252c;
+  --tier-miss: var(--coral);
+  --tier-krillion: var(--glow);
+  --tier-deep: #70dbc7;
+  --tier-rare: #66c6d2;
+  --tier-schooler: #70acc8;
+  --tier-clever: #819bb8;
+  --tier-plankton: #8694a8;
+  --grid: rgb(174 214 241 / 9%);
+  --line: rgb(153 195 224 / 23%);
+  --halo: rgb(139 242 204 / 14%);
+  --contour: #31576c;
+  --floor: #081524;
+  --shadow: rgb(0 0 0 / 35%);
+  --water-top: #0c91a1;
+  --water-base: #0a3c55;
+  --twilight-top: #145081;
+  --twilight-base: #081b34;
+  --violet: #292b58;
+  --abyss: #040d1e;
+  --dawn-blue: #165174;
+  --dawn-haze: #77b3bb;
+  --dawn-gold: #ffc88e;
+  --sun-core: #fff4ca;
+  --crest: #69e5df;
+  --far-cliff: #497789;
+  --ridge: #12344a;
+  --mantle: #10475d;
+  --jelly: #7beee4;
+  --aura: rgb(102 249 255 / 68%);
+  --light: rgb(199 255 247 / 22%);
+  --shade: rgb(6 19 33 / 55%);
+  --shade-strong: rgb(6 16 30 / 91%);
+  --shadow-soft: rgb(0 0 0 / 12%);
+  --glass: rgb(12 29 43 / 94%);
+  --radius: 14px;
+  --font: "SF Arabic", "Segoe UI", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Consolas, "Liberation Mono", monospace;
 }
-
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-html, body {
-  margin: 0; padding: 0; min-height: 100%;
-  font-family: var(--font);
-  color: var(--text);
-  background: radial-gradient(ellipse 120% 80% at 50% -20%, #114b74 0%, var(--deep-1) 42%, var(--deep-0) 100%);
-  overflow-x: hidden;
-}
-
+* { box-sizing: border-box; }
+body, h1, h2, h3, p { margin: 0; }
 body {
-  direction: rtl;
-  display: flex; flex-direction: column; align-items: center;
-  min-height: 100dvh;
-  padding: 16px 14px 34px;
-  position: relative;
+  background: var(--deep-0); color: var(--text);
+  font: 400 16px/1.6 var(--font);
+  direction: rtl; min-height: 100dvh; isolation: isolate;
+  padding: 20px 14px 26px;
+  -webkit-font-smoothing: antialiased;
+}
+button, input { color: inherit; background: none; border: 0; padding: 0; font: inherit; }
+button, summary { cursor: pointer; }
+button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background .18s, color .18s, border-color .18s; }
+:focus-visible { outline: 3px solid var(--glow); outline-offset: 4px; }
+button:disabled, input:disabled { opacity: .48; cursor: not-allowed; }
+button:active:not(:disabled) { transform: translateY(1px); }
+svg { display: block; width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+h1, h2, strong { line-height: 1.38; font-weight: 800; }
+h2 { font-size: clamp(1.5rem, 3vw, 2.375rem); }
+.app { position: relative; max-width: 1248px; margin-inline: auto; }
+.topbar, .brand, .mode, footer, footer span, .question-top, .game-footer,
+.tracker-head, .tracker-foot, .fb-summary, .fb-depth, .final-score, .legend h3 { display: flex; align-items: center; }
+.topbar { gap: 6px; }
+.brand { gap: 8px; margin-inline-end: auto; font-weight: 800; font-size: clamp(.93rem, 4.25vw, 1.33rem); white-space: nowrap; }
+.mark, .q-cat, .rank-badge { background: var(--pine); color: var(--glow); border: 1px solid var(--reef); }
+.mark { width: 32px; aspect-ratio: 1; border-radius: 8px; display: grid; place-items: center; }
+.mark svg { width: 21px; height: 21px; }
+.mode { display: none; gap: 8px; color: var(--glow); font-size: .81rem; }
+.mode::before, .mini-toggle::before, .tier-chip i { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.help-btn, .icon-btn, .btn.ghost, kbd { border: 1px solid var(--stroke); border-radius: 7px; background: transparent; }
+.help-btn, .icon-btn {
+  font-size: .8rem; font-weight: 500; min-height: 40px;
+  background-color: var(--shade); border-color: var(--line);
+}
+.help-btn { padding: 0 9px; gap: 5px; }
+.help-btn svg { width: 15px; height: 15px; color: var(--muted); }
+.icon-btn { width: 38px; }
+.icon-btn[aria-pressed="true"] .sound-off, .icon-btn[aria-pressed="false"] .sound-on { display: none; }
+#instructions {
+  max-width: min(410px, 90vw); margin: auto; padding: 25px; background: var(--card); color: var(--text);
+  border: 1px solid var(--stroke); border-radius: var(--radius); box-shadow: 0 18px 80px var(--shadow);
+}
+#instructions::backdrop { background: var(--shadow); }
+#instructions h2 { font-size: 1.5rem; }
+#instructions p { color: var(--muted); font-size: .94rem; margin: 14px 0; }
+.intro { margin: 26px 0 18px; }
+.eyebrow, .qcount, label, .tracker-head h2, .score > span, .tracker-foot, footer { font-size: .78rem; font-weight: 500; color: var(--caption); }
+.eyebrow { color: var(--glow); display: flex; gap: 9px; }
+.dive-number, .qcount bdi, .fb-index, .timer-num, .live-score .n, .pt, .bd-row .p, kbd { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.dive-number { font-family: var(--font); }
+h1 { font-size: clamp(2rem, 4vw, 3.14rem); margin: 3px 0 1px; line-height: 1.27; }
+.sub, .hero p, .q-hint, .fb-line, #rankLine { font-size: .9rem; color: var(--muted); line-height: 1.75; }
+.sub { margin-top: 4px; }
+.stage { display: grid; gap: 16px; grid-template-columns: minmax(0,1fr); }
+.card { border: 1px solid var(--stroke); background: var(--card); border-radius: var(--radius); min-width: 0; padding: 18px 16px; }
+.screen { display: none; flex-direction: column; }
+.screen.active { display: flex; animation: enter .2s ease-out; }
+@keyframes enter { from { opacity: .5; transform: translateY(4px); } }
+.btn {
+  min-height: 50px; padding: 9px 15px; border: 1px solid transparent; border-radius: 8px;
+  background: var(--glow); color: var(--ink); font-size: .96rem; font-weight: 700; gap: 14px;
+}
+.btn span { font: 500 1.22rem/1 var(--font); }
+.btn.ghost { color: var(--text); }
+.row { width: 100%; }
+footer { justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 22px; font-size: .68rem; }
+footer span { gap: 7px; }
+footer svg { width: 15px; }
+
+/* البداية */
+.hero { gap: 18px; justify-content: space-between; }
+.hero h2 { margin: 4px 0; }
+.rules { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); }
+.rule { text-align: center; color: var(--muted); font-size: .74rem; }
+.rule + .rule { border-inline-start: 1px solid var(--stroke); }
+.rule b { display: block; color: var(--text); font-size: 1.62rem; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.start-actions, .final-actions, .tier-legend { display: grid; gap: 10px; }
+#bestHome:empty { display: none; }
+#bestHome, #bestLine { font-size: .84rem; color: var(--glow); }
+.legend { padding-top: 16px; border-top: 1px solid var(--stroke); }
+.legend h3 { justify-content: space-between; font-size: .93rem; margin-bottom: 12px; }
+.legend h3 span { color: var(--muted); font-weight: 400; font-size: .75rem; }
+.tier-legend { gap: 8px 28px; }
+.tier-chip { display: flex; align-items: center; gap: 9px; font-size: .86rem; color: var(--muted); }
+.tier-chip .pt { color: var(--text); font-size: .88rem; margin-inline-start: auto; }
+.tier-chip i { background: var(--tint); width: 7px; height: 7px; }
+
+/* السؤال والوقت */
+.question-top, .game-footer, .fb-summary, .final-score { justify-content: space-between; gap: 10px; }
+.question-top, .fb-summary { border-bottom: 1px solid var(--stroke); padding-bottom: 19px; }
+.qcount { color: var(--text); font-size: .82rem; }
+.qcount bdi { margin-inline: 3px; }
+.dots { display: flex; gap: 4px; margin-top: 6px; width: clamp(122px, 36vw, 191px); }
+.dot { height: 4px; border-radius: 3px; background: var(--track); flex: 1; }
+.dot.done { background: var(--sea); }
+.dot.current { background: var(--glow); }
+.timer-row {
+  position: relative; padding: 7px 10px; display: flex; gap: 8px; align-items: center;
+  color: var(--glow); background: var(--deep-1); border: 1px solid var(--stroke); border-radius: 8px; overflow: hidden;
+}
+.timer-row:has(.warn) { color: var(--gold); }
+.timer-row:has(.danger) { color: var(--coral); }
+.timer-num { font-size: 1.16rem; line-height: 1.35; font-weight: 500; }
+.timer-bar { position: absolute; inset: auto 0 0; height: 2px; }
+.timer-fill { height: 100%; background: currentColor; opacity: .55; transition: width .1s linear; }
+.prompt { flex: 1; padding: 23px 0 26px; }
+.q-cat, .rank-badge { display: inline-flex; align-items: center; font-size: .82rem; font-weight: 600; border-radius: 6px; padding: 5px 11px; }
+.q-text { margin: 11px 0; font-size: clamp(1.5rem, 3vw, 2.5rem); overflow-wrap: anywhere; text-wrap: balance; line-height: 1.36; }
+.q-hint.retry { color: var(--gold); font-weight: 600; }
+.input-wrap { display: flex; gap: 10px; margin-top: 7px; flex-direction: column; }
+.answer-input {
+  min-width: 0; flex: 1 1 auto; padding: 10px 15px; background: var(--deep-1); min-height: 51px;
+  border: 1px solid var(--track); border-radius: 8px; font: 500 1.07rem/1.55 var(--font); transition: border-color .18s;
+}
+.answer-input::placeholder { color: var(--muted); font-weight: 400; text-align: right; }
+.answer-input:focus { border-color: var(--sea); outline: 1px solid var(--sea); outline-offset: -1px; }
+.answer-input[aria-invalid="true"] { border-color: var(--coral); outline-color: var(--coral); background: var(--error-bg); }
+.game-footer { margin-top: 16px; flex-wrap: wrap; font-size: .74rem; color: var(--muted); }
+.shortcut { display: flex; gap: 6px; align-items: center; }
+kbd { font-size: .7rem; padding: 3px 6px; border-radius: 4px; direction: ltr; }
+.mini-toggle { font-size: inherit; min-height: 36px; font-weight: 500; color: var(--muted); }
+.mini-toggle.on::before { color: var(--glow); }
+
+/* لوحة العمق */
+.tracker { display: flex; flex-direction: column; gap: 13px; padding: 18px 15px; }
+.tracker-head { justify-content: space-between; align-items: flex-end; }
+.tracker-head h2, .score > span { font-size: .8rem; }
+.meters { display: block; font-size: 2.1rem; margin-top: 3px; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.score { text-align: end; color: var(--glow); }
+.live-score { font-weight: 600; }
+.chart {
+  position: relative; isolation: isolate; min-height: 286px; flex: 1;
+  border: 1px solid var(--track); border-radius: 8px; overflow: hidden;
+  background: radial-gradient(circle, var(--grid) .8px, transparent 1px) center / 14px 14px,
+    linear-gradient(180deg, var(--deep-3), var(--deep-2) 49%, var(--floor));
+}
+.chart > svg { position: absolute; inset: 0; width: 100%; height: 100%; stroke-width: 1; stroke: none; }
+#ripple path, .waterline { stroke: var(--line); }
+.bed { stroke: var(--grid); }
+.bed use:first-of-type { stroke: var(--contour); }
+.sand { fill: var(--floor); }
+.zone { left: 0; right: 0; top: var(--height); display: flex; justify-content: space-between; position: absolute; border-top: 1px dashed var(--line); }
+.zone span { direction: rtl; color: var(--caption); font-weight: 500; font-size: .68rem; padding: 3px 10px; }
+.surface { --height: 6.575%; border: 0; }
+.twilight { --height: 20.82%; }
+.midnight { --height: 40%; }
+.abyss { --height: 66.85%; }
+.trench { --height: 90.68%; }
+.surface span, .midnight span { transform: translateY(-100%); }
+.zone.surface span { color: var(--text); padding-block: 1px; }
+.trail, .guide { stroke: var(--glow); stroke-width: 2; stroke-dasharray: 3 6; }
+.guide { opacity: .54; stroke-width: 1; }
+.route-point { fill: var(--glow); }
+.beacon, .here { position: absolute; left: var(--x); top: var(--y); }
+.beacon {
+  width: 26px; height: 26px; transform: translate(-50%,-50%); border-radius: 50%;
+  box-shadow: inset 0 0 0 5px var(--halo); border: 1px solid var(--sea); background: var(--halo);
+  display: grid; place-items: center;
+}
+.beacon::before { content: ""; width: 9px; height: 9px; background: var(--glow); border-radius: 50%; }
+.here { color: var(--foam); background: var(--pine); padding: 2px 8px; border-radius: 4px; font-size: .7rem; transform: translate(12px,10px); }
+.at-bottom .here { transform: translate(12px,-110%); }
+.tracker-foot { justify-content: space-between; font-size: .74rem; }
+.zone-name { color: var(--glow); }
+
+/* نتيجة السؤال ونهاية الغوصة */
+.feedback { gap: 20px; justify-content: space-between; --status: var(--glow); }
+.feedback[data-status="miss"] { --status: var(--coral); }
+.fb-index { color: var(--muted); font-size: .9rem; }
+.fb-head { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px; }
+.fb-emoji { font-size: 2rem; }
+.fb-title { font-size: 1.6rem; margin-bottom: 5px; }
+.fb-points { color: var(--status); font-size: 2.25rem; font-weight: 800; grid-column: 2; text-align: right; line-height: 1.18; }
+.fb-points::after { content: " نقطة"; font-size: .9rem; font-weight: 500; }
+.fb-answer { border-radius: 9px; padding: 16px; background: var(--deep-1); font-size: .89rem; color: var(--muted); overflow-wrap: anywhere; }
+.fb-answer bdi { color: var(--text); font-size: 1.13rem; font-weight: 700; margin-inline: 8px; }
+.fb-depth { gap: 13px; font-size: .87rem; color: var(--muted); }
+.depth-bar { flex: 1; background: var(--track); height: 6px; border-radius: 6px; overflow: hidden; }
+.depth-fill { height: 100%; background: var(--glow); transition: width .5s; }
+.depth-val { color: var(--text); }
+.final-score { flex-wrap: wrap; }
+.final-unit { font-size: .88rem; color: var(--muted); }
+.final-depth { color: var(--text); font-size: 2rem; font-weight: 800; }
+.breakdown { margin: 16px 0 10px; border-block: 1px solid var(--stroke); padding: 10px 0; }
+.bd-row { display: flex; align-items: center; gap: 9px; font-size: .84rem; padding: 5px 0; color: var(--muted); }
+.bd-row .p { margin-inline-start: auto; color: var(--glow); }
+.share-preview { margin-bottom: 16px; color: var(--muted); font-size: .87rem; }
+.share-box { white-space: pre-wrap; overflow-wrap: anywhere; padding: 14px; margin-top: 10px; border: 1px dashed var(--stroke); border-radius: 8px; }
+.final-actions { grid-template-columns: 1fr 1fr; }
+.final-actions .btn { padding-inline: 5px; font-size: .88rem; min-height: 45px; }
+.toast {
+  position: fixed; z-index: 2; bottom: 18px; left: 50%; width: max-content; max-width: 92vw;
+  transform: translate(-50%, 16px); border: 1px solid var(--reef); color: var(--glow);
+  background: var(--pine); border-radius: 8px; padding: 12px 20px; font-size: .89rem;
+  opacity: 0; transition: opacity .18s, transform .18s; pointer-events: none;
+}
+.toast.show { transform: translate(-50%,0); opacity: 1; }
+@media (hover:hover) {
+  .btn:not(.ghost):not(:disabled):hover { background: var(--foam); }
+  .btn.ghost:not(:disabled):hover, .icon-btn:hover, .help-btn:hover { background: var(--pine); border-color: var(--reef); color: var(--glow); }
+  .mini-toggle:hover, summary:hover { color: var(--glow); }
+  .answer-input:not(:disabled):not([aria-invalid]):hover { border-color: var(--sea); }
 }
 
-/* ============================ خلفية المحيط ============================ */
+/* الجوال أولاً، ثم الأجهزة اللوحية والشاشات الواسعة */
+@media (min-width: 520px) {
+  body { padding: 32px 4% 30px; }
+  .topbar { gap: 12px; }
+  .brand { gap: 12px; }
+  .mark { width: 38px; }
+  .mode { display: flex; margin-inline-end: 7px; }
+  .help-btn { padding: 0 13px; font-size: .9rem; gap: 8px; }
+  .icon-btn, .help-btn { min-height: 38px; }
+  .sub { font-size: 1.05rem; }
+  .stage { gap: 20px; }
+  .card { padding: 26px; }
+  .hero { gap: 20px; }
+  .start-actions { grid-template-columns: 1.35fr 1fr; }
+  .tier-legend { grid-template-columns: 1fr 1fr; }
+  .rule { font-size: .88rem; }
+  .rule b { font-size: 1.85rem; }
+  .input-wrap { flex-direction: row; }
+  .send-btn { min-width: 150px; }
+  .answer-input, .send-btn { min-height: 56px; }
+  .timer-row { padding: 7px 12px; gap: 10px; }
+  .timer-num { font-size: 1.3rem; }
+  .timer-row svg { width: 20px; height: 20px; }
+  .dots { gap: 5px; }
+  .q-hint, .hero p, .fb-line { font-size: .97rem; }
+  .game-footer { font-size: .85rem; }
+  .chart { min-height: 355px; }
+  .tracker { padding: 21px 20px 24px; }
+  .meters { font-size: 2.34rem; }
+  .zone span { padding-inline: 14px; font-size: .73rem; }
+  .fb-head { grid-template-columns: auto 1fr auto; gap: 16px; }
+  .fb-points { grid-column: auto; }
+  .fb-title { font-size: 2rem; }
+  .fb-emoji { font-size: 2.5rem; }
+  .final-actions { grid-template-columns: repeat(4,1fr); }
+  .bd-row { font-size: .89rem; }
+  footer { font-size: .76rem; margin-top: 32px; }
+}
+@media (min-width: 960px) {
+  body { padding: 44px 4% 30px; }
+  .intro { margin: 32px 0 20px; }
+  .sub { line-height: 1.45; margin-top: 0; }
+  h1 { margin-bottom: 0; line-height: 1.25; }
+  .stage { grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); }
+  .screen { padding: 30px clamp(24px,2.36vw,32px); min-height: 526px; }
+  .q-card { padding-bottom: 24px; }
+  .question-top, .fb-summary { padding-bottom: 34px; }
+  .prompt { padding: 34px 0 26px; }
+  .game-footer { margin-top: 29px; }
+  .send-btn { min-width: 165px; }
+  .tracker { padding-block: 21px 29px; }
+  .tracker-foot { margin-top: 2px; }
+  .tracker { min-height: 526px; }
+  .chart { min-height: 350px; }
+  .tier-chip { font-size: .91rem; }
+  .feedback { gap: 26px; }
+}
+@media (min-width: 1200px) {
+  .stage { grid-template-columns: minmax(0,736fr) minmax(0,492fr); }
+  .tier-legend { column-gap: 48px; }
+}
+/* سطح البحر، ثم الشفق ومنتصف الليل والخندق */
 #ocean {
-  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background: linear-gradient(var(--water-top), var(--water-base) 58%, var(--deep-0));
+  --waterline: 145px;
+  --distance: 0px; --lift: 0px; --dusk: 0; --night: 0; --trench: 0;
+}
+#ocean::before, #ocean::after, .sunbeams, .ocean-shade, .plankton, .silt {
+  content: ""; position: absolute; inset: 0;
 }
 #ocean::before {
-  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(var(--twilight-top),var(--twilight-base) 60%,var(--deep-0));
+  opacity: var(--dusk);
+}
+#ocean::after {
+  background: radial-gradient(ellipse at 27% 20%, var(--violet), var(--abyss) 63%);
+  opacity: var(--trench);
+}
+.sunbeams {
+  z-index: 1;
   background:
-    radial-gradient(circle at 20% 10%, rgba(103,232,249,.10), transparent 42%),
-    radial-gradient(circle at 80% 70%, rgba(52,211,153,.09), transparent 45%),
-    radial-gradient(circle at 50% 100%, rgba(251,113,133,.07), transparent 55%);
-  animation: drift 24s ease-in-out infinite alternate;
+    repeating-conic-gradient(from 12deg at 35% -20%, transparent 0deg 4deg, var(--light) 7deg, transparent 10deg 15deg, var(--light) 16deg, transparent 19deg 23deg),
+    radial-gradient(ellipse at 26% 5%, var(--crest), transparent 55%);
+  mask-image: linear-gradient(var(--deep-0), transparent 86%);
+  opacity: calc(.62 - .59 * var(--night));
+  animation: light-shift 13s alternate ease-in-out infinite;
 }
-@keyframes drift { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(0,-18px,0) scale(1.06); } }
-
-/* أشعة ضوء من السطح */
-.light-ray {
-  position: absolute; top: -30%; width: 90px; height: 150%;
-  background: linear-gradient(to bottom, rgba(180,240,255,.16), transparent 72%);
-  filter: blur(16px); transform-origin: top center;
-  animation: sway 9s ease-in-out infinite alternate;
+.horizon { position: absolute; top: 0; width: 100%; height: var(--waterline); z-index: 4; transform: translateY(calc(-1 * var(--lift))); }
+#ocean svg { position: absolute; left: 0; display: block; overflow: visible; stroke: none; }
+#ocean .sky { width: max(100%, 900px); height: 100%; left: min(0px, calc(38vw - 256px)); }
+.wavelets { animation: ripple 6s ease-in-out infinite alternate; }
+#ocean .wildlife {
+  width: clamp(440px, 57vw, 860px); height: auto; z-index: 3;
+  left: max(calc((100vw - 1440px) / 2), -82px);
+  top: calc(var(--waterline) - clamp(115px, 15vw, 226px) + 10px);
+  overflow: visible;
 }
-@keyframes sway { from { transform: rotate(-7deg) scaleX(1); opacity: .5; } to { transform: rotate(7deg) scaleX(1.35); opacity: .95; } }
-
-.bubble {
-  position: absolute; bottom: -60px; border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.95), rgba(150,240,255,.32) 45%, rgba(120,220,255,.06) 70%);
-  border: 1px solid rgba(200,245,255,.42);
-  animation: rise linear infinite;
-  will-change: transform, opacity;
+.shoal, .ray, .jellies, .angler { opacity: 0; }
+.shoal { animation: swim 16s alternate ease-in-out infinite; }
+.ray { animation: glide 12s alternate ease-in-out infinite; }
+.jellies { filter: drop-shadow(0 0 9px var(--aura)); animation: float 7s alternate ease-in-out infinite; }
+.angler circle { filter: drop-shadow(0 0 6px var(--glow)); }
+.plankton, .silt {
+  z-index: 3;
+  background-image: radial-gradient(circle at 14px 18px, var(--foam) 1px, transparent 1.7px),
+    radial-gradient(circle at 80px 120px, var(--glow) 1px, transparent 2.5px),
+    radial-gradient(circle at 114px 72px, var(--foam) .7px, transparent 1.5px);
+  background-size: 156px 127px, 263px 283px, 233px 149px;
+  background-position-y: calc(-1 * var(--distance));
+  opacity: calc(.27 + .32 * var(--night));
+  animation: float 9s alternate ease-in-out infinite;
 }
-@keyframes rise {
-  0%   { transform: translate3d(0, 0, 0) scale(.7); opacity: 0; }
-  12%  { opacity: .85; }
-  50%  { transform: translate3d(18px, -46vh, 0) scale(1); }
-  88%  { opacity: .5; }
-  100% { transform: translate3d(-14px, -104vh, 0) scale(1.18); opacity: 0; }
+.silt {
+  background-image: radial-gradient(circle at 32px 38px, transparent 1.6px, var(--foam) 2px, transparent 2.8px),
+    radial-gradient(circle at 24px 90px, var(--foam) 1px, transparent 1.8px);
+  background-position-y: calc(-1.9 * var(--distance)); background-size: 217px 216px, 179px 157px;
+  animation-delay: -5s; opacity: .38;
 }
-
-/* ============================ التخطيط ============================ */
-.app {
-  position: relative; z-index: 2;
-  width: 100%; max-width: 720px;
-  display: flex; flex-direction: column; gap: 15px;
+.ocean-shade {
+  z-index: 5;
+  background:
+    linear-gradient(to left, var(--shade-strong) 0%, var(--shade) 42%, transparent 74%),
+    linear-gradient(var(--shade-strong), transparent 15%, transparent 23%, var(--shade) 72%, var(--shade-strong));
 }
-
-.screen { display: none; flex-direction: column; gap: 16px; animation: screenIn .38s cubic-bezier(.2,.9,.25,1) both; }
-.screen.active { display: flex; }
-@keyframes screenIn { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
-
-/* ============================ الهيدر ============================ */
-.topbar {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 10px 14px;
-  background: var(--card);
-  border: 1px solid var(--stroke);
-  border-radius: 18px;
-  backdrop-filter: blur(12px);
+.app.descending { transform: translateY(var(--descent)) scale(var(--scale)); will-change: transform; transform-origin: 50% 40vh; }
+.topbar, .intro, footer { text-shadow: 0 1px 7px var(--deep-0); }
+.intro .sub { color: var(--text); }
+.stage > .card { background: var(--glass); border-color: var(--line); box-shadow: 0 12px 48px var(--shadow-soft); }
+.stage .chart { background-color: var(--deep-0); }
+.depth-status { display: flex; align-items: center; gap: 9px; color: var(--foam); min-height: 25px; font-weight: 600; font-size: .95rem; }
+.depth-status svg { width: 19px; height: 19px; }
+.depth-status bdi { font: 600 1.08rem var(--mono); }
+.depth-status .current-zone { font-size: .83rem; color: var(--text); font-weight: 500; }
+.depth-status .current-zone::before { content: "·"; margin-left: 9px; }
+.app:has(#screenStart.active) .depth-status, .app:not(:has(#screenStart.active)) .intro .sub { display: none; }
+.app.descending .depth-status { color: var(--glow); }
+.chart .beacon, .chart .here { transition: top .8s ease, left .8s ease; }
+.fb-depth .depth-gain { font-variant-numeric: tabular-nums; color: var(--glow); }
+.fb-depth .depth-gain:empty { display: none; }
+.final-score:focus-visible { outline: none; box-shadow: 3px 0 var(--glow); padding-inline-start: 10px; }
+@keyframes light-shift { from { transform: scale(1.05) skewX(-3deg); } to { transform: scale(1.15) skewX(5deg); } }
+@keyframes ripple { from { transform: translateX(-42px); } to { transform: translateX(42px); } }
+@keyframes swim { from { transform: translate(-24px,3px); } to { transform: translate(60px,-8px); } }
+@keyframes glide { from { transform: translate(-16px,9px); } to { transform: translate(26px,-12px); } }
+@keyframes float { from { transform: translate(4px,8px); } to { transform: translate(-4px,-12px); } }
+@media (min-width: 960px) {
+  #ocean { --waterline: 169px; }
+  .ocean-shade {
+    background:
+      linear-gradient(to left, var(--shade-strong), var(--shade) 38%, transparent 65%),
+      linear-gradient(var(--shade-strong), var(--shade) 9%, transparent 16%, transparent 25%, var(--shade) 70%, var(--shade-strong));
+  }
 }
-.brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 1.06rem; letter-spacing: .2px; }
-.brand .mark {
-  width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-size: 1.15rem;
-  background: linear-gradient(145deg, var(--deep-3), var(--deep-2));
-  border: 1px solid rgba(103,232,249,.35);
-  box-shadow: 0 0 18px rgba(103,232,249,.22) inset;
-}
-.spacer { flex: 1; }
-
-.icon-btn {
-  width: 38px; height: 38px; border-radius: 12px; cursor: pointer;
-  display: grid; place-items: center; font-size: 1.05rem;
-  background: rgba(103,232,249,.09);
-  border: 1px solid rgba(103,232,249,.26);
-  color: var(--text);
-  transition: transform .16s, background .16s;
-}
-.icon-btn:hover { background: rgba(103,232,249,.2); transform: translateY(-1px); }
-.icon-btn:active { transform: scale(.94); }
-
-/* ============================ الأزرار ============================ */
-.btn {
-  --bg1: #22d3ee; --bg2: #0ea5e9;
-  position: relative; overflow: hidden;
-  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
-  padding: 15px 26px; border: none; border-radius: 17px; cursor: pointer;
-  font-family: inherit; font-size: 1.06rem; font-weight: 800; color: #03212e;
-  background: linear-gradient(135deg, var(--bg1), var(--bg2));
-  box-shadow: 0 10px 30px -8px rgba(34,211,238,.6), 0 0 0 1px rgba(255,255,255,.14) inset;
-  transition: transform .16s cubic-bezier(.2,.9,.3,1), box-shadow .16s, filter .16s;
-}
-.btn:hover { transform: translateY(-2px); filter: brightness(1.07); }
-.btn:active { transform: translateY(1px) scale(.985); }
-.btn::after {
-  content: ""; position: absolute; inset: 0;
-  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.5) 50%, transparent 70%);
-  transform: translateX(-130%);
-}
-.btn:hover::after { animation: shine .85s ease; }
-@keyframes shine { to { transform: translateX(130%); } }
-
-.btn.ghost {
-  background: rgba(103,232,249,.08); color: var(--text);
-  border: 1px solid rgba(103,232,249,.3);
-  box-shadow: none;
-}
-.btn.ghost:hover { background: rgba(103,232,249,.17); }
-.btn.gold { --bg1: #fcd34d; --bg2: #f59e0b; color: #2b1a00; box-shadow: 0 10px 30px -8px rgba(251,191,36,.6), 0 0 0 1px rgba(255,255,255,.18) inset; }
-.btn.row { width: 100%; }
-
-/* ============================ الكروت ============================ */
-.card {
-  background: var(--card);
-  border: 1px solid var(--stroke);
-  border-radius: var(--radius);
-  padding: 20px;
-  backdrop-filter: blur(12px);
-  box-shadow: 0 24px 60px -30px rgba(0,0,0,.8);
-}
-
-/* ============================ شاشة البداية ============================ */
-.hero { text-align: center; padding: 30px 22px 26px; }
-.hero .logo { font-size: 3.4rem; line-height: 1; margin-bottom: 6px; animation: bob 3.4s ease-in-out infinite; }
-@keyframes bob { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
-.hero h1 { margin: 4px 0 8px; font-size: 2.3rem; font-weight: 900; letter-spacing: -.5px;
-  background: linear-gradient(120deg, #a5f3fc, #67e8f9 40%, #fbbf24 90%);
-  -webkit-background-clip: text; background-clip: text; color: transparent; }
-.hero .sub { color: var(--muted); font-size: .98rem; line-height: 1.7; margin-bottom: 20px; }
-
-.pill {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 6px 13px; border-radius: 999px; font-size: .8rem; font-weight: 700;
-  background: rgba(103,232,249,.11); border: 1px solid rgba(103,232,249,.28); color: #a5f3fc;
-}
-
-.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap: 10px; margin: 18px 0 4px; }
-.rule {
-  background: rgba(103,232,249,.055); border: 1px solid rgba(103,232,249,.14);
-  border-radius: 15px; padding: 13px 12px; text-align: center;
-}
-.rule .big { font-size: 1.4rem; font-weight: 900; color: var(--glow); }
-.rule .lbl { font-size: .78rem; color: var(--muted); margin-top: 3px; }
-
-/* ============================ شريط التقدم ============================ */
-.progress-wrap { display: flex; align-items: center; gap: 12px; }
-.dots { display: flex; gap: 6px; flex: 1; }
-.dot {
-  flex: 1; height: 7px; border-radius: 999px;
-  background: rgba(103,232,249,.16); overflow: hidden; position: relative;
-  transition: background .3s;
-}
-.dot.done { background: rgba(52,211,153,.55); }
-.dot.current { background: rgba(251,191,36,.85); animation: pulseDot 1.5s ease-in-out infinite; }
-@keyframes pulseDot { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
-.qcount { font-size: .82rem; color: var(--muted); font-weight: 700; white-space: nowrap; }
-
-/* ============================ المؤقّت ============================ */
-.timer-row { display: flex; align-items: center; gap: 12px; }
-.timer-bar {
-  flex: 1; height: 11px; border-radius: 999px; overflow: hidden;
-  background: rgba(103,232,249,.13);
-  box-shadow: 0 0 0 1px rgba(103,232,249,.12) inset;
-}
-.timer-fill {
-  height: 100%; width: 100%; border-radius: 999px;
-  background: linear-gradient(90deg, #34d399, #67e8f9);
-  transition: width .25s linear, background .4s;
-  box-shadow: 0 0 16px rgba(103,232,249,.55);
-}
-.timer-fill.warn { background: linear-gradient(90deg, #fbbf24, #fb923c); }
-.timer-fill.danger { background: linear-gradient(90deg, #fb7185, #ef4444); animation: dangerPulse .55s ease-in-out infinite; }
-@keyframes dangerPulse { 0%,100% { box-shadow: 0 0 10px rgba(251,113,133,.5); } 50% { box-shadow: 0 0 26px rgba(251,113,133,.95); } }
-.timer-num {
-  font-variant-numeric: tabular-nums; font-weight: 900; font-size: 1.4rem;
-  min-width: 52px; text-align: center; color: var(--glow);
-}
-.timer-num.danger { color: var(--coral); animation: numShake .5s ease-in-out infinite; }
-@keyframes numShake { 0%,100% { transform: translateX(0) scale(1); } 25% { transform: translateX(-2px) scale(1.06); } 75% { transform: translateX(2px) scale(1.06); } }
-
-/* ============================ السؤال ============================ */
-.q-card { position: relative; overflow: hidden; }
-.q-cat {
-  display: inline-flex; align-items: center; gap: 5px; font-size: .74rem; font-weight: 800;
-  color: #a5f3fc; background: rgba(103,232,249,.12); border: 1px solid rgba(103,232,249,.24);
-  padding: 4px 11px; border-radius: 999px; margin-bottom: 12px;
-}
-.q-text {
-  font-size: 1.7rem; font-weight: 900; line-height: 1.4; margin: 0 0 4px;
-  letter-spacing: -.3px;
-  animation: qIn .5s cubic-bezier(.2,.9,.25,1) both;
-}
-@keyframes qIn { from { opacity: 0; transform: translateX(22px); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
-.q-hint { font-size: .82rem; color: var(--muted); min-height: 1.2em; }
-
-/* ============================ الإدخال ============================ */
-.input-wrap { display: flex; gap: 9px; margin-top: 16px; }
-.answer-input {
-  flex: 1; min-width: 0;
-  padding: 16px 18px; font-family: inherit; font-size: 1.12rem; font-weight: 700;
-  color: var(--text); background: rgba(4, 22, 40, .8);
-  border: 2px solid rgba(103,232,249,.26); border-radius: 16px; outline: none;
-  transition: border-color .2s, box-shadow .2s, background .2s;
-}
-.answer-input::placeholder { color: rgba(158,196,221,.55); font-weight: 500; }
-.answer-input:focus {
-  border-color: var(--glow); background: rgba(4, 30, 52, .95);
-  box-shadow: 0 0 0 4px rgba(103,232,249,.13), 0 0 26px -6px rgba(103,232,249,.5);
-}
-.input-wrap.shake { animation: shake .4s cubic-bezier(.36,.07,.19,.97); }
-@keyframes shake {
-  10%, 90% { transform: translateX(-2px); }
-  20%, 80% { transform: translateX(4px); }
-  30%, 50%, 70% { transform: translateX(-7px); }
-  40%, 60% { transform: translateX(7px); }
-}
-
-.send-btn {
-  width: 58px; border-radius: 16px; border: none; cursor: pointer; font-size: 1.35rem;
-  background: linear-gradient(135deg, #22d3ee, #0ea5e9); color: #03212e;
-  display: grid; place-items: center;
-  box-shadow: 0 8px 22px -8px rgba(34,211,238,.7);
-  transition: transform .15s, filter .15s;
-}
-.send-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
-.send-btn:active { transform: scale(.94); }
-.send-btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
-
-/* نقاط سريعة */
-.live-score {
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  font-weight: 900; font-size: .95rem; color: var(--gold);
-}
-.live-score .n { font-variant-numeric: tabular-nums; }
-
-/* ============================ التغذية الراجعة ============================ */
-.fb-head { display: flex; align-items: center; gap: 14px; }
-.fb-emoji { font-size: 3.2rem; line-height: 1; animation: pop .5s cubic-bezier(.2,1.6,.4,1) both; filter: drop-shadow(0 0 18px currentColor); }
-@keyframes pop { from { transform: scale(.2) rotate(-25deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
-.fb-title { font-size: 1.32rem; font-weight: 900; margin: 0; }
-.fb-line { font-size: .88rem; color: var(--muted); margin-top: 3px; }
-.fb-points {
-  margin-inline-start: auto; font-size: 2rem; font-weight: 900; font-variant-numeric: tabular-nums;
-  color: var(--gold); animation: countIn .5s cubic-bezier(.2,1.4,.4,1) both;
-}
-@keyframes countIn { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-
-.fb-answer {
-  margin-top: 14px; padding: 13px 16px; border-radius: 14px;
-  background: rgba(103,232,249,.07); border: 1px solid rgba(103,232,249,.18);
-  font-size: .95rem; line-height: 1.6;
-}
-.fb-answer b { color: var(--glow); }
-
-.fb-depth {
-  margin-top: 14px; display: flex; align-items: center; gap: 9px; direction: rtl;
-  font-size: .85rem; color: var(--muted);
-}
-.depth-bar { flex: 1; height: 8px; border-radius: 999px; background: rgba(103,232,249,.13); overflow: hidden; }
-.depth-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #67e8f9, #34d399, #fbbf24); width: 0; transition: width .8s cubic-bezier(.2,.9,.3,1); }
-
-/* ============================ شاشة النهاية ============================ */
-.final-score { text-align: center; padding: 8px 0 4px; }
-.final-depth { font-size: 3.1rem; font-weight: 900; line-height: 1; letter-spacing: -2px;
-  background: linear-gradient(120deg, #a5f3fc, #67e8f9, #fbbf24);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: countIn .7s cubic-bezier(.2,1.3,.4,1) both; }
-.final-unit { font-size: .9rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
-.rank-badge {
-  display: inline-flex; align-items: center; gap: 8px; margin-top: 16px;
-  padding: 10px 20px; border-radius: 999px; font-weight: 900; font-size: 1.05rem;
-  background: linear-gradient(135deg, rgba(251,191,36,.2), rgba(251,113,133,.16));
-  border: 1px solid rgba(251,191,36,.42); color: #fde68a;
-  animation: pop .6s cubic-bezier(.2,1.5,.4,1) .25s both;
-}
-
-.breakdown { display: flex; flex-direction: column; gap: 7px; margin-top: 18px; }
-.bd-row {
-  display: flex; align-items: center; gap: 10px; padding: 10px 13px;
-  background: rgba(103,232,249,.05); border: 1px solid rgba(103,232,249,.12);
-  border-radius: 13px; font-size: .87rem;
-  animation: rowIn .4s cubic-bezier(.2,.9,.3,1) both;
-}
-@keyframes rowIn { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
-.bd-row .q { flex: 1; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bd-row .e { font-size: 1.05rem; }
-.bd-row .p { font-weight: 900; color: var(--gold); min-width: 38px; text-align: left; font-variant-numeric: tabular-nums; }
-
-.share-box {
-  margin-top: 14px; padding: 14px; border-radius: 15px;
-  background: rgba(4,22,40,.72); border: 1px dashed rgba(103,232,249,.3);
-  font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .84rem;
-  line-height: 1.75; white-space: pre-wrap; word-break: break-word; color: #cdeaff;
-  max-height: 190px; overflow: auto;
-}
-
-/* ============================ الشارات ============================ */
-.toast {
-  position: fixed; bottom: 26px; left: 50%; transform: translate(-50%, 90px);
-  background: rgba(10,36,62,.96); border: 1px solid var(--stroke);
-  padding: 12px 22px; border-radius: 14px; font-weight: 800; font-size: .9rem;
-  z-index: 99; opacity: 0; transition: transform .35s cubic-bezier(.2,1.3,.4,1), opacity .3s;
-  box-shadow: 0 18px 44px -16px rgba(0,0,0,.9); pointer-events: none;
-  color: var(--glow);
-}
-.toast.show { transform: translate(-50%, 0); opacity: 1; }
-
-/* ============================ شرائح الفئات ============================ */
-.tier-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; justify-content: center; }
-.tier-chip {
-  display: inline-flex; align-items: center; gap: 5px;
-  padding: 5px 10px; border-radius: 999px; font-size: .74rem; font-weight: 800;
-  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.11);
-  color: var(--muted);
-}
-.tier-chip .pt { color: var(--gold); font-variant-numeric: tabular-nums; }
-
-/* ============================ شاشة Loading ============================ */
-.pop-in { animation: pop .45s cubic-bezier(.2,1.4,.4,1) both; }
-.fade-in { animation: fadeIn .45s ease both; }
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-/* ============================ استجابة الجوال ============================ */
-@media (max-width: 520px) {
-  body { padding: 12px 10px 30px; }
-  .hero h1 { font-size: 1.78rem; }
-  .hero .logo { font-size: 2.8rem; }
-  .q-text { font-size: 1.28rem; }
-  .answer-input { font-size: 1rem; padding: 14px; }
-  .send-btn { width: 52px; }
-  .card { padding: 16px; border-radius: 18px; }
-  .final-depth { font-size: 2.5rem; }
-  .fb-emoji { font-size: 2.6rem; }
-  .fb-points { font-size: 1.6rem; }
-  .btn { padding: 14px 20px; font-size: 1rem; }
+@media (max-width: 519px) {
+  #ocean { --waterline: 140px; }
+  #ocean .wildlife { left: calc(28vw - 220px); }
+  .intro { margin-top: 22px; }
+  .intro .sub { margin-top: 13px; font-size: .84rem; }
+  .depth-status { margin-top: 9px; }
+  .fb-depth { gap: 8px; }
+  .mode { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* ============================ تفاصيل النتيجة ============================ */
-.fb-user { font-size: 1rem; font-weight: 800; margin-bottom: 5px; }
-.fb-why { font-size: .85rem; color: var(--muted); line-height: 1.6; }
-
-.game-footer {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 10px; margin-top: 16px; flex-wrap: wrap;
+</style>
+<style>
+/* المواجهة تستخدم ألوان الواجهة الأصلية وتبقى داخل نافذة مستقلة. */
+#startDuel[hidden] { display: none; }
+#startDuel {
+  grid-column: 1 / -1; color: var(--foam); border-color: var(--reef);
+  background: var(--pine); gap: 9px;
 }
-.mini-toggle {
-  font-family: inherit; font-size: .78rem; font-weight: 800; cursor: pointer;
-  padding: 7px 12px; border-radius: 999px; color: var(--muted);
-  background: rgba(103,232,249,.06); border: 1px solid rgba(103,232,249,.18);
-  transition: all .18s;
+#startDuel svg { width: 21px; height: 21px; }
+#startDuel:hover { background: var(--reef); }
+@media (min-width: 640px) and (max-width: 959px), (min-width: 1100px) {
+  .start-actions:has(#startDuel:not([hidden])) { grid-template-columns: 1.18fr .85fr 1.38fr; }
+  #startDuel { grid-column: auto; padding-inline: 8px; }
 }
-.mini-toggle.on { color: #03212e; background: linear-gradient(135deg,#67e8f9,#22d3ee); border-color: transparent; }
-.mini-toggle:hover { transform: translateY(-1px); }
-
-.depth-ico { font-size: 1rem; flex: none; }
-.depth-val {
-  font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums;
-  min-width: 62px; text-align: left; font-size: .95rem; flex: none;
+body:has(#duel[open]) { overflow: hidden; }
+#duel {
+  margin: auto; width: min(556px, 100% - 24px); max-width: none;
+  max-height: calc(100dvh - 28px); padding: 0; color: var(--text);
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--card);
+  box-shadow: 0 28px 100px var(--shadow); overscroll-behavior: contain;
+}
+#duel::backdrop { background: var(--shade-strong); backdrop-filter: blur(4px); }
+#duel[open] { animation: enter .22s ease-out; }
+.mp-head, .mp-pair, .mp-or, .mp-label, .mp-waiting { display: flex; align-items: center; gap: 10px; }
+.mp-head {
+  justify-content: space-between; padding: 12px clamp(16px, 5vw, 30px);
+  border-bottom: 1px solid var(--line); background: linear-gradient(120deg, var(--deep-2), var(--pine));
+}
+.mp-head .icon-btn { min-height: 34px; width: 34px; }
+.mp-label { color: var(--foam); font-size: .86rem; font-weight: 600; gap: 7px; }
+.mp-label::before, .mp-waiting i {
+  content: ""; display: block; width: 7px; height: 7px; border-radius: 50%; background: var(--glow);
+}
+.mp-label bdi { font-family: var(--mono); letter-spacing: .07em; }
+.mp-body { padding: clamp(17px, 5vw, 30px); }
+#duelTitle { font-size: clamp(1.45rem, 5vw, 1.95rem); outline: none; text-wrap: balance; }
+.mp-tip, .mp-copy, .mp-next, .mp-error, .mp-verdict { margin-top: 10px; font-size: .92rem; line-height: 1.75; }
+.mp-tip, .mp-next, .mp-or, .mp-lobby label span { color: var(--muted); }
+.mp-error, .mp-invalid { color: var(--coral); }
+.mp-error:empty { display: none; }
+.mp-lobby, .mp-end { display: grid; gap: 10px; margin-top: 24px; }
+.mp-lobby label { display: block; }
+.mp-pair { margin-top: 7px; }
+.mp-pair .btn { flex-shrink: 0; white-space: nowrap; }
+#duel .answer-input { width: 100%; min-height: 51px; }
+#duel .btn { min-height: 51px; padding-inline: clamp(12px, 3.5vw, 22px); }
+.mp-or { margin: 8px 0 4px; font-size: .84rem; }
+.mp-or::before, .mp-or::after { content: ""; flex: 1; height: 1px; background: var(--stroke); }
+#duel #mpCode {
+  text-transform: uppercase; text-align: center; font: 600 1.2rem var(--mono); letter-spacing: .24em;
+}
+#mpCode::placeholder { text-align: center; }
+.mp-ticket {
+  margin-block: 22px; border: 1px solid var(--reef); border-radius: 12px;
+  background: radial-gradient(ellipse at top, var(--deep-3), transparent 78%), var(--deep-1);
+  text-align: center; padding: 16px; font-size: .86rem;
+}
+#mpRoomCode { display: block; font: 700 2.8rem/1.55 var(--mono); color: var(--foam); letter-spacing: .2em; padding-left: .2em; }
+.mp-waiting { justify-content: center; gap: 6px; }
+.mp-waiting i { animation: mp-pulse 1.4s infinite both; }
+.mp-waiting i:nth-child(2) { animation-delay: .2s; }
+.mp-waiting i:nth-child(3) { animation-delay: .4s; }
+@keyframes mp-pulse { 0%,100% { opacity: .35; } 40% { opacity: 1; transform: translateY(-3px); } }
+#duel #mpLink { font: .84rem var(--mono); text-overflow: ellipsis; }
+.mp-copy { min-height: 26px; margin: 4px 0; }
+.mp-copy, .mp-verdict, #mpSubmit:has(:disabled) + #mpSent { color: var(--glow); }
+#mpSubmit:has([aria-invalid="true"]) + #mpSent { color: var(--coral); }
+.mp-score, .mp-results { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 20px 0; }
+.mp-person, .mp-answer {
+  min-width: 0; border-radius: 10px; padding: 13px; background: var(--deep-1);
+  border: 1px solid var(--stroke); overflow-wrap: anywhere;
+}
+.mp-person { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 2px 6px; }
+.mp-me, .mp-best { border-color: var(--reef); background: linear-gradient(130deg, var(--pine), var(--deep-1)); }
+.mp-person span, .mp-answer [data-player] { color: var(--muted); font-size: .76rem; }
+.mp-person bdi { font-size: .91rem; font-weight: 600; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+.mp-person strong { grid-area: 1/2/3; color: var(--jelly); font: 700 1.9rem var(--mono); }
+.mp-me strong, .mp-best .mp-validity { color: var(--glow); }
+.mp-dots { display: flex; gap: 4px; grid-column: 1 / -1; margin-top: 10px; }
+.mp-dots i { background: var(--track); height: 4px; border-radius: 4px; flex: 1; }
+.mp-dots .mp-lit { background: var(--jelly); }
+.mp-me .mp-lit { background: var(--glow); }
+#mpQuestion { font-size: 1.04rem; margin: 10px 0; line-height: 1.6; }
+.mp-question #mpQuestion { font-size: clamp(1.25rem, 4vw, 1.55rem); margin-bottom: 22px; }
+.mp-results { margin-top: 12px; }
+.mp-answer { display: flex; flex-direction: column; gap: 5px; }
+.mp-text { font-weight: 700; flex: 1; }
+.mp-validity { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: .81rem; }
+.mp-validity strong { font-size: .96rem; white-space: nowrap; }
+.mp-meter {
+  margin-top: 4px; height: 7px; border-radius: 8px; overflow: hidden; background: var(--track);
+}
+.mp-meter i {
+  display: block; width: var(--mp-fill); height: 100%; background: var(--jelly); border-radius: inherit;
+  transform-origin: right; animation: mp-fill .7s ease-out both;
+}
+.mp-best .mp-meter i { background: var(--glow); }
+.mp-best { animation: mp-highlight .55s .65s ease-out both; border-color: var(--glow); }
+.mp-verdict { animation: mp-reveal .3s .6s ease-out both; }
+@keyframes mp-fill { from { transform: scaleX(0); } }
+@keyframes mp-highlight {
+  from { border-color: var(--reef); }
+  45% { box-shadow: 0 0 0 4px var(--halo), 0 0 24px var(--halo); transform: translateY(-3px); }
+}
+@keyframes mp-reveal { from { opacity: 0; transform: translateY(4px); } }
+.mp-next { position: relative; text-align: center; padding-bottom: 12px; }
+.mp-next::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--sea);
+  animation: mp-next 4s linear forwards; transform-origin: right;
+}
+@keyframes mp-next { to { transform: scaleX(0); } }
+@media (min-width: 460px) { .mp-end { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 420px) {
+  .mp-person, .mp-answer { padding: 10px; }
+  #mpSubmit .mp-pair { flex-direction: column; align-items: stretch; }
+  .mp-results { grid-template-columns: 1fr; }
+  .mp-answer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .mp-answer [data-player] { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+  .mp-text, .mp-meter { grid-column: 1 / -1; }
+  .mp-validity { grid-area: 1 / 2; }
 }
 
 </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐋</text></svg>">
 </head>
 <body>
-
-<div id="ocean" aria-hidden="true"></div>
-
+<!-- المشهد زخرفي، وقيم العمق ظاهرة كنص في الواجهة -->
+<div id="ocean" aria-hidden="true">
+  <div class="sunbeams"></div>
+  <div class="horizon">
+    <svg class="sky" viewBox="0 0 1440 200" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="dawn" x2="0" y2="1">
+          <stop stop-color="var(--deep-0)"/><stop offset=".42" stop-color="var(--dawn-blue)"/>
+          <stop offset=".82" stop-color="var(--dawn-haze)"/><stop offset="1" stop-color="var(--dawn-gold)"/>
+        </linearGradient>
+        <radialGradient id="daylight">
+          <stop stop-color="var(--sun-core)"/><stop offset=".3" stop-color="var(--dawn-gold)" stop-opacity=".7"/>
+          <stop offset="1" stop-color="var(--dawn-gold)" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="water-sheen" x2="0" y2="1">
+          <stop stop-color="var(--crest)"/><stop offset="1" stop-color="var(--crest)" stop-opacity="0"/>
+        </linearGradient>
+        <path id="gull" d="M0 0q8 -3 13 4 3 -6 12 -6" stroke-linecap="round" stroke-width="2" fill="none" stroke="var(--ridge)"/>
+      </defs>
+      <path fill="url(#dawn)" d="M0 0H1440V200H0Z"/>
+      <ellipse cx="410" cy="202" rx="310" ry="126" fill="url(#daylight)"/>
+      <circle cx="412" cy="182" r="36" fill="var(--sun-core)"/>
+      <g fill="var(--sun-core)" opacity=".35">
+        <path d="M93 156l63 -3 20 -3 27 2 39 4zm216 16 43 -4 49 3zm142 -18 54 -3 23 -4 59 6zm-59 28 95 -5 71 5z"/>
+      </g>
+      <path fill="var(--far-cliff)" d="M0 134L85 161 126 155 210 176 251 169 333 191 375 191 398 200H0ZM436 200l53 -13 38 -2 55 -23 37 8 66 -29 135 10 280 -40 340 50v39Z"/>
+      <path fill="var(--ridge)" d="M0 153l45 10 43 -10 26 14 51 5 38 14 55 -6 34 8 41 12H0Zm482 47 84 -15 45 1 36 -12 28 6 39 -18 43 4 65 -24 431 -20 187 -31v109z"/>
+      <g fill="var(--deep-1)">
+        <path d="M0 174l80 6 53 10 52 -7 33 -5 48 4 38 11 36 7H0z"/>
+        <path fill="var(--sun-core)" d="M223 140h9l4 41h-17z"/>
+        <path d="M228 140h5l4 41h-7zm-9 -3h18v4h-18zm2 -13h13v13h-13zm-3 0 10 -7 9 7zm9 -12h2v7h-2zm9 60 12 -6 13 6v12h-25zm-36 1 9 -6 9 6v7h-18z"/>
+        <path fill="var(--sun-core)" d="M224 127h7v8h-7zm17 47h3v4h-3zm8 0h3v4h-3z"/>
+      </g>
+      <g><use href="#gull" transform="translate(316 133) rotate(-10) scale(.73)"/><use href="#gull" transform="translate(347 116) rotate(8)"/><use href="#gull" transform="translate(369 130) scale(.52)"/></g>
+      <path fill="url(#water-sheen)" d="M0 197Q60 184 117 195T236 196T355 198T474 193T593 197T712 192T831 197T950 193T1069 195T1188 194T1307 196T1440 194V294H0Z"/>
+      <g fill="var(--sun-core)" opacity=".72">
+        <path d="M343 201l78 -4 71 4 -84 3zm33 11 36 -5 47 3 -43 3zm-36 6 61 -3 34 4zm56 5 34 -2 19 2 -21 3zm-24 6 35 -2 26 3zm27 10 21 -5 18 3z"/>
+      </g>
+      <g class="wavelets" fill="none" stroke="var(--foam)" stroke-width="1.5">
+        <path d="M-100 199q51 -7 107 -1t111 0 130 2 157 -1 145 1 170 -3 180 3 205 0 150 -3 210 2 180 -1"/>
+        <path opacity=".5" d="M-100 210q40 -10 104 -2t90 -1 124 3 166 0 121 0 177 1 185 -3 225 3 179 1 171 -1 200 -2"/>
+      </g>
+    </svg>
+  </div>
+  <div class="plankton"></div>
+  <svg class="wildlife" viewBox="0 0 760 400" aria-hidden="true">
+    <defs>
+      <path id="reef-fish" d="M0 0Q-19 -13 -35 -2L-46 -9Q-42 -2 -46 8L-35 2Q-13 12 0 0Z"/>
+      <g id="school">
+        <use href="#reef-fish" transform="translate(0 0) scale(.81)"/>
+        <use href="#reef-fish" transform="translate(41 23) scale(.49)"/>
+        <use href="#reef-fish" transform="translate(-72 14) scale(.65)"/>
+        <use href="#reef-fish" transform="translate(-38 37) scale(.43)"/>
+        <use href="#reef-fish" transform="translate(-26 -28) scale(.36)"/>
+        <use href="#reef-fish" transform="translate(-92 -9) scale(.39)"/>
+        <use href="#reef-fish" transform="translate(-116 25) scale(.32)"/>
+      </g>
+      <linearGradient id="mantle" x2=".4" y2="1">
+        <stop stop-color="var(--crest)"/><stop offset=".35" stop-color="var(--mantle)"/><stop offset="1" stop-color="var(--ridge)"/>
+      </linearGradient>
+      <linearGradient id="bell" x2="0" y2="1">
+        <stop stop-color="var(--jelly)" stop-opacity=".8"/><stop offset=".66" stop-color="var(--jelly)" stop-opacity=".13"/>
+        <stop offset="1" stop-color="var(--foam)" stop-opacity=".6"/>
+      </linearGradient>
+      <g id="jelly">
+        <g fill="none" stroke="var(--jelly)" stroke-linecap="round">
+          <path d="M-23 0c-12 26 6 27 -13 60M-12 0c-6 18 1 26 -8 42s-12 26 -7 30M12 0q-10 24 1 37t-4 41M23 0c8 26 -10 19 -3 52" opacity=".75"/>
+          <path d="M-6 0q-9 13 -4 27t-9 27M6 0q-8 13 -4 22t-4 21" stroke-width="4" opacity=".4"/>
+        </g>
+        <path fill="url(#bell)" stroke="var(--jelly)" d="M-33 1C-36 -46 34 -46 33 1Q28 9 21 3Q14 11 7 4Q0 11 -8 4Q-18 10 -22 3Q-30 8 -33 1Z"/>
+        <path fill="none" stroke="var(--foam)" d="M-22 1q1 -20 17 -32Q-16 -14 -8 2M8 2q6 -14 -5 -33Q21 -20 22 1M-33 1Q0 -12 33 1" opacity=".6"/>
+      </g>
+    </defs>
+    <g class="shoal" fill="var(--ridge)">
+      <use href="#school" transform="translate(297 207) rotate(-11)"/>
+      <use href="#school" transform="translate(544 153) scale(.56) rotate(9)"/>
+      <use href="#school" transform="translate(655 288) scale(.94)"/>
+    </g>
+    <g class="ray">
+      <g transform="translate(368 203) rotate(-9)">
+        <path stroke="var(--mantle)" stroke-width="3" d="M-19 4Q-114 -7 -185 23T-265 19" fill="none"/>
+        <path fill="url(#mantle)" d="M-75 3Q-10 -29 14 -79Q45 -59 42 -20L80 -11Q102 -20 107 -8L100 -5Q119 4 103 7L95 6Q68 22 46 19Q4 22 -62 77Q-9 9 -75 3Z"/>
+        <path fill="var(--deep-1)" d="M-82 2Q12 -25 77 -6L99 -9L91 0Q69 13 41 13T-62 77Q-15 12 -82 2Z"/>
+        <path fill="none" stroke="var(--crest)" d="M-72 0Q11 -19 47 -15M5 -51Q34 -41 39 -23" opacity=".5"/>
+        <circle cx="76" cy="-5" r="2" fill="var(--foam)"/>
+      </g>
+      <use href="#school" transform="translate(607 216) scale(.52)" fill="var(--mantle)"/>
+    </g>
+    <g class="jellies">
+      <use href="#jelly" transform="translate(385 188) rotate(21) scale(1.22)"/>
+      <use href="#jelly" transform="translate(248 216) rotate(-4) scale(.64)"/>
+      <use href="#jelly" transform="translate(504 156) rotate(22) scale(.53)"/>
+      <use href="#jelly" transform="translate(139 147) rotate(-16) scale(.36)"/>
+      <use href="#jelly" transform="translate(592 236) rotate(5) scale(.39)"/>
+    </g>
+    <g class="angler" transform="translate(335 200)">
+      <path fill="var(--mantle)" stroke="var(--jelly)" stroke-width="1" d="M-61 -4Q-15 -42 1 -22Q60 -47 72 -5L43 10L76 6Q60 43 12 34T-61 3L-104 22Q-92 1 -106 -23Z"/>
+      <path fill="none" stroke="var(--jelly)" stroke-width="2" d="M22 -25Q43 -91 92 -46L99 -32"/>
+      <circle cx="99" cy="-32" r="8" fill="var(--foam)"/><circle cx="47" cy="-9" r="3" fill="var(--glow)"/>
+    </g>
+  </svg>
+  <div class="silt"></div>
+  <div class="ocean-shade"></div>
+</div>
 <div class="app">
-
-  <!-- ================= الشريط العلوي ================= -->
-  <div class="topbar">
+  <header class="topbar">
     <div class="brand">
-      <span class="mark">🐋</span>
-      <span>كريليون سعودي</span>
+      <span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 7 8 5 8-5M4 12l8 5 8-5"/></svg></span>
+      سعوديليون
     </div>
-    <div class="spacer"></div>
-    <button class="icon-btn" id="soundBtn" aria-label="الصوت" title="تشغيل/إيقاف الصوت">🔊</button>
+    <span class="mode">تحدّي يومي</span>
+    <button class="icon-btn" id="soundBtn" aria-label="الصوت" title="تشغيل وإيقاف الصوت">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound-on" d="M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/><path class="sound-off" d="m16 10 5 5m0-5-5 5"/></svg>
+    </button>
+    <button class="help-btn" popovertarget="instructions">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .65-1.5 1-1.5 2M12 16.5v.1"/></svg>
+      كيف تلعب؟
+    </button>
+    <aside id="instructions" popover aria-label="كيف تلعب؟">
+      <h2>كيف تلعب؟</h2>
+      <p>عندك ٢٥ ثانية لكل سؤال. اكتب إجابتك واضغط إرسال. إذا فعّلت الإرسال التلقائي، المسافة ترسل الإجابة المكتملة.</p>
+      <p>غلطت؟ جرّب قد ما تبي بنفس الوقت المتبقي. أول إجابة صحيحة تنهي السؤال. إذا خلص الوقت يبقى عمقك مثل ما هو.</p>
+      <p>كل نقطة تنزّلك ١٠ أمتار. بعد سبعة أسئلة تشوف عمق غوصتك وتقدر تشاركه مع ربعك.</p>
+      <button class="btn row" popovertarget="instructions" popovertargetaction="hide">فهمت</button>
+    </aside>
+  </header>
+
+  <div class="intro">
+    <div class="eyebrow"><span class="dive-label">الغوص اليومي</span><span aria-hidden="true"> / </span><span class="dive-number"></span></div>
+    <h1>غوصة اليوم</h1>
+    <div class="depth-status" aria-hidden="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 8 5 8-5M4 12l8 5 8-5"/></svg>
+      <span><bdi class="current-depth" dir="ltr">0</bdi> م</span>
+      <span class="current-zone">السطح</span>
+    </div>
+    <p class="sub">فكّر أبعد من أول جواب يجي ببالك. كل ما كانت إجابتك أندر، غصت أعمق.</p>
   </div>
 
-  <!-- ================= شاشة البداية ================= -->
-  <section class="screen active" id="screenStart">
-    <div class="card hero">
-      <div class="logo">🐋</div>
-      <h1>كريليون سعودي</h1>
-      <p class="sub">
-        سبعة أسئلة. خمسة وعشرين ثانية لكل سؤال.<br>
-        كل ما كانت <b style="color:#fbbf24">إجابتك أندر</b>، غصت أعمق.
-      </p>
-
-      <span class="pill">🌊 غوصة اليوم — كل الناس نفس الأسئلة</span>
-
+  <main class="stage">
+    <section class="screen active card hero" id="screenStart" aria-label="بداية الغوصة">
+      <div>
+        <div class="eyebrow">تحدّي اليوم</div>
+        <h2>جاهز تغوص؟</h2>
+        <p>نفس الأسئلة للكل اليوم. وش أبعد عمق تقدر توصله؟</p>
+      </div>
       <div class="rules">
-        <div class="rule">
-          <div class="big">٧</div>
-          <div class="lbl">أسئلة</div>
+        <div class="rule"><b>٧</b>أسئلة</div>
+        <div class="rule"><b>٢٥</b>ثانية للسؤال</div>
+        <div class="rule"><b>٧٬٠٠٠</b>متر أقصى عمق</div>
+      </div>
+      <div class="start-actions">
+        <button class="btn" id="startDaily">ابدأ غوصة اليوم <span aria-hidden="true">←</span></button>
+        <button class="btn ghost" id="startFree">غوصة حرّة</button>
+        <button class="btn ghost" id="startDuel" type="button" hidden>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3.5"/><path d="M2 20v-2a7 6 0 0 1 14 0v2M16 4a3.5 3.5 0 0 1 0 7m2 3q4 1 4 6"/></svg>
+          العب ضد خويك (1 ضد 1)
+        </button>
+      </div>
+      <p id="bestHome"></p>
+      <div class="legend">
+        <h3>فئات الندرة <span>النقاط لكل إجابة</span></h3>
+        <div class="tier-legend" id="tierLegend"></div>
+      </div>
+    </section>
+
+    <section class="screen card q-card" id="screenGame" aria-label="السؤال">
+      <div class="question-top">
+        <div class="progress-wrap">
+          <div class="qcount">السؤال <bdi id="qNum" dir="ltr">1 / 7</bdi></div>
+          <div class="dots" id="dots" aria-hidden="true"></div>
         </div>
-        <div class="rule">
-          <div class="big">٢٥</div>
-          <div class="lbl">ثانية للسؤال</div>
-        </div>
-        <div class="rule">
-          <div class="big">٧٠٠٠</div>
-          <div class="lbl">متر أقصى عمق</div>
+        <div class="timer-row" role="timer" dir="ltr" aria-label="الوقت المتبقي">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8.5"/><path d="M9 2h6M19 7l1.5-1.5M12 10v4l3 2"/></svg>
+          <span class="timer-num" id="timerNum">00:25</span>
+          <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
         </div>
       </div>
-
-      <div style="margin-top:20px; display:flex; flex-direction:column; gap:10px;">
-        <button class="btn row" id="startDaily">🌊 ابدأ غوصة اليوم</button>
-        <button class="btn ghost row" id="startFree">🎲 غوصة حرة (أسئلة عشوائية)</button>
+      <div class="prompt">
+        <span class="q-cat" id="qCat">سؤال</span>
+        <h2 class="q-text" id="qText" aria-live="polite">…</h2>
+        <div class="q-hint" id="qHint" role="status"></div>
       </div>
-
-      <p id="bestHome" style="margin-top:14px; font-size:.84rem; color:#fbbf24; font-weight:800;"></p>
-
-      <div class="tier-legend" id="tierLegend"></div>
-
-      <p style="margin-top:16px; font-size:.76rem; color:#7fa8c2; line-height:1.7;">
-        بعد كل سؤال يطلع لك فئتك ونقاطك — بدون عرض قائمة الإجابات.<br>
-        إجابة صحيحة مو مسجّلة عندنا؟ نموذج الندرة يقيّمها ويحسب نقاطها.
-      </p>
-    </div>
-  </section>
-
-  <!-- ================= شاشة اللعب ================= -->
-  <section class="screen" id="screenGame">
-    <div class="progress-wrap">
-      <div class="dots" id="dots"></div>
-      <span class="qcount" id="qNum">1 / 7</span>
-    </div>
-
-    <div class="timer-row">
-      <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
-      <div class="timer-num" id="timerNum">25</div>
-    </div>
-
-    <div class="card q-card">
-      <span class="q-cat" id="qCat">سؤال</span>
-      <h2 class="q-text" id="qText">…</h2>
-      <div class="q-hint" id="qHint"></div>
-
+      <label for="answerInput">إجابتك</label>
       <div class="input-wrap" id="inputWrap">
-        <input
-          class="answer-input"
-          id="answerInput"
-          type="text"
-          placeholder="اكتب إجابتك هنا…"
-          autocomplete="off"
-          autocorrect="off"
-          autocapitalize="off"
-          spellcheck="false"
-          enterkeyhint="send">
-        <button class="send-btn" id="sendBtn" aria-label="إرسال">↵</button>
+        <input class="answer-input" id="answerInput" type="text" dir="auto" aria-describedby="qText qHint"
+          placeholder="اكتب إجابتك هنا…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+        <button class="btn send-btn" id="sendBtn">أرسل إجابتك <span aria-hidden="true">←</span></button>
       </div>
-
       <div class="game-footer">
-        <button class="mini-toggle" id="autoBtn" title="إرسال تلقائي عند المسافة">⚡ إرسال تلقائي</button>
-        <div class="live-score" id="liveScore">غوصك: <span class="n">0</span> نقطة</div>
+        <span class="shortcut"><kbd>↵ Enter</kbd> للإرسال</span>
+        <button class="mini-toggle" id="autoBtn" title="الإرسال التلقائي للإجابة المكتملة عند المسافة">إرسال تلقائي</button>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ================= شاشة النتيجة ================= -->
-  <section class="screen" id="screenFeedback">
-    <div class="card">
+    <section class="screen card feedback" id="screenFeedback" aria-label="نتيجة السؤال" aria-live="polite">
+      <div class="fb-summary"><span class="eyebrow">نتيجة السؤال</span><span class="fb-index" dir="ltr"></span></div>
       <div class="fb-head">
-        <div class="fb-emoji" id="fbEmoji">🐟</div>
-        <div style="flex:1; min-width:0;">
-          <h2 class="fb-title" id="fbTitle">…</h2>
-          <div class="fb-line" id="fbLine">…</div>
-        </div>
-        <div class="fb-points" id="fbPoints">+0</div>
+        <span class="fb-emoji" id="fbEmoji" aria-hidden="true"></span>
+        <div><h2 class="fb-title" id="fbTitle"></h2><div class="fb-line" id="fbLine"></div></div>
+        <span class="fb-points" id="fbPoints" dir="ltr">0</span>
       </div>
-
-      <div class="fb-answer" id="fbAnswer" style="display:none;"></div>
-
+      <div class="fb-answer" id="fbAnswer"></div>
       <div class="fb-depth">
-        <span class="depth-ico">🌊</span>
+        <span>عمقك الآن</span>
+        <span class="depth-gain"></span>
         <div class="depth-bar"><div class="depth-fill" id="depthBar"></div></div>
-        <span class="depth-val" id="depthNow">0 م</span>
+        <b class="depth-val" id="depthNow">0 م</b>
       </div>
+      <button class="btn row" id="nextBtn" aria-describedby="fbTitle fbLine fbPoints fbAnswer depthNow">السؤال التالي ←</button>
+    </section>
 
-      <div style="margin-top:18px;">
-        <button class="btn row" id="nextBtn">السؤال التالي ←</button>
+    <section class="screen card final" id="screenFinal" aria-label="نتيجة الغوصة">
+      <div class="final-score" role="heading" aria-level="2" tabindex="-1">
+        <div class="final-unit"><span class="final-depth" id="finalDepth" dir="ltr">0</span> متر تحت سطح البحر</div>
+        <span class="rank-badge" id="rankBadge"></span>
       </div>
-    </div>
-  </section>
-
-  <!-- ================= شاشة النهاية ================= -->
-  <section class="screen" id="screenFinal">
-    <div class="card">
-      <div class="final-score">
-        <div class="final-depth" id="finalDepth">0</div>
-        <div class="final-unit">متر تحت سطح البحر</div>
-        <div><span class="rank-badge" id="rankBadge">🫧 عوالق</span></div>
-        <p id="rankLine" style="color:#9ec4dd; font-size:.9rem; margin-top:10px;"></p>
-        <p id="bestLine" style="color:#fbbf24; font-size:.84rem; font-weight:800; margin-top:4px;"></p>
-      </div>
-
+      <p id="rankLine"></p>
+      <p id="bestLine"></p>
       <div class="breakdown" id="breakdown"></div>
-
-      <div class="share-box" id="shareBox"></div>
-
-      <div style="margin-top:16px; display:flex; flex-direction:column; gap:9px;">
-        <button class="btn row gold" id="shareBtn">📤 شارك نتيجتك</button>
-        <button class="btn ghost row" id="copyBtn">📋 انسخ النتيجة</button>
-        <button class="btn ghost row" id="againBtn">🔁 غوصة جديدة</button>
-        <button class="btn ghost row" id="homeBtn">🏠 الرئيسية</button>
+      <details class="share-preview"><summary>نص المشاركة</summary><div class="share-box" id="shareBox"></div></details>
+      <div class="final-actions">
+        <button class="btn" id="shareBtn">شارك نتيجتك</button>
+        <button class="btn ghost" id="copyBtn">انسخ النتيجة</button>
+        <button class="btn ghost" id="againBtn">غوصة حرّة</button>
+        <button class="btn ghost" id="homeBtn">الرئيسية</button>
       </div>
+    </section>
 
-      <p style="margin-top:16px; font-size:.74rem; color:#7fa8c2; text-align:center; line-height:1.7;">
-        كريليون سعودي — نسخة غير رسمية مستوحاة من فكرة Krillion · صُنعت بالعربي
-      </p>
-    </div>
-  </section>
+    <aside class="tracker card" aria-label="متابعة الغوصة">
+      <div class="tracker-head">
+        <div><h2>متتبّع الغوص</h2><strong class="meters"><bdi class="meter-num" dir="ltr">0</bdi> م</strong></div>
+        <div class="score"><span>النقاط</span><div class="live-score" id="liveScore"><span class="n">0</span> نقطة</div></div>
+      </div>
+      <div class="chart" aria-hidden="true" dir="ltr">
+        <svg class="ocean-art" viewBox="0 0 450 365" preserveAspectRatio="none">
+          <defs>
+            <pattern id="ripple" width="90" height="16" patternUnits="userSpaceOnUse">
+              <path d="M0 8 Q22.5 0 45 8 T90 8" />
+            </pattern>
+            <path id="ridge" d="M-4 289 36 276 64 285 112 257 154 284 183 306 209 300 246 278 275 271 310 292 342 307 380 301 414 284 456 290"/>
+          </defs>
+          <rect class="waves" x="0" y="16" width="450" height="16" fill="url(#ripple)"/>
+          <path class="waterline" d="M0 24H450"/>
+          <g class="bed">
+            <path class="sand" d="M-4 289 36 276 64 285 112 257 154 284 183 306 209 300 246 278 275 271 310 292 342 307 380 301 414 284 456 290 V368H-4Z"/>
+            <use href="#ridge"/><use href="#ridge" y="6"/><use href="#ridge" y="12"/>
+            <use href="#ridge" y="18"/><use href="#ridge" y="24"/><use href="#ridge" y="30"/>
+            <use href="#ridge" y="36"/><use href="#ridge" y="42"/><use href="#ridge" y="48"/>
+            <use href="#ridge" y="54"/><use href="#ridge" y="60"/><use href="#ridge" y="66"/>
+          </g>
+        </svg>
+        <div class="zone surface"><span>0 م</span><span>السطح</span></div>
+        <div class="zone twilight"><span>200 م</span><span>الشفق</span></div>
+        <div class="zone midnight"><span>1,000 م</span><span>منتصف الليل</span></div>
+        <div class="zone abyss"><span>4,000 م</span><span>الأعماق</span></div>
+        <div class="zone trench"><span>7,000 م</span><span>قاع الخندق</span></div>
+        <svg class="route" viewBox="0 0 450 365" preserveAspectRatio="none">
+          <path class="guide"/><path class="trail"/><g class="positions"></g>
+        </svg>
+        <span class="beacon"></span>
+        <span class="here">أنت هنا</span>
+      </div>
+      <div class="tracker-foot"><span class="zone-name">السطح</span><span>كل نقطة = ١٠ أمتار</span></div>
+    </aside>
+  </main>
 
+  <footer>
+    <span><svg viewBox="0 0 20 15" aria-hidden="true"><path d="M1 5Q4 1 8 5T15 5L19 3M1 10Q4 6 8 10T15 10L19 8"/></svg>٧ أسئلة · ٢٥ ثانية لكل سؤال</span>
+    <span>غوصة جديدة كل يوم</span>
+  </footer>
 </div>
-
-<div class="toast" id="toast"></div>
-
+<div class="toast" id="toast" role="status"></div>
+<dialog id="duel" dir="rtl" aria-labelledby="duelTitle"></dialog>
 <script>
 /* =====================================================================
    كريليون سعودي — بنك الأسئلة والإجابات
@@ -591,7 +864,7 @@ window.KR_PROMPTS = [
     "جازان|جيزان|Jazan|Jizan=68",
     "القنفذة|القنفذه|Al Qunfudhah=52",
     "رابغ|Rabigh=42",
-    "ضباء|ضبا|Dubai=32",
+    "ضباء|ضبا|Duba=32",
     "الوجه|Al Wajh=29",
     "أملج|املج|Umluj=28",
     "حقل|Haql=24",
@@ -604,13 +877,11 @@ window.KR_PROMPTS = [
     "ثول|Thuwal=13",
     "ذهبان|Dhaban=14",
     "المظيلف=9",
-    "الخوبة=8",
     "الشعيبة=7",
     "حلي=10",
     "الدرب=9",
     "الشواق=6",
-    "الليث=46",
-    "الطوال=8",
+    "الليث=46"
   ]
 ,
   no: ["الرياض", "الدمام", "الخبر", "أبها", "مكة", "المدينة", "بريدة", "حائل", "تبوك", "عسير", "القصيم", "الطائف", "الخرج", "نجران", "الأحساء"]
@@ -726,7 +997,7 @@ window.KR_PROMPTS = [
   cat: "عالم عربي",
   q: "اذكر عاصمة عربية",
   answers: [
-    "الرياض=96",
+    "الرياض|Riyadh=96",
     "القاهرة|القاهره|Cairo=94",
     "الكويت=88",
     "الدوحة|الدوحه|Doha=86",
@@ -748,27 +1019,8 @@ window.KR_PROMPTS = [
     "جيبوتي=42",
     "موروني=18",
     "القدس=70",
-    "غزة=50",
     "رام الله=34",
-    "بني غازي=10",
-    "الخرطوم بحري=8",
-    "عدن=40",
-    "البيضاء=8",
-    "طنجة=12",
-    "الدار البيضاء=22",
-    "حلب=24",
-    "البصرة=22",
-    "الموصل=18",
-    "الإسكندرية|الاسكندريه=30",
-    "أسوان=10",
-    "الأقصر=10",
-    "صفاقس=8",
-    "سوسة=8",
-    "وهران=10",
-    "قسنطينة=8",
-    "أكادير=8",
-    "مراكش=16",
-    "فاس=10"
+    "عدن=40"
   ]
 ,
   no: ["دبي", "جدة", "اسطنبول", "إسطنبول"]
@@ -912,7 +1164,6 @@ window.KR_PROMPTS = [
     "المرجان=8",
     "شرم أبحر=10",
     "جازان|جيزان=36",
-    "فيوم=6",
     "قرية ذي عين|ذي عين=34",
     "القارة=14",
     "عيون الأحساء=14",
@@ -960,7 +1211,6 @@ window.KR_PROMPTS = [
     "عباس الحسن=18",
     "حمد اليامي=22",
     "عبدالرحمن غريب=26",
-    "زيدان=12",
     "سعد الناصر=10",
     "علي الحسن=10",
     "سعود عبدالحميد=34",
@@ -1019,9 +1269,7 @@ window.KR_PROMPTS = [
     "خيوط=6",
     "تحت المرزاب=6",
     "الديرة=10",
-    "ليلة خميس=8",
-    "عبدالله السدحان=20",
-    "ناصر القصبي=30"
+    "ليلة خميس=8"
   ]
 },
 
@@ -1067,7 +1315,6 @@ window.KR_PROMPTS = [
     "شاي كرك سادة=12",
     "حليب دافئ|حليب ساخن=18",
     "نسكافيه|Nescafe=30",
-    "شاي مثلج=10",
     "عصير ساخن=6"
   ]
 },
@@ -1080,7 +1327,7 @@ window.KR_PROMPTS = [
   answers: [
     "الدمام|الدمّام|Dammam=94",
     "الخبر|Khobar=90",
-    "الأحساء|الهفوف|الاحساء=78",
+    "الأحساء|الاحساء=78",
     "الظهران|Dhahran=74",
     "الجبيل|Jubail=72",
     "القطيف=70",
@@ -1110,7 +1357,6 @@ window.KR_PROMPTS = [
     "أم الساهك=8",
     "اللؤلؤة=6",
     "العضيلية=8",
-    "شاطئ العزيزية=10",
     "الجبيل الصناعية=14",
     "الفردوس=6",
     "الرويحة=6",
@@ -1181,7 +1427,7 @@ window.KR_PROMPTS = [
   answers: [
     "تبوك|Tabuk=90",
     "حائل|Hail=84",
-    "الجوف|سكاكا|القريات=76",
+    "الجوف=76",
     "عرعر|Arar=70",
     "رفحاء=46",
     "طريف=38",
@@ -1280,8 +1526,8 @@ window.KR_PROMPTS = [
   cat: "طبيعة",
   q: "اذكر جبل في السعودية",
   answers: [
-    "جبل السودة|السودة=76",
-    "جبل فيفا|فيفا=52",
+    "جبل السودة|السودة|جبل سودة=76",
+    "جبل فيفا|فيفا|جبال فيفاء|جبل فيفاء|فيفاء=52",
     "جبل طويق|طويق=70",
     "جبل أحد|جبل احد=60",
     "جبل النور=66",
@@ -1306,14 +1552,12 @@ window.KR_PROMPTS = [
     "جبل الرحمة|عرفات=34",
     "جبل الكعبة=10",
     "جبل المروة=10",
-    "جبال فيفاء=30",
     "جبل ضرم=8",
     "جبل الأعوج=8",
     "جبل الهدا=14",
     "جبل الشفا=16",
     "جبل الجن=10",
     "جبل ام سنمان=10",
-    "جبل سودة=20",
     "جبل الوعر=6",
     "جبل الحمراء=6",
     "جبل المحرق=6",
@@ -1349,7 +1593,6 @@ window.KR_PROMPTS = [
     "زهدي=20",
     "حلا=10",
     "أم رحيم=16",
-    "عنب=8",
     "خنيزي=32",
     "غر=24",
     "تناجيب=6",
@@ -1391,7 +1634,6 @@ window.KR_PROMPTS = [
     "ريان=10",
     "زينة عماد=8",
     "داليا مبارك=12",
-    "أنغام=10",
     "عبدالله الرويشد=36",
     "نوال الكويتية=30",
     "ميحد حمد=24",
@@ -1400,18 +1642,12 @@ window.KR_PROMPTS = [
     "مشعل=10",
     "تركي=14",
     "بدر=10",
-    "ياسر؟=6",
-    "أصالة=12",
-    "كاظم الساهر=24",
-    "ملحم زين=10",
-    "الشامي=8",
     "توفيق=6",
     "أحمد الهرمي=10",
     "عبدالرحمن محمد=16",
     "سعود أبو سلطان=10",
     "منصور=8",
     "وليد الشامي=10",
-    "مروان خوري=8",
     "فلاح=6"
   ]
 },
@@ -1493,7 +1729,7 @@ window.KR_PROMPTS = [
     "إسفنج|اسفنج=26",
     "محارة|محار=30",
     "حلزون=18",
-    "سمكة parrotfish؟|سمكة ببغاء=22",
+    "سمكة الببغاء|سمكة ببغاء|Parrotfish=22",
     "أنقليس=16",
     "سمكة نابليون=30",
     "سمكة الهامور|هامور=46",
@@ -1541,8 +1777,7 @@ window.KR_PROMPTS = [
     "موريتانيا|منتخب موريتانيا=36",
     "الصومال=24",
     "جيبوتي=16",
-    "جزر القمر=18",
-    "الاحساء=6"
+    "جزر القمر=18"
   ]
 },
 
@@ -1585,7 +1820,6 @@ window.KR_PROMPTS = [
     "ساقو=10",
     "عصيدة=20",
     "دبيازة=8",
-    "بخور=6",
     "وافل=16",
     "كريم كراميل=20",
     "تشيز كيك=24",
@@ -1601,16 +1835,16 @@ window.KR_PROMPTS = [
   cat: "رياضة",
   q: "اذكر لاعب أجنبي مشهور لعب في الدوري السعودي",
   answers: [
-    "كريستيانو رونالدو|رونالدو|Ronaldo=98",
+    "كريستيانو رونالدو|رونالدو|Ronaldo|Cristiano Ronaldo|CR7=98",
     "نيمار|Neymar=92",
     "بنزيما|Benzema=88",
     "ماني|ساديو ماني|Mané=76",
     "مايكل أوليفيرا=60",
-    "كانتي|N'Golo Kanté=74",
+    "كانتي|نغولو كانتي|N'Golo Kanté|Kante=74",
     "فابينيو=52",
     "روبن نيفيز|نيفيز=60",
     "كوليبالي=46",
-    "ميتروفيتش|Mitrovic=70",
+    "ميتروفيتش|ألكسندر ميتروفيتش|Mitrovic=70",
     "مالكوم=44",
     "لاپورت|لابورت=38",
     "كانسيلو=42",
@@ -1624,13 +1858,11 @@ window.KR_PROMPTS = [
     "بلال=16",
     "فيرمينو|Firmino=52",
     "كاراسكو=34",
-    "كادش=20",
     "شيك=26",
     "غالي=14",
     "سيرجيو راموس=36",
     "ايدير=12",
     "غوميز=18",
-    "ألكسندر ميتروفيتش=40",
     "ميراندا=14",
     "بونو=52",
     "إدواردو=12",
@@ -1703,12 +1935,11 @@ window.KR_PROMPTS = [
   answers: [
     "عتيبة|العتيبي=92",
     "القحطاني|قحطان=88",
-    "شمر=84",
+    "شمر|الشمري=84",
     "عنزة|العنزي=82",
     "الدوسري|الدواسر=86",
     "الحربي|حرب=80",
     "مطير=78",
-    "الشمري=50",
     "الغامدي|غامد=76",
     "الزهراني|زهران=74",
     "العمري=44",
@@ -1717,13 +1948,11 @@ window.KR_PROMPTS = [
     "العسيري|عسير=58",
     "الحارثي|الحارث=54",
     "الجهني|جهينة=56",
-    "العتيبي=70",
     "السهلي=30",
     "الرشيدي=32",
     "العجمي=24",
     "الربيعة=16",
     "السبيعي|سبيع=52",
-    "العنزي=60",
     "الظفير=30",
     "الحويطي=18",
     "البقمي|بقوم=50",
@@ -1797,11 +2026,10 @@ window.KR_PROMPTS = [
   cat: "رياضة",
   q: "اذكر لاعب كرة عربي مشهور",
   answers: [
-    "محمد صلاح|صلاح|Salah=96",
+    "محمد صلاح|صلاح|Salah|Mohamed Salah|Mo Salah=96",
     "حكيم زياش|زياش=78",
     "أشرف حكيمي|حكيمي=80",
     "رياض محرز|محرز=82",
-    "ساديو ماني=40",
     "ياسين بونو|بونو=70",
     "سفيان أمرابط=54",
     "أيمن يحيى=24",
@@ -1835,7 +2063,6 @@ window.KR_PROMPTS = [
     "سامي الجابر=44",
     "ماجد عبدالله=40",
     "رابح ماجر=20",
-    "الحاج ضيوف=18",
     "سالم الهاجري=10"
   ]
 },
@@ -1895,11 +2122,11 @@ window.KR_PROMPTS = [
   cat: "جغرافيا",
   q: "اذكر مدينة سعودية كبيرة أو مشهورة",
   answers: [
-    "الرياض=98",
-    "جدة|جده=97",
-    "مكة|مكه=95",
-    "المدينة المنورة|المدينه=92",
-    "الدمام=88",
+    "الرياض|Riyadh=98",
+    "جدة|جده|Jeddah=97",
+    "مكة|مكه|Makkah|Mecca=95",
+    "المدينة المنورة|المدينه|Medina=92",
+    "الدمام|Dammam=88",
     "الخبر=82",
     "الطائف=78",
     "أبها|ابها=78",
@@ -1949,7 +2176,7 @@ window.KR_PROMPTS = [
   cat: "جغرافيا",
   q: "اذكر مدينة أو محافظة في منطقة الرياض أو وسط السعودية",
   answers: [
-    "الرياض=97",
+    "الرياض|Riyadh=97",
     "الخرج=76",
     "المجمعة=64",
     "الزلفي=60",
@@ -1969,18 +2196,16 @@ window.KR_PROMPTS = [
     "الدرعية=58",
     "العيينة=24",
     "جبيلة=18",
-    "الرياض الخضراء=20",
     "الرين=22",
     "البجادية=14",
     "نفي=12",
     "القويعية=36",
-    "الشماسية?=20",
-    "الخماسين?=10",
-    "لبخة?=8",
-    "البرة?=16",
-    "الوسيطاء?=10",
-    "الرويضة?=10",
-    "البدائع?=26",
+    "الخماسين=10",
+    "لبخة=8",
+    "البرة=16",
+    "الوسيطاء=10",
+    "الرويضة=10",
+    "البدائع=26",
     "بريدة=58",
     "عنيزة=52",
     "الرس=44",
@@ -1990,32 +2215,30 @@ window.KR_PROMPTS = [
     "الشماسية=24",
     "عيون الجواء=26",
     "الأسياح=18",
-    "ضرية?=16",
-    "أبانات?=8",
-    "الخبراء?=12",
-    "الهلالية?=8",
-    "القصب?=10",
-    "شرورة?=10",
-    "نعام?=8",
-    "الحريق?=12",
-    "السيح?=14",
-    "المعضمية?=8",
-    "هلوان?=6",
-    "الحائر?=10",
-    "العمارية?=8",
-    "العودة?=8",
-    "الشرفية?=6",
+    "ضرية=16",
+    "أبانات=8",
+    "الخبراء=12",
+    "الهلالية=8",
+    "القصب=10",
+    "نعام=8",
+    "الحريق=12",
+    "السيح=14",
+    "المعضمية=8",
+    "هلوان=6",
+    "الحائر=10",
+    "العمارية=8",
+    "العودة=8",
+    "الشرفية=6",
     "حوطة سدير=24",
     "جلاجل=20",
     "تمير=18",
-    "الروضة?=16",
-    "عشيرة?=10",
-    "سدير?=18",
-    "المحمل?=8",
-    "الخطامة?=8",
+    "الروضة=16",
+    "عشيرة=10",
+    "سدير=18",
+    "المحمل=8",
+    "الخطامة=8",
     "أشيقر=12",
-    "الجنيفي?=6"
-  
+    "الجنيفي=6"
   ]
 ,
   no: ["جدة", "الدمام", "أبها", "مكة", "المدينة", "تبوك", "حائل", "جازان", "نجران", "الخبر"]
@@ -2028,7 +2251,7 @@ window.KR_PROMPTS = [
   q: "اذكر أكلة عربية مشهورة",
   answers: [
     "شاورما=92",
-    "فلافل|falafel|Falafel=88",
+    "فلافل|Falafel=88",
     "حمص=86",
     "متبل=72",
     "تبولة=78",
@@ -2044,7 +2267,6 @@ window.KR_PROMPTS = [
     "برياني=72",
     "مندي=70",
     "كبسة=76",
-    "falafel=6",
     "بامية=54",
     "فول مدمس=72",
     "طعمية=68",
@@ -2074,11 +2296,8 @@ window.KR_PROMPTS = [
     "مطازيز=22",
     "شاورما دجاج=34",
     "شاورما لحم=28",
-    "برجر?=18",
-    "بيتزا?=16",
-    "معكرونة?=14",
     "شوربة عدس=36",
-    "شوربة فريك?=16",
+    "شوربة فريك=16",
     "كنافة=44",
     "بقلاوة=48",
     "بسبوسة=44",
@@ -2091,7 +2310,6 @@ window.KR_PROMPTS = [
     "مسخن دجاج=16",
     "منسف أردني=18",
     "طاجين دجاج=18"
-  
   ]
 },
 
@@ -2153,7 +2371,6 @@ window.KR_PROMPTS = [
     "الفاتيكان=24",
     "سان مارينو=12",
     "ليختنشتاين=10"
-  
   ]
 },
 
@@ -2223,7 +2440,6 @@ window.KR_PROMPTS = [
     "سيف الدين=20",
     "متعب=52",
     "رياض=40"
-  
   ]
 },
 
@@ -2288,7 +2504,6 @@ window.KR_PROMPTS = [
     "نجلاء=42",
     "هالة|هاله=40",
     "إسراء|اسراء=38"
-  
   ]
 },
 
@@ -2346,7 +2561,6 @@ window.KR_PROMPTS = [
     "الفنون القتالية المختلطة=20",
     "رفع الأثقال الأولمبي=10",
     "الترايثلون=12"
-  
   ]
 },
 
@@ -2406,7 +2620,6 @@ window.KR_PROMPTS = [
     "سيات=28",
     "فيات=36",
     "أوبل=30"
-  
   ]
 },
 
@@ -2422,11 +2635,10 @@ window.KR_PROMPTS = [
     "تويتر|إكس|X=93",
     "تيك توك|TikTok=92",
     "يوتيوب|YouTube=94",
-    "تلغرام|تليجرام|Telegram=86",
+    "تلغرام|تليجرام|تيليجرام|Telegram=86",
     "فيسبوك|Facebook=82",
     "لينكدإن|LinkedIn=66",
     "ديسكورد|Discord=62",
-    "تيليجرام=20",
     "تويتش|Twitch=58",
     "بنترست|Pinterest=56",
     "ريديت|Reddit=54",
@@ -2466,7 +2678,6 @@ window.KR_PROMPTS = [
     "تيمو|Temu=36",
     "توكلنا=30",
     "أبشر=24"
-  
   ]
 },
 
@@ -2503,7 +2714,7 @@ window.KR_PROMPTS = [
     "صعو=18",
     "حبارى=32",
     "قطا=22",
-    "واقواق?=16",
+    "واقواق=16",
     "فلامنغو|فلامنجو=54",
     "بطة برية=24",
     "شاهين=34",
@@ -2513,20 +2724,19 @@ window.KR_PROMPTS = [
     "بومة الحقول=16",
     "طائر النورس=20",
     "السنونو=32",
-    "التينة?=8",
-    "الجرجس?=10",
+    "التينة=8",
+    "الجرجس=10",
     "الزرزور=36",
     "الكروان=24",
     "الغاطس=12",
     "طائر الجنة=18",
     "الوقواق=20",
     "البلشون=16",
-    "الخضيري?=10",
+    "الخضيري=10",
     "العقعق=22",
     "القرقف=14",
     "الرفراف=18",
     "أبو قردان=26"
-  
   ]
 },
 
@@ -2537,12 +2747,12 @@ window.KR_PROMPTS = [
   q: "اذكر بحر أو نهر أو محيط",
   answers: [
     "البحر الأحمر=94",
-    "البحر المتوسط=92",
+    "البحر المتوسط|البحر الأبيض المتوسط=92",
     "المحيط الأطلسي=84",
     "المحيط الهندي=82",
-    "المحيط الهادي=80",
+    "المحيط الهادي|المحيط الهادئ=80",
     "الخليج العربي=86",
-    "نهر النيل=94",
+    "نهر النيل|النيل=94",
     "نهر الفرات=82",
     "نهر دجلة=82",
     "نهر الأمازون|الامازون=76",
@@ -2565,7 +2775,7 @@ window.KR_PROMPTS = [
     "وادي حنيفة=40",
     "وادي بيشة=22",
     "البحر الأسود=62",
-    "البحر الأبيض?=20",
+    "البحر الأبيض=20",
     "بحر قزوين=40",
     "بحر العرب=64",
     "بحر عمان=56",
@@ -2582,9 +2792,7 @@ window.KR_PROMPTS = [
     "بحر مرمرة=22",
     "بحر إيجه=26",
     "البحر الأدرياتيكي=22",
-    "البحر الميت=58",
-    "بحيرة طبريا=26"
-  
+    "البحر الميت=58"
   ]
 },
 
@@ -2594,11 +2802,11 @@ window.KR_PROMPTS = [
   cat: "رياضة",
   q: "اذكر نادي كرة قدم أوروبي مشهور",
   answers: [
-    "ريال مدريد=97",
-    "برشلونة=96",
-    "مانشستر يونايتد=92",
-    "ليفربول=93",
-    "مانشستر سيتي=90",
+    "ريال مدريد|Real Madrid=97",
+    "برشلونة|برشلونه|برشا|Barcelona=96",
+    "مانشستر يونايتد|Manchester United=92",
+    "ليفربول|Liverpool=93",
+    "مانشستر سيتي|Manchester City=90",
     "تشيلسي=90",
     "أرسنال=89",
     "بايرن ميونخ=88",
@@ -2609,7 +2817,7 @@ window.KR_PROMPTS = [
     "أتلتيكو مدريد=78",
     "بوروسيا دورتموند=74",
     "أياكس=66",
-    "بنفيكا=62",
+    "بنفيكا|بنفيكا لشبونة|Benfica=62",
     "بورتو=62",
     "سبورتنغ لشبونة=50",
     "إشبيلية=66",
@@ -2626,7 +2834,6 @@ window.KR_PROMPTS = [
     "ليدز يونايتد=38",
     "سيلتيك=36",
     "رينجرز=34",
-    "غلاسكو?=10",
     "باير ليفركوزن=54",
     "لايبزيغ=52",
     "شتوتغارت=40",
@@ -2636,7 +2843,6 @@ window.KR_PROMPTS = [
     "موناكو=42",
     "ليل=34",
     "نيس=26",
-    "بنفيكا لشبونة=12",
     "فينورد=30",
     "بي إس في=28",
     "دينامو كييف=24",
@@ -2645,7 +2851,6 @@ window.KR_PROMPTS = [
     "فنربخشة=46",
     "بشكتاش=42",
     "زينيت=26"
-  
   ]
 ,
   no: ["الهلال", "النصر", "الاتحاد", "الأهلي"]
@@ -2657,13 +2862,13 @@ window.KR_PROMPTS = [
   cat: "رياضة",
   q: "اذكر لاعب كرة قدم عالمي مشهور",
   answers: [
-    "ميسي|ليونيل ميسي|Messi=98",
-    "كريستيانو رونالدو|رونالدو=98",
-    "نيمار=94",
-    "كيليان مبابي|مبابي=93",
-    "إيرلينغ هالاند|هالاند=92",
-    "محمد صلاح=88",
-    "لوكا مودريتش|مودريتش=82",
+    "ميسي|ليونيل ميسي|Messi|Lionel Messi=98",
+    "كريستيانو رونالدو|رونالدو|Ronaldo|Cristiano Ronaldo|CR7=98",
+    "نيمار|Neymar=94",
+    "كيليان مبابي|مبابي|Mbappe|Mbappé=93",
+    "إيرلينغ هالاند|هالاند|Haaland=92",
+    "محمد صلاح|صلاح|Salah|Mohamed Salah|Mo Salah=88",
+    "لوكا مودريتش|مودريتش|Modric|Luka Modric=82",
     "كيفن دي بروين|دي بروين=84",
     "فيرجيل فان دايك=82",
     "روبرت ليفاندوفسكي|ليفاندوفسكي=84",
@@ -2682,7 +2887,7 @@ window.KR_PROMPTS = [
     "بول بوغبا|بوغبا=64",
     "إبراهيموفيتش=68",
     "ديفيد بيكهام=72",
-    "زين الدين زيدان=80",
+    "زين الدين زيدان|زيدان|Zidane=80",
     "رونالدينيو=80",
     "رونالدو نازاريو|الظاهرة=76",
     "ماركو فان باستن=48",
@@ -2699,15 +2904,12 @@ window.KR_PROMPTS = [
     "كارفاخال=44",
     "أليسون=52",
     "إيديرسون=44",
-    "دورانت?=10",
     "أنطونيو روديغر=42",
     "أوريلين تشواميني=44",
-    "مودريتش=40",
-    "نغولو كانتي=54",
+    "نغولو كانتي|كانتي|Kante=54",
     "حكيم زياش=44",
     "رياض محرز=46",
     "أشرف حكيمي=48"
-  
   ]
 },
 
@@ -2745,7 +2947,7 @@ window.KR_PROMPTS = [
     "ميرندا=44",
     "شويبس=34",
     "فيمتو=42",
-    "توت وردي?=14",
+    "توت وردي=14",
     "عصير أفوكادو=44",
     "عصير خوخ=40",
     "عصير مشمش=38",
@@ -2762,7 +2964,6 @@ window.KR_PROMPTS = [
     "ماء الورد=22",
     "عصير باشن فروت=20",
     "سلاش=34"
-  
   ]
 }
 
@@ -2770,16 +2971,13 @@ window.KR_PROMPTS = [
 
 window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
 
-
+</script>
+<script>
 /* =====================================================================
    كريليون سعودي — محرك تقييم الندرة
    ---------------------------------------------------------------------
-   المشكلة القديمة: إذا إجابتك صحيحة بس مو مكتوبة حرفياً في القائمة → صفر.
-   الحل هنا ثلاث طبقات:
-     1) مطابقة دقيقة بعد تطبيع عربي كامل  (جدة = جده = الجده = JEDDAH)
-     2) مطابقة تقريبية (أخطاء إملائية)      (الرياظ → الرياض، تويوتا → تويوتا)
-     3) نموذج تقدير الندرة                 (إجابة صحيحة غير مسجّلة → نقيّمها)
-   والنقاط تُحسب من *رتبة الإجابة داخل نفس السؤال* (percentile) مو من رقم ثابت.
+   نتحقق من الإجابة قبل حساب ندرتها. الإجابة المجهولة ما تكسب نقاط،
+   واللعبة تعطي اللاعب فرصة يصححها خلال الوقت المتبقي.
    ===================================================================== */
 (function () {
   "use strict";
@@ -2789,14 +2987,14 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
 
   function normalize(str) {
     if (!str) return "";
-    var s = String(str).trim().toLowerCase();
+    var s = String(str).trim().toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f\u0653-\u0655]/g, "");
     s = s.replace(AR_DIACRITICS, "");           // تشكيل وتطويل
     s = s.replace(/[إأآٱ]/g, "ا");
     s = s.replace(/ى/g, "ي");
     s = s.replace(/ة/g, "ه");
     s = s.replace(/ؤ/g, "و");
     s = s.replace(/ئ/g, "ي");
-    s = s.replace(/[^\w\u0600-\u06FF\s]/g, " "); // رموز
+    s = s.replace(/[^a-z0-9\u0621-\u064a\u0660-\u0669\u0671-\u06d3\s]/g, " "); // رموز
     s = s.replace(/\s+/g, " ").trim();
     return s;
   }
@@ -2834,11 +3032,37 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     return 1 - d / Math.max(a.length, b.length);
   }
 
-  function fuzzyThreshold(len) {
-    if (len <= 4) return 0;       // كلمات قصيرة: دقة تامة
-    if (len <= 7) return 1;       // خطأ واحد
-    if (len <= 12) return 2;      // خطأين
-    return 3;
+  // تجنّب تحويل كلمة قصيرة إلى كلمة ثانية مثل «تراب» و«غراب».
+  function typoMatch(list, userKey, userNorm) {
+    if (/[0-9٠-٩]/.test(userKey)) return null;
+    if (/[a-z]/.test(userKey) && /[ء-ي]/.test(userKey)) return null;
+    var best = null, bestDistance = Infinity, tied = false;
+    var wordCount = userNorm.split(" ").length;
+    list.forEach(function (answer) {
+      answer.keys.forEach(function (candidate, i) {
+        var length = Math.min(candidate.length, userKey.length);
+        var limit = length >= 10 ? 2 : 1;
+        if (Math.abs(candidate.length - userKey.length) > limit) return;
+        var name = normalize(answer.names[i]);
+        if (length < 5) {
+          // الرياض ← الرياظ: نحافظ على «ال» عند تقدير طول الاسم.
+          if (length < 4 || !userNorm.startsWith("ال") || !name.startsWith("ال")) return;
+          if (userNorm.length < 6 || name.length < 6) return;
+          if (candidate.slice(0, 3) !== userKey.slice(0, 3)) return;
+        }
+        if (name.split(" ").length !== wordCount || /\d|[٠-٩]/.test(candidate)) return;
+        var distance = levenshtein(candidate, userKey);
+        if (distance > limit) return;
+        if (distance < bestDistance) {
+          best = answer;
+          bestDistance = distance;
+          tied = false;
+        } else if (distance === bestDistance && best !== answer) {
+          tied = true;
+        }
+      });
+    });
+    return tied ? null : best;
   }
 
   /* --------------------------- 2.5 فهرس الإجابات عبر كل الأسئلة */
@@ -2933,13 +3157,13 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
 
   /* ------------------------------------------------------- 6. سلّم النقاط */
   window.KR_TIERS = [
-    { id: "miss",     minPop: -1,  pts: 0,   name: "فاتك",                 emoji: "⬛", color: "#64748b", line: "ما جبتها هذي المرة" },
-    { id: "krillion", minPop: 0,   pts: 100, name: "واحد في الكريليون",    emoji: "🌟", color: "#f43f5e", line: "إجابة ما أحد تقريباً جاوبها" },
-    { id: "deep",     minPop: 15,  pts: 85,  name: "غوصة عميقة",           emoji: "🏮", color: "#fb923c", line: "إجابة عميقة ونادرة" },
-    { id: "rare",     minPop: 30,  pts: 60,  name: "نادر",                 emoji: "🦑", color: "#fbbf24", line: "إجابة نادرة" },
-    { id: "schooler", minPop: 45,  pts: 30,  name: "سمكة متوسطة",          emoji: "🐟", color: "#34d399", line: "إجابة متوسطة الشهرة" },
-    { id: "clever",   minPop: 62,  pts: 15,  name: "ذكي زيادة عن اللزوم",  emoji: "🤡", color: "#a78bfa", line: "إجابة قريبة وباينة" },
-    { id: "plankton", minPop: 80,  pts: 10,  name: "عوالق",                emoji: "🫧", color: "#7dd3fc", line: "إجابة يعرفها الكل" }
+    { id: "miss",     minPop: -1,  pts: 0,   name: "فاتك",                 emoji: "⬛", color: "var(--tier-miss)", line: "ما جبتها هذي المرة" },
+    { id: "krillion", minPop: 0,   pts: 100, name: "واحد في الكريليون",    emoji: "🌟", color: "var(--tier-krillion)", line: "إجابة ما أحد تقريباً جاوبها" },
+    { id: "deep",     minPop: 15,  pts: 85,  name: "غوصة عميقة",           emoji: "🏮", color: "var(--tier-deep)", line: "إجابة عميقة ونادرة" },
+    { id: "rare",     minPop: 30,  pts: 60,  name: "نادر",                 emoji: "🦑", color: "var(--tier-rare)", line: "إجابة نادرة" },
+    { id: "schooler", minPop: 45,  pts: 30,  name: "سمكة متوسطة",          emoji: "🐟", color: "var(--tier-schooler)", line: "إجابة متوسطة الشهرة" },
+    { id: "clever",   minPop: 62,  pts: 15,  name: "ذكي زيادة عن اللزوم",  emoji: "🤡", color: "var(--tier-clever)", line: "إجابة قريبة وباينة" },
+    { id: "plankton", minPop: 80,  pts: 10,  name: "عوالق",                emoji: "🫧", color: "var(--tier-plankton)", line: "إجابة يعرفها الكل" }
   ];
 
   /* الفئة تُحدد من شهرة الإجابة نفسها (0-100) — نفس منطق اللعبة الأصلية */
@@ -2974,7 +3198,7 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     if (k.length < 2) return true;
     if (STOP_SET[k]) return true;
     if (/^(.)\1+$/.test(k)) return true;                 // ااااا
-    if (/^[0-9]+$/.test(k)) return true;                 // أرقام فقط
+    if (/^[0-9٠-٩۰-۹]+$/.test(k)) return true;                 // أرقام فقط
     if (!/[\u0600-\u06FFa-zA-Z]/.test(raw)) return true; // ما فيه حروف
     return false;
   }
@@ -3025,7 +3249,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
   }
 
   /* --------------------------------------------- 9. المطابقة الرئيسية */
-  var JUNK_CONFIDENCE = 0;
 
   function scoreAnswer(prompt, rawText) {
     rawText = (rawText || "").trim();
@@ -3048,79 +3271,45 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     var userNorm = normalize(rawText);
     var userKey = key(rawText);
     var list = parseAnswers(prompt);
-    var bestMatch = null, bestScore = 0;
-
-    for (var i = 0; i < list.length; i++) {
-      var a = list[i];
-      for (var j = 0; j < a.keys.length; j++) {
-        var ak = a.keys[j];
-        var sc = 0;
-        if (ak === userKey) sc = 1;
-        else if (userNorm === a.names[j] || normalize(a.names[j]) === userNorm) sc = 1;
-        else if (ak.indexOf(userKey) === 0 && userKey.length >= 4) sc = 0.94;  // بداية مطابقة
-        else {
-          var thr = fuzzyThreshold(Math.max(ak.length, userKey.length));
-          if (thr > 0) {
-            var d = levenshtein(ak, userKey);
-            if (d <= thr) sc = 1 - d / Math.max(ak.length, userKey.length) * 0.5;
-            else if (ak.length >= 6 || userKey.length >= 6) {
-              var sim = similarity(ak, userKey);
-              if (sim >= 0.75) sc = sim * 0.85;
-            }
-          }
-        }
-        if (sc > bestScore) { bestScore = sc; bestMatch = a; }
-      }
-      // مطابقة متعددة الكلمات: «محمد صلاح» داخل «محمد صلاح الدين»
-      if (bestScore < 0.85 && userNorm.length > 4) {
-        for (var m = 0; m < a.names.length; m++) {
-          var an = normalize(a.names[m]);
-          if (an.length >= 5 && (userNorm.indexOf(an) !== -1 || an.indexOf(userNorm) !== -1)) {
-            var partial = 0.88;
-            if (partial > bestScore) { bestScore = partial; bestMatch = a; }
-          }
-        }
-      }
-    }
-
-    if (bestMatch && bestScore >= 0.8) {
-      result.ok = true;
-      result.matchedName = bestMatch.display;
-      result.popularity = bestMatch.pop;
-      result.confidence = bestScore;
-      result.percentile = percentileOf(prompt, bestMatch.pop);
-      result.estimated = false;
+    // الإجابة المسجّلة لها الأولوية حتى لو كانت كلمة عامة مثل «شاي».
+    var bestMatch = list.find(function (answer) {
+      return answer.keys.indexOf(userKey) !== -1;
+    });
+    if (bestMatch) {
+      result.confidence = 1;
     } else {
-      // ما لقيناها → هل هي إجابة معقولة ولا كلام فاضي؟
       if (isJunk(rawText)) {
         result.reason = "junk";
         return result;
       }
+      // لا نصحح مدينة ممنوعة أو إجابة معروفة في سؤال مختلف إلى اسم مشابه.
       if (isFamousWrong(prompt, rawText)) {
-        result.ok = false;
         result.famousWrong = true;
         result.reason = "famous-wrong";
         return result;
       }
-      // معروفة في سؤال ثاني؟ → غالباً إجابة ما تنتمي لهذا السؤال
       var elsewhere = knownElsewhere(prompt, rawText);
-      if (elsewhere && elsewhere.pop >= 40) {
-        result.ok = false;
+      if (elsewhere) {
         result.famousWrong = true;
         result.reason = "other-prompt";
         result.popularity = elsewhere.pop;
         return result;
       }
-      result.ok = true;
-      result.popularity = estimatePopularity(rawText, prompt);
-      result.confidence = 0.5;
-      result.percentile = percentileOf(prompt, result.popularity);
-      result.estimated = true;
-      result.matchedName = rawText;
+      bestMatch = typoMatch(list, userKey, userNorm);
+      if (!bestMatch) {
+        result.reason = "unverified";
+        return result;
+      }
+      result.confidence = 0.9;
     }
 
+    result.ok = true;
+    result.matchedName = bestMatch.display;
+    result.popularity = bestMatch.pop;
+    result.percentile = percentileOf(prompt, bestMatch.pop);
+
     // ترتيب الإجابة داخل السؤال نفسه يعدّل الشهرة شوي (لو السؤال كله إجابات نادرة)
-    var rank = percentileOf(prompt, result.popularity);
+    var rank = result.percentile;
     var adjusted = result.popularity * 0.82 + (100 - rank * 100) * 0.18;
     result.tier = tierForPopularity(Math.round(adjusted));
     result.points = result.tier.pts;
@@ -3148,7 +3337,7 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     var uk = key(rawText);
     for (var i = 0; i < prompt.no.length; i++) {
       var nk = key(prompt.no[i]);
-      if (nk && (nk === uk || (nk.length > 4 && uk.length > 4 && levenshtein(nk, uk) <= 1))) return true;
+      if (nk && (nk === uk || (nk.length > 4 && uk.length > 4 && Math.abs(nk.length - uk.length) <= 1 && levenshtein(nk, uk) <= 1))) return true;
     }
     return false;
   }
@@ -3183,7 +3372,8 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
   };
 })();
 
-
+</script>
+<script>
 /* =====================================================================
    كريليون سعودي — محرك الأصوات
    كل الأصوات تُولّد بالكود (Web Audio API) — بدون أي ملف خارجي
@@ -3357,9 +3547,10 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
   window.KR_SFX = API;
 })();
 
-
+</script>
+<script>
 /* =====================================================================
-   كريليون سعودي — منطق اللعبة الرئيسي
+   سعوديليون — منطق اللعبة الرئيسي
    ===================================================================== */
 (function () {
   "use strict";
@@ -3367,12 +3558,13 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
   var R = window.KR_Rarity;
   var SFX = window.KR_SFX;
   var PROMPTS = window.KR_PROMPTS;
-  var TIERS = window.KR_TIERS;
+  // اسم العرض مشترك بين دليل الفئات ونتائج الغوصة والمواجهة.
+  var topTier = window.KR_TIERS.find(function (tier) { return tier.pts === 100; });
+  topTier.name = "واحد في السعوديليون";
 
   var QUESTIONS_PER_DIVE = 7;
   var SECONDS = 25;
 
-  var els = {};
   var state = {
     mode: "daily",
     queue: [],
@@ -3383,6 +3575,7 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     timerId: null,
     tickAt: 0,
     locked: false,
+    deadline: 0,
     startTs: 0,
     used: []           // إجابات مستخدمة في نفس الغوصة (لتلميحات)
   };
@@ -3442,7 +3635,10 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     $$(".screen").forEach(function (s) { s.classList.remove("active"); });
     var el = $("#" + screenId);
     if (el) el.classList.add("active");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    var help = $("#instructions");
+    if (help && help.hidePopover) help.hidePopover();
+    renderDive(screenId);
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   function toast(msg, ms) {
@@ -3453,32 +3649,134 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     t._t = setTimeout(function () { t.classList.remove("show"); }, ms || 2000);
   }
 
-  /* ---------------------------------------------------- خلفية البابل */
-  function spawnBubbles() {
+  /* ==================== الرسم يستعمل نتائج الغوصة الفعلية ==================== */
+  var levels = [
+    [0, 24, "السطح"], [200, 76, "منطقة الشفق"], [1000, 146, "منتصف الليل"],
+    [4000, 244, "منطقة الأعماق"], [7000, 331, "قاع الخندق"]
+  ];
+
+  function depthPosition(meters) {
+    for (var i = 1; i < levels.length; i++) {
+      var lower = levels[i], upper = levels[i - 1];
+      if (meters < lower[0]) {
+        var ratio = (meters - upper[0]) / (lower[0] - upper[0]);
+        var zone = i === 1 && meters > 0 ? "منطقة الضوء" : upper[2];
+        return { y: upper[1] + ratio * (lower[1] - upper[1]), zone: zone };
+      }
+    }
+    return { y: levels[4][1], zone: levels[4][2] };
+  }
+
+  /* موضع الكاميرا من العمق الفعلي، بمعزل عن عدّاد السؤال وحساب النقاط. */
+  var camera = { meters: 0, target: 0, frame: 0 };
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function drawOcean(meters) {
     var ocean = $("#ocean");
-    if (!ocean || ocean.dataset.ready) return;
-    ocean.dataset.ready = "1";
-    var rays = 4;
-    for (var r = 0; r < rays; r++) {
-      var ray = document.createElement("div");
-      ray.className = "light-ray";
-      ray.style.left = (8 + r * 24 + Math.random() * 8) + "%";
-      ray.style.animationDelay = (Math.random() * 4) + "s";
-      ray.style.animationDuration = (7 + Math.random() * 5) + "s";
-      ocean.appendChild(ray);
+    function ramp(from, to) {
+      return Math.max(0, Math.min(1, (meters - from) / (to - from)));
     }
-    var n = window.innerWidth < 520 ? 14 : 22;
-    for (var i = 0; i < n; i++) {
-      var b = document.createElement("div");
-      b.className = "bubble";
-      var size = 5 + Math.random() * 20;
-      b.style.width = size + "px";
-      b.style.height = size + "px";
-      b.style.left = Math.random() * 100 + "%";
-      b.style.animationDuration = (9 + Math.random() * 13) + "s";
-      b.style.animationDelay = (-Math.random() * 20) + "s";
-      ocean.appendChild(b);
+    // المشهد يتحرك بسرعات مختلفة بحسب بُعد كل طبقة عن اللاعب.
+    ocean.style.setProperty("--lift", Math.min(meters * 3, 340) + "px");
+    ocean.style.setProperty("--distance", (meters * .64 + 120 * ramp(0, 120)) + "px");
+    ocean.style.setProperty("--dusk", ramp(90, 600));
+    ocean.style.setProperty("--night", ramp(130, 1450));
+    ocean.style.setProperty("--trench", ramp(2200, 5000));
+    $(".shoal").style.opacity = 1 - ramp(150, 310);
+    $(".ray").style.opacity = ramp(125, 260) - ramp(860, 1100);
+    $(".jellies").style.opacity = ramp(900, 1100) - ramp(3700, 4100);
+    $(".angler").style.opacity = ramp(3700, 4100);
+    var drift = 70 * (1 - ramp(0, 100)) - 16 * Math.sin(meters / 270);
+    $(".wildlife").style.transform = "translateY(" + drift + "px)";
+    var displayMeters = Math.round(meters);
+    $(".current-depth").textContent = displayMeters.toLocaleString("en-US");
+    var zone = depthPosition(displayMeters).zone;
+    if ($(".current-zone").textContent !== zone) $(".current-zone").textContent = zone;
+    camera.meters = meters;
+  }
+
+  function diveTo(meters) {
+    var ocean = $("#ocean");
+    var app = $(".app");
+    var from = camera.meters;
+    if (ocean.dataset.depth === String(meters) && !reducedMotion.matches) return;
+    cancelAnimationFrame(camera.frame);
+    camera.target = meters;
+    ocean.dataset.depth = meters;
+    if (meters <= from || reducedMotion.matches) {
+      app.classList.remove("descending");
+      drawOcean(meters);
+      return;
     }
+
+    // كل إجابة أندر تعطي نزول أطول، من دون تعطيل زر السؤال التالي.
+    var gain = meters - from;
+    var duration = 760 + Math.min(gain, 1000) * .65;
+    var start = performance.now();
+    app.classList.add("descending");
+    function step(now) {
+      var t = Math.max(0, Math.min(1, (now - start) / duration));
+      var progress = t * t * (3 - 2 * t);
+      var dip = Math.sin(Math.PI * t);
+      app.style.setProperty("--descent", (dip * (4 + Math.min(gain, 1000) / 170)) + "vh");
+      app.style.setProperty("--scale", 1 - dip * .045);
+      drawOcean(from + gain * progress);
+      if (t < 1) camera.frame = requestAnimationFrame(step);
+      else app.classList.remove("descending");
+    }
+    camera.frame = requestAnimationFrame(step);
+  }
+
+  reducedMotion.addEventListener("change", function () {
+    if (reducedMotion.matches) diveTo(camera.target);
+  });
+
+  function renderDive(screenId) {
+    var start = screenId === "screenStart";
+    var daily = start || state.mode === "daily";
+    var today = new Date();
+    var year = today.getFullYear();
+    var day = (Date.UTC(year, today.getMonth(), today.getDate()) - Date.UTC(year, 0, 0)) / 86400000;
+    $(".mode").textContent = daily ? "تحدّي يومي" : "غوصة حرّة";
+    $(".dive-label").textContent = daily ? "الغوص اليومي" : "الغوص الحر";
+    $(".dive-number").textContent = daily ? "رقم " + String(day).padStart(3, "0") : "أسئلة عشوائية";
+    $("h1").textContent = screenId === "screenFinal" ? "حصيلة غوصتك" : (daily ? "غوصة اليوم" : "غوصة حرّة");
+    $(".fb-index").textContent = $("#qNum").textContent;
+
+    var points = start ? 0 : state.totalPoints;
+    diveTo(points * 10);
+    $(".meter-num").textContent = (points * 10).toLocaleString("en-US");
+    $("#liveScore .n").textContent = points;
+    var meters = 0, x = 265, depth = depthPosition(0);
+    var trail = "M" + x + " " + depth.y;
+    var positions = $(".positions");
+    positions.replaceChildren();
+    function mark() {
+      var point = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      point.setAttribute("class", "route-point");
+      point.setAttribute("cx", x);
+      point.setAttribute("cy", depth.y);
+      point.setAttribute("r", meters ? 3 : 4);
+      positions.appendChild(point);
+    }
+    mark();
+    if (!start) state.answers.forEach(function (answer, i) {
+      var oldX = x, oldY = depth.y;
+      meters += answer.result.points * 10;
+      depth = depthPosition(meters);
+      x = 265 - (i + 1) * 23 - Math.sin((i + 1) * Math.PI / 3.5) * 20;
+      var mid = (oldY + depth.y) / 2;
+      trail += " C" + oldX + " " + mid + " " + x + " " + mid + " " + x + " " + depth.y;
+      mark();
+    });
+    $(".trail").setAttribute("d", trail);
+    $(".guide").setAttribute("d", "M" + x + " " + depth.y + "H12");
+    var chart = $(".chart");
+    chart.style.setProperty("--x", (x / 450 * 100) + "%");
+    chart.style.setProperty("--y", (depth.y / 365 * 100) + "%");
+    chart.classList.toggle("at-bottom", depth.y > 290);
+    $(".here").textContent = start ? "البداية" : "أنت هنا";
+    $(".zone-name").textContent = depth.zone;
   }
 
   /* ------------------------------------------------ الإرسال التلقائي */
@@ -3490,7 +3788,8 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     var b = $("#autoBtn");
     if (!b) return;
     b.classList.toggle("on", autoOn());
-    b.textContent = autoOn() ? "⚡ إرسال تلقائي: شغال" : "⚡ إرسال تلقائي: مقفل";
+    b.setAttribute("aria-pressed", String(autoOn()));
+    b.textContent = autoOn() ? "إرسال تلقائي بالمسافة" : "الإرسال التلقائي مقفل";
   }
   function toggleAuto() {
     var s = loadSettings();
@@ -3498,7 +3797,7 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     saveSettings(s);
     renderAutoBtn();
     if (SFX) SFX.click();
-    toast(s.autoSubmit ? "بنسلّم إجابتك أول ما تضغط مسافة" : "الإرسال صار بزر ↵ بس");
+    toast(s.autoSubmit ? "المسافة ترسل الإجابة المكتملة تلقائيًا" : "الإرسال بزر الإرسال أو Enter");
   }
 
   /* ------------------------------------------------------- المؤقّت */
@@ -3506,9 +3805,10 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     stopTimer();
     state.timeLeft = SECONDS;
     state.tickAt = SECONDS;
+    state.deadline = Date.now() + SECONDS * 1000;
     updateTimerUI();
     state.timerId = setInterval(function () {
-      state.timeLeft -= 0.1;
+      state.timeLeft = (state.deadline - Date.now()) / 1000;
       if (state.timeLeft <= 0) {
         state.timeLeft = 0;
         updateTimerUI();
@@ -3534,15 +3834,22 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     if (!fill) return;
     fill.style.width = pct + "%";
     var secs = Math.ceil(state.timeLeft);
-    num.textContent = secs;
+    num.textContent = "00:" + String(secs).padStart(2, "0");
     fill.className = "timer-fill" + (secs <= 5 ? " danger" : secs <= 10 ? " warn" : "");
     num.className = "timer-num" + (secs <= 5 ? " danger" : "");
   }
 
   /* --------------------------------------------------- شاشة السؤال */
+  function resetHint() {
+    $("#qHint").textContent = "جرّب قد ما تبي لين تصيب أو يخلص الوقت.";
+    $("#qHint").classList.remove("retry");
+    $("#answerInput").removeAttribute("aria-invalid");
+  }
+
   function renderQuestion() {
     var p = state.queue[state.index];
     state.locked = false;
+    resetHint();
     $("#qCat").textContent = p.cat || "سؤال";
     $("#qText").textContent = p.q;
     $("#qText").style.animation = "none";
@@ -3565,7 +3872,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
       dots.appendChild(d);
     }
 
-    $("#liveScore").innerHTML = 'غوصك: <span class="n">' + state.totalPoints + "</span> نقطة";
     renderAutoBtn();
 
     show("screenGame");
@@ -3577,33 +3883,34 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
   /* ------------------------------------------------------- الإرسال */
   function submit(isTimeout) {
     if (state.locked) return;
-    state.locked = true;
-    stopTimer();
-
+    isTimeout = isTimeout || Date.now() >= state.deadline;
     var p = state.queue[state.index];
     var raw = ($("#answerInput").value || "").trim();
+    var res = R.scoreAnswer(p, isTimeout ? "" : raw);
+    if (isTimeout) res.reason = "timeout";
+
+    // الخطأ ما ينهي السؤال ولا يغيّر موعد انتهاء الوقت.
+    if (!isTimeout && !res.ok) {
+      $("#qHint").classList.add("retry");
+      $("#qHint").textContent = !raw ? "اكتب إجابتك قبل ما يخلص الوقت." :
+        res.reason === "unverified" ? "ما عرفنا الإجابة. عدّلها أو جرّب غيرها." :
+        "هالإجابة ما تنحسب. جرّب مرّة ثانية.";
+      var input = $("#answerInput");
+      input.setAttribute("aria-invalid", "true");
+      input.focus();
+      input.select();
+      if (SFX && raw) SFX.wrong();
+      return;
+    }
+
+    state.locked = true;
+    stopTimer();
     $("#answerInput").disabled = true;
     $("#sendBtn").disabled = true;
 
-    var res;
-    if (isTimeout && !raw) {
-      res = {
-        ok: false, raw: "", matchedName: null, popularity: 0, percentile: 0,
-        points: 0, tier: TIERS[0], estimated: false, famousWrong: false,
-        reason: "timeout", confidence: 0
-      };
-    } else {
-      res = R.scoreAnswer(p, raw);
-      if (!res.ok && !res.famousWrong && res.reason === "junk") {
-        // كلام غير مفهوم → نحسبه فاتك
-        res.tier = TIERS[0];
-        res.points = 0;
-      }
-    }
-
     state.answers.push({ prompt: p, result: res, raw: raw });
     state.totalPoints += res.points;
-    if (res.ok || res.famousWrong) state.used.push(res.matchedName || raw);
+    if (res.ok) state.used.push(res.matchedName || raw);
 
     renderFeedback(p, res, isTimeout, raw);
   }
@@ -3611,62 +3918,33 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
   /* ----------------------------------------------- شاشة التغذية الراجعة */
   function renderFeedback(p, res, isTimeout, raw) {
     var tier = res.tier;
-    var isMiss = !res.ok;
-
+    $("#screenFeedback").dataset.status = res.ok ? "correct" : "miss";
     $("#fbEmoji").textContent = tier.emoji;
-    $("#fbEmoji").style.color = tier.color;
-
-    var title, line;
-    if (isTimeout) {
-      title = "خلص الوقت! ⏰";
-      line = "ما لحقت تكتب — الفئة: فاتك";
-    } else if (res.famousWrong) {
-      title = "إجابة مشهورة… بس مو هنا 😅";
-      line = "«" + raw + "» صحيحة في سؤال ثاني، بس مو من إجابات هذا السؤال";
-    } else if (isMiss) {
-      title = "فاتك هذي المرة";
-      line = raw ? "«" + raw + "» ما تنحسب لهذا السؤال" : "ما فيه إجابة";
-    } else {
-      title = tier.name;
-      line = tier.line;
-    }
-
-    $("#fbTitle").textContent = title;
-    $("#fbTitle").style.color = isMiss && !res.famousWrong ? "#cbd5e1" : tier.color;
-    $("#fbLine").textContent = line;
-
+    $("#fbTitle").textContent = isTimeout ? "خلص الوقت!" : tier.name;
+    $("#fbLine").textContent = isTimeout ? "انتهت الـ٢٥ ثانية. عمقك ما تغيّر." : tier.line;
     $("#fbPoints").textContent = (res.points > 0 ? "+" : "") + res.points;
-    $("#fbPoints").style.color = res.points > 0 ? tier.color : "#64748b";
 
-    // صندوق الإجابة — بدون قائمة إجابات، بس إجابتك
+    // نعرض إجابة اللاعب وحدها، بدون أي إجابات من المكتبة.
     var box = $("#fbAnswer");
-    if (res.ok) {
-      var why = res.estimated
-        ? "إجابة صحيحة ✅ قيّمنا ندرتها تلقائياً وحسبنا نقاطها."
-        : (tier.pts >= 60
-            ? "إجابة صحيحة ✅ فئة نادرة — قليل اللي جاوبها."
-            : "إجابة صحيحة ✅ بس مشهورة، في إجابات أندر منها.");
-      box.innerHTML = '<div class="fb-user">إجابتك: <b>' + escapeHtml(raw) + "</b></div>" +
-        '<div class="fb-why">' + why + "</div>";
-      box.style.display = "block";
-    } else if (res.famousWrong) {
-      box.innerHTML = '<div class="fb-user">إجابتك: <b>' + escapeHtml(raw) + "</b></div>" +
-        '<div class="fb-why">مشهورة… بس ما تنتمي لهذا السؤال 🤏</div>';
-      box.style.display = "block";
-    } else {
-      box.style.display = "none";
+    box.textContent = "";
+    box.style.display = raw ? "block" : "none";
+    if (raw) {
+      box.appendChild(document.createTextNode("إجابتك "));
+      var answer = document.createElement("bdi");
+      answer.textContent = raw;
+      box.appendChild(answer);
     }
 
     // عمق الغوص
     var depthTotal = state.totalPoints * 10;
+    $(".depth-gain").textContent = res.ok ? "نزلت " + (res.points * 10).toLocaleString("en-US") + " م" : "";
     $("#depthNow").textContent = depthTotal.toLocaleString("en-US") + " م";
     $("#depthBar").style.width = Math.min(100, (state.totalPoints / (QUESTIONS_PER_DIVE * 100)) * 100) + "%";
 
     // صوت
     if (SFX) {
       if (res.ok) SFX.correct(tier.id);
-      else if (isTimeout) SFX.timeout();
-      else SFX.wrong();
+      else SFX.timeout();
     }
 
     // اهتزاز بسيط للغلط
@@ -3674,9 +3952,10 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     if (res.ok && tier.pts >= 60 && navigator.vibrate) { try { navigator.vibrate(18); } catch (e) {} }
 
     var isLast = state.index === state.queue.length - 1;
-    $("#nextBtn").textContent = isLast ? "شوف غوصتك 🏁" : "السؤال التالي ←";
+    $("#nextBtn").textContent = isLast ? "شوف حصيلة غوصتك ←" : "السؤال التالي ←";
 
     show("screenFeedback");
+    $("#nextBtn").focus({ preventScroll: true });
     setTimeout(function () {
       var bar = $("#depthBar");
       bar.style.width = Math.min(100, (state.totalPoints / (QUESTIONS_PER_DIVE * 100)) * 100) + "%";
@@ -3706,7 +3985,7 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     if (points <= 140) return { name: "سمكة صغيرة", emoji: "🐟", line: "تعرف الأساسيات، كمّل غوص" };
     if (points <= 220) return { name: "غواص", emoji: "🤿", line: "مستواك حلو! جبت إجابات مو الكل يعرفها" };
     if (points <= 320) return { name: "غواص عميق", emoji: "🦑", line: "ما شاء الله، معلوماتك غزيرة" };
-    if (points <= 450) return { name: "واحد في الكريليون", emoji: "🌟", line: "قليل اللي يوصل هنا" };
+    if (points <= 450) return { name: topTier.name, emoji: "🌟", line: "قليل اللي يوصل هنا" };
     return { name: "أسطورة البحر الأحمر", emoji: "👑", line: "دخلت التاريخ — نادر جداً" };
   }
 
@@ -3720,6 +3999,7 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     $("#rankLine").textContent = rank.line;
 
     // تفصيل الأسئلة
+    $(".share-preview").open = false;
     var bd = $("#breakdown");
     bd.innerHTML = "";
     state.answers.forEach(function (a, i) {
@@ -3736,7 +4016,7 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     // نص المشاركة
     var tierEmoji = state.answers.map(function (a) { return a.result.tier.emoji; }).join("");
     var shareTxt =
-      "🐋 كريليون سعودي — غوصة " + (state.mode === "daily" ? "اليوم" : "حرة") + "\n" +
+      "🐋 سعوديليون — غوصة " + (state.mode === "daily" ? "اليوم" : "حرة") + "\n" +
       tierEmoji + "\n" +
       "📍 العمق: " + depth.toLocaleString("en-US") + " متر (" + pts + "/700)\n" +
       rank.emoji + " اللقب: " + rank.name + "\n" +
@@ -3754,6 +4034,7 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
       : "أفضل نتيجة لك في هذا الوضع: " + Math.max(pts, bestPrev) + " نقطة";
 
     show("screenFinal");
+    $(".final-score").focus({ preventScroll: true });
     if (SFX) SFX.fanfare(pts >= 300);
     if (pts >= 450 && navigator.vibrate) { try { navigator.vibrate([30, 60, 30, 60, 60]); } catch (e) {} }
   }
@@ -3775,7 +4056,7 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
   function applySettings() {
     var s = loadSettings();
     if (SFX) SFX.setEnabled(s.sound !== false);
-    $("#soundBtn").textContent = s.sound !== false ? "🔊" : "🔇";
+    $("#soundBtn").setAttribute("aria-pressed", String(s.sound !== false));
     updateBestOnHome();
   }
   function toggleSound() {
@@ -3783,7 +4064,7 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     s.sound = s.sound === false;
     saveSettings(s);
     if (SFX) { SFX.unlock(); SFX.setEnabled(s.sound); }
-    $("#soundBtn").textContent = s.sound ? "🔊" : "🔇";
+    $("#soundBtn").setAttribute("aria-pressed", String(s.sound));
     if (s.sound && SFX) SFX.click();
     toast(s.sound ? "الصوت شغال 🔊" : "الصوت مقفل 🔇");
   }
@@ -3797,8 +4078,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
 
   /* ------------------------------------------------------- التشغيل */
   function init() {
-    els.ocean = $("#ocean");
-    spawnBubbles();
     applySettings();
 
     // ربط الأزرار
@@ -3809,15 +4088,23 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     $("#soundBtn").addEventListener("click", toggleSound);
     $("#autoBtn").addEventListener("click", toggleAuto);
 
-    // إرسال تلقائي عند المسافة (حلو للجوال)
+    // المسافة ترسل الإجابة الكاملة فقط، ولا تقطع اسماً مركّباً أو تستهلك محاولة.
     $("#answerInput").addEventListener("input", function (e) {
       var v = e.target.value;
-      if (autoOn() && /\s$/.test(v) && v.trim().length >= 2 && !state.locked) {
-        e.target.value = v.trim();
-        submit(false);
-      }
+      if (e.target.hasAttribute("aria-invalid")) resetHint();
+      if (!autoOn() || e.isComposing || state.locked || !/\s$/.test(v) || !v.trim()) return;
+      var p = state.queue[state.index];
+      var k = R.key(v);
+      var complete = false, prefix = false;
+      R.parseAnswers(p).forEach(function (a) {
+        a.keys.forEach(function (candidate) {
+          if (candidate === k) complete = true;
+          else if (candidate.startsWith(k)) prefix = true;
+        });
+      });
+      if (complete && !prefix) submit(false);
     });
-    $("#againBtn").addEventListener("click", function () { startGame(state.mode === "free" ? "free" : "free"); });
+    $("#againBtn").addEventListener("click", function () { startGame("free"); });
     $("#homeBtn").addEventListener("click", function () { if (SFX) SFX.click(); updateBestOnHome(); show("screenStart"); });
 
     $("#copyBtn").addEventListener("click", function () {
@@ -3831,7 +4118,7 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     $("#shareBtn").addEventListener("click", function () {
       var txt = $("#shareBox").textContent;
       if (navigator.share) {
-        navigator.share({ title: "كريليون سعودي", text: txt }).catch(function () {});
+        navigator.share({ title: "سعوديليون", text: txt }).catch(function () {});
       } else {
         fallbackCopy(txt, function () { toast("تم النسخ — الصقه في الواتساب"); });
       }
@@ -3839,6 +4126,8 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
 
     // اختصارات لوحة المفاتيح
     document.addEventListener("keydown", function (e) {
+      if (e.isComposing || e.repeat || e.defaultPrevented) return;
+      if (e.target.closest("button, summary, a")) return;
       if ($("#screenGame").classList.contains("active")) {
         if (e.key === "Enter") { e.preventDefault(); submit(false); }
       } else if ($("#screenFeedback").classList.contains("active")) {
@@ -3854,7 +4143,7 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
 
     // فقاعة خلفية كل فترة
     setInterval(function () {
-      if (SFX && Math.random() > 0.55 && $("#soundBtn").textContent === "🔊") SFX.bubble();
+      if (SFX && Math.random() > 0.55 && $("#soundBtn").getAttribute("aria-pressed") === "true") SFX.bubble();
     }, 4200);
 
     show("screenStart");
@@ -3876,18 +4165,624 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
 })();
 
 </script>
-<script>
-  /* عرض شريط الفئات في البداية */
-  (function () {
-    var box = document.getElementById("tierLegend");
-    if (!box || !window.KR_TIERS) return;
-    window.KR_TIERS.filter(function (t) { return t.id !== "miss"; }).forEach(function (t) {
-      var s = document.createElement("span");
-      s.className = "tier-chip";
-      s.innerHTML = t.emoji + " " + t.name + ' <span class="pt">' + t.pts + "</span>";
-      box.appendChild(s);
+<script type="module">
+// انسخ إعدادات تطبيق الويب من Firebase هنا. فعّل الدخول المجهول وانشر قواعد الغرف.
+const firebaseConfig = {
+  apiKey: "AIzaSyA6bNyQzR-21XtEiEiu6_I-N-MSMo2kzIQ",
+  authDomain: "saudillion.firebaseapp.com",
+  databaseURL: "https://saudillion-default-rtdb.firebaseio.com",
+  projectId: "saudillion",
+  storageBucket: "saudillion.firebasestorage.app",
+  messagingSenderId: "876354397463",
+  appId: "1:876354397463:web:d1a9efe0774b53c83f8352",
+  measurementId: "G-877Q7CNKRY"
+};
+
+const TARGET = 5;
+const CODE = /^[A-Z0-9]{4}$/;
+const PLAYERS = ["p1", "p2"];
+const bank = () => window.KR_PROMPTS;
+const questionFor = room => bank().find(q => q.id === room.questionIds[room.currentRound]);
+
+export function normalizeArabic(str) {
+  return window.KR_Rarity.normalize(String(str ?? "").replace(/[\u064B-\u065F\u0670]/g, ""));
+}
+
+export function grade(prompt, text) {
+  // نفس المطابقة وسلّم النقاط في الغوصة الفردية، عند الإرسال وعند حسم الجولة.
+  const score = window.KR_Rarity.scoreAnswer(prompt, normalizeArabic(text) || text);
+  if (!score.ok) return { text, valid: false, rarity: null, reason: score.reason };
+  return { text, valid: true, rarity: score.points };
+}
+
+const answerHint = "جرّب قد ما تبي. أول إجابة صحيحة تعتمد، والأندر تكسب الجولة.";
+const retryMessages = {
+  empty: "اكتب إجابتك أولًا.",
+  junk: "اكتب إجابة محدّدة تناسب السؤال وجرّب مرة ثانية.",
+  "other-prompt": "هذي إجابة لسؤال ثاني. جرّب إجابة تناسب هالسؤال.",
+  "famous-wrong": "إجابتك ما تنطبق على هالسؤال. جرّب غيرها.",
+  unverified: "ما لقينا إجابتك ضمن إجابات هالسؤال. راجع الكتابة أو جرّب غيرها."
+};
+
+export function shuffleIds() {
+  const ids = bank().map(q => q.id);
+  for (let i = ids.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+  }
+  return ids;
+}
+
+function token() {
+  return Array.from(crypto.getRandomValues(new Uint32Array(3)), n => n.toString(36)).join("-");
+}
+
+function roomCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  return Array.from(crypto.getRandomValues(new Uint8Array(4)), n => chars[n % chars.length]).join("");
+}
+
+function newMatch() {
+  return {
+    questionIds: shuffleIds(), currentRound: 0, scores: { p1: 0, p2: 0 },
+    roundId: token(), answers: null, submitted: null, lastRoundResult: null
+  };
+}
+
+// المعاملة تطابق معرّف الجولة حتى لا تعيد رسالة متأخرة احتساب نقطة أو بدء جولة.
+export function resolveRound(room, roundId) {
+  if (room?.status !== "playing" || room.roundId !== roundId ||
+      !room.answers?.p1 || !room.answers?.p2) return;
+  const prompt = questionFor(room);
+  if (!prompt) return;
+  const p1 = grade(prompt, room.answers.p1);
+  const p2 = grade(prompt, room.answers.p2);
+  const difference = (p1.rarity ?? -1) - (p2.rarity ?? -1);
+  const winner = difference > 0 ? "p1" : difference < 0 ? "p2" : "tie";
+  const scores = { ...room.scores };
+  if (winner !== "tie") scores[winner]++;
+  return {
+    ...room, scores, lastRoundResult: { roundId, winner, p1, p2 },
+    status: Math.max(scores.p1, scores.p2) >= TARGET ? "finished" : "round_result"
+  };
+}
+
+export function nextRound(room, roundId) {
+  if (room?.status !== "round_result" || room.roundId !== roundId) return;
+  const currentRound = room.currentRound + 1;
+  const ids = room.questionIds.slice();
+  // إذا كثرت التعادلات نخلط دفعة إضافية مع تجنب تكرار السؤال السابق مباشرةً.
+  if (currentRound >= ids.length) {
+    const extra = shuffleIds();
+    if (extra[0] === ids.at(-1)) extra.push(extra.shift());
+    ids.push(...extra);
+  }
+  return {
+    ...room, currentRound, questionIds: ids, roundId: token(), status: "playing",
+    answers: null, submitted: null, lastRoundResult: null
+  };
+}
+
+export function rematch(room, roundId) {
+  if (room?.status !== "finished" || room.roundId !== roundId) return;
+  return { ...room, ...newMatch(), status: "playing" };
+}
+
+// لا تُحمّل حزم Firebase عند لعب الغوصة الفردية.
+let connection;
+async function connect() {
+  const base = "https://www.gstatic.com/firebasejs/10.14.1/";
+  const [appSdk, authSdk, dbSdk] = await Promise.all([
+    import(base + "firebase-app.js"),
+    import(base + "firebase-auth.js"),
+    import(base + "firebase-database.js")
+  ]);
+  const app = appSdk.initializeApp(firebaseConfig, "duel");
+  // هوية مستقلة في كل تبويب حتى يقدر لاعبان على نفس الجهاز يجرّبون الغرفة.
+  const auth = authSdk.initializeAuth(app, { persistence: authSdk.inMemoryPersistence });
+  const db = dbSdk.getDatabase(app);
+  const { user } = await authSdk.signInAnonymously(auth);
+  return { api: dbSdk, db, uid: user.uid };
+}
+
+function describeError(error) {
+  if (error instanceof RoomError) return error.message;
+  if (error.code === "auth/operation-not-allowed") return "فعّل تسجيل الدخول المجهول في Firebase أولًا.";
+  if (error.code?.startsWith("auth/")) return "تعذّر تسجيل الدخول. تحقّق من إعدادات Firebase واتصالك.";
+  if (/permission.denied/i.test(error.message)) return "تعذّر الوصول للغرفة. تأكد من الرمز وقواعد قاعدة البيانات.";
+  return "تعذّر الاتصال بالغرفة. تحقّق من الإنترنت وحاول مرة ثانية.";
+}
+
+class RoomError extends Error {}
+
+function joinMessage(status) {
+  if (!status) return "ما لقينا الغرفة. تأكّد من الرمز أو اطلب رابطًا جديدًا.";
+  if (status === "finished") return "انتهت المباراة في هالغرفة.";
+  return "الغرفة ممتلئة. فيها لاعبان بالفعل.";
+}
+
+class Room {
+  constructor({ api, db, uid }, code, seat, name) {
+    this.api = api;
+    this.ref = api.ref(db, "rooms/" + code);
+    this.code = code;
+    this.seat = seat;
+    this.player = { uid, name: name || (seat === "p1" ? "اللاعب 1" : "اللاعب 2") };
+    this.listeners = [];
+    this.state = {};
+    this.closed = false;
+  }
+
+  async create() {
+    const data = { ...newMatch(), status: "waiting", players: { p1: this.player } };
+    const result = await this.api.runTransaction(this.ref, current =>
+      current === null ? data : undefined, { applyLocally: false });
+    return result.committed;
+  }
+
+  async join() {
+    const { child, get } = this.api;
+    const status = child(this.ref, "status");
+    const initial = (await get(status)).val();
+    if (initial !== "waiting") throw new RoomError(joinMessage(initial));
+    try {
+      const result = await this.change(current => {
+        if (current.status !== "waiting" || current.players.p2) return;
+        if (current.players.p1.uid === this.player.uid) throw new RoomError("أنت صاحب الغرفة.");
+        return { ...current, players: { ...current.players, p2: this.player }, status: "playing" };
+      });
+      if (result?.committed) return;
+    } catch (error) {
+      const latest = (await get(status)).val();
+      if (latest === "waiting") throw error;
+      throw new RoomError(joinMessage(latest));
+    }
+    throw new RoomError(joinMessage((await get(status)).val()));
+  }
+
+  async change(transition) {
+    // قد تبدأ معاملة Firebase بقيمة فارغة إذا كانت الذاكرة المحلية تحتوي حقولًا متفرقة فقط.
+    const initial = (await this.api.get(this.ref)).val();
+    if (this.closed || !initial) return;
+    return this.api.runTransaction(this.ref, current => {
+      if (this.closed) return;
+      return transition(current ?? initial);
+    }, { applyLocally: false });
+  }
+
+  async watch(render, fail) {
+    const { onValue, onDisconnect, child } = this.api;
+    this.disconnect = onDisconnect(this.ref);
+    await this.disconnect.remove();
+    if (this.closed) return;
+    // ما نراقب answers. القواعد تحجب إجابة الخصم حتى يكتمل الإرسال من الطرفين.
+    const fields = ["status", "players", "scores", "questionIds", "currentRound",
+      "roundId", "submitted", "lastRoundResult"];
+    const pending = new Set(fields);
+    const update = () => {
+      if (this.closed || pending.size) return;
+      const state = this.state;
+      if (!state.status || state.players?.[this.seat]?.uid !== this.player.uid) {
+        this.close(false);
+        fail(new RoomError("غادر خويك الغرفة أو انقطع الاتصال. تقدر تبدأ غرفة جديدة."));
+        return;
+      }
+      // تصل إشعارات الحقول تباعاً. لا نعرض نتيجة قديمة مع سؤال جديد.
+      const showingResult = state.status === "round_result" || state.status === "finished";
+      if (!state.scores || !state.questionIds || state.currentRound == null || !state.roundId) return;
+      if (state.status !== "waiting" && !state.players.p2) return;
+      if (showingResult && state.lastRoundResult?.roundId !== state.roundId) return;
+      if (!showingResult && state.lastRoundResult) return;
+      if (!questionFor(state)) {
+        fail(new RoomError("إصدار الأسئلة مختلف. حدّث الصفحة وجرّب مرة ثانية."));
+        return;
+      }
+      render(state);
+      // المضيف وحده يحسم الجولة وينقل اللاعبين معاً، والمعاملة تحمي من تكرار التنفيذ.
+      if (this.seat !== "p1") return;
+      const id = state.roundId;
+      const ready = PLAYERS.every(key => state.submitted?.[key] === id);
+      if (state.status === "playing" && ready && this.resolving !== id) {
+        this.resolving = id;
+        this.change(current => resolveRound(current, id)).catch(fail);
+      }
+      if (state.status === "round_result" && this.advancing !== id) {
+        this.advancing = id;
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => {
+          if (!this.closed && this.state.roundId === id) {
+            this.change(current => nextRound(current, id)).catch(fail);
+          }
+        }, 4000);
+      }
+    };
+
+    for (const key of fields) {
+      const unsubscribe = onValue(child(this.ref, key), snapshot => {
+        if (this.closed) return;
+        this.state[key] = snapshot.val();
+        pending.delete(key);
+        // نجمع إشعارات الحقول من نفس الكتابة قبل تحديث الشاشة.
+        clearTimeout(this.repaint);
+        this.repaint = setTimeout(update, 0);
+      }, fail);
+      this.listeners.push(unsubscribe);
+    }
+  }
+
+  submit(answer, id) {
+    // نرسل معرّف الجولة مع الإجابة حتى ترفض القواعد أي إرسال متأخر.
+    return this.api.update(this.ref, {
+      ["answers/" + this.seat]: answer,
+      ["submitted/" + this.seat]: id
     });
-  })();
+  }
+
+  close(removeRoom = true) {
+    if (this.closed) return;
+    this.closed = true;
+    clearTimeout(this.timer);
+    clearTimeout(this.repaint);
+    for (const unsubscribe of this.listeners) unsubscribe();
+    this.listeners = [];
+    // إذا انقطع الاتصال قبل وصول الحذف، ينفذه الخادم بدلاً من المتصفح.
+    if (removeRoom) this.api.remove(this.ref).then(() => this.disconnect?.cancel()).catch(() => {});
+    else this.disconnect?.cancel().catch(() => {});
+  }
+}
+
+function initDuel() {
+  const dialog = document.getElementById("duel");
+  const start = document.getElementById("startDuel");
+  const find = selector => dialog.querySelector(selector);
+  const configured = ["apiKey", "authDomain", "databaseURL", "projectId", "appId"]
+    .every(key => firebaseConfig[key] && !firebaseConfig[key].startsWith("YOUR_"));
+  let active = null;
+  let generation = 0;
+  let connectingTimer;
+  let view = "";
+  let nickname = "";
+
+  function clearRoom() {
+    generation++;
+    clearTimeout(connectingTimer);
+    active?.close();
+    active = null;
+    view = "";
+    const url = new URL(location.href);
+    if (url.searchParams.has("room")) {
+      url.searchParams.delete("room");
+      history.replaceState(history.state, "", url);
+    }
+  }
+
+  function home() {
+    clearRoom();
+    dialog.close();
+    start.focus({ preventScroll: true });
+  }
+
+  function page(title, body, label = "مواجهة فردية") {
+    dialog.innerHTML = `
+      <div class="mp-head">
+        <span class="mp-label">${label}</span>
+        <button type="button" class="icon-btn" data-action="home" aria-label="إغلاق الغرفة">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+        </button>
+      </div>
+      <div class="mp-body">
+        <h2 id="duelTitle" tabindex="-1"></h2>
+        ${body}
+        <p class="mp-error" role="alert"></p>
+      </div>`;
+    find("#duelTitle").textContent = title;
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
+    find("#duelTitle").focus({ preventScroll: true });
+  }
+
+  const homeButton = '<button type="button" class="btn ghost row" data-action="home">العودة للرئيسية</button>';
+
+  function lobby(error = "") {
+    clearRoom();
+    page("العب ضد خويك", `
+      <p class="mp-tip">أول إجابة صحيحة تعتمد لكل لاعب. نقارن ندرة الإجابتين من ١٠ إلى ١٠٠ نقطة. الأندر تكسب الجولة، وإذا تساوت الدرجات تتعادلون. أول من يكسب ٥ جولات يفوز بالمباراة.</p>
+      <div class="mp-lobby">
+        <label for="mpName">اسمك <span>(اختياري)</span></label>
+        <input id="mpName" class="answer-input" autocomplete="nickname" dir="auto" maxlength="24" placeholder="اكتب اسمك">
+        <button type="button" class="btn row" data-action="create">إنشاء غرفة</button>
+        <div class="mp-or">أو ادخل برمز</div>
+        <form id="mpJoin">
+          <label for="mpCode">رمز الغرفة</label>
+          <div class="mp-pair">
+            <input id="mpCode" class="answer-input" dir="ltr" maxlength="4" placeholder="K9M2"
+              autocomplete="off" spellcheck="false" autocapitalize="characters" required>
+            <button class="btn ghost" type="submit">انضمام</button>
+          </div>
+        </form>
+      </div>`);
+    find("#mpName").value = nickname;
+    if (error) find(".mp-error").textContent = error;
+  }
+
+  function waiting(room) {
+    const link = location.origin + location.pathname + "?room=" + room.code;
+    page("بانتظار دخول خويك...", `
+      <p class="mp-tip">شارك الرابط أو أرسل الرمز. تبدأ الجولة الأولى أول ما يدخل خويك.</p>
+      <div class="mp-ticket">
+        <span>رمز الغرفة</span><bdi dir="ltr" id="mpRoomCode">${room.code}</bdi>
+        <div class="mp-waiting" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
+      <label for="mpLink">رابط الدعوة</label>
+      <div class="mp-pair">
+        <input class="answer-input" id="mpLink" dir="ltr" readonly>
+        <button type="button" class="btn" data-action="copy">نسخ الرابط</button>
+      </div>
+      <div role="status" class="mp-copy"></div>
+      ${homeButton}`);
+    find("#mpLink").value = link;
+  }
+
+  async function copyInvite(button) {
+    const field = find("#mpLink");
+    const notice = find(".mp-copy");
+    try {
+      await navigator.clipboard.writeText(field.value);
+      notice.textContent = "تم نسخ الرابط";
+    } catch {
+      field.focus();
+      field.select();
+      if (!document.execCommand?.("copy")) {
+        notice.textContent = "حدّدنا الرابط لك، انسخه يدويًا.";
+        return;
+      }
+      notice.textContent = "تم نسخ الرابط";
+    }
+    button.focus();
+  }
+
+  function scoreboard(room) {
+    return `<div class="mp-score">${PLAYERS.map(key => `
+      <div class="mp-person ${key === active.seat ? "mp-me" : ""}">
+        <span>${key === active.seat ? "أنت" : "خويك"}</span>
+        <bdi dir="auto" data-player="${key}"></bdi>
+        <strong aria-label="فاز بـ${room.scores[key]} من ٥ جولات">${room.scores[key]}</strong>
+        <div class="mp-dots" aria-hidden="true">${Array.from({length: TARGET}, (_, i) =>
+          i < room.scores[key] ? '<i class="mp-lit"></i>' : '<i></i>').join("")}</div>
+      </div>`).join("")}</div>`;
+  }
+
+  function render(room) {
+    clearTimeout(connectingTimer);
+    const turn = room.roundId;
+    const nextView = turn + ":" + room.status;
+    if (view === nextView) return; // لا نمسح النص أثناء كتابة اللاعب إذا أرسل خصمه أولًا.
+    view = nextView;
+    if (room.status === "waiting") return waiting(active);
+    const prompt = questionFor(room);
+    const label = `الغرفة <bdi dir="ltr">${active.code}</bdi> · الجولة ${room.currentRound + 1}`;
+    const board = scoreboard(room);
+    if (room.status === "playing") {
+      page("من يجيب الأندر؟", `
+        ${board}
+        <div class="mp-question">
+          <span class="q-cat"></span>
+          <h3 id="mpQuestion"></h3>
+        </div>
+        <form id="mpSubmit">
+          <label for="mpAnswer">إجابتك</label>
+          <div class="mp-pair">
+            <input class="answer-input" id="mpAnswer" dir="auto" aria-describedby="mpQuestion mpSent"
+              autocomplete="off" maxlength="90" spellcheck="false" enterkeyhint="send">
+            <button class="btn" type="submit">أرسل إجابتك</button>
+          </div>
+        </form>
+        <p id="mpSent" role="status" class="mp-tip">${answerHint}</p>`, label);
+      find(".q-cat").textContent = prompt.cat;
+      find("#mpQuestion").textContent = prompt.q;
+      if (room.submitted?.[active.seat] === turn) lockInput("تم إرسال إجابتك، بانتظار خويك...");
+      else find("#mpAnswer").focus({ preventScroll: true });
+    } else {
+      const result = room.lastRoundResult;
+      if (!result || result.roundId !== turn) { view = ""; return; }
+      const final = room.status === "finished";
+      const won = result.winner === active.seat;
+      const tie = result.winner === "tie";
+      const title = final ? (won ? "فزت بالمباراة!" : "خسرت المباراة") :
+        tie ? "تعادل في الجولة" : won ? "فزت بالجولة!" : "خويك فاز بالجولة";
+      page(title, `
+        <p id="mpWinner" class="mp-verdict" role="status"></p>
+        ${board}
+        <h3 id="mpQuestion"></h3>
+        <div class="mp-results">${PLAYERS.map(key => `
+          <div class="mp-answer ${result.winner === key ? "mp-best" : ""}" data-result="${key}">
+            <bdi dir="auto" data-player="${key}"></bdi>
+            <bdi class="mp-text" dir="auto"></bdi>
+            <div class="mp-validity"><span></span><strong></strong></div>
+            <div class="mp-meter" aria-hidden="true"><i></i></div>
+          </div>`).join("")}
+        </div>
+        ${final ? `<div class="mp-end">
+          <button type="button" class="btn" data-action="again">العب مرة ثانية</button>
+          ${homeButton}</div>` : `<div class="mp-next">الجولة التالية بعد ٤ ثوانٍ</div>`}`, label);
+      find("#mpQuestion").textContent = prompt.q;
+      const winner = find("#mpWinner");
+      if (tie) winner.textContent = "نفس درجة الندرة. النتيجة ما تغيّرت.";
+      else {
+        const name = document.createElement("bdi");
+        name.textContent = room.players[result.winner].name;
+        winner.append(name, final ? " فاز بنتيجة " : " جاب الإجابة الأندر وكسب الجولة.");
+        if (final) {
+          const score = document.createElement("bdi");
+          score.dir = "ltr";
+          score.textContent = TARGET + " - " + Math.min(room.scores.p1, room.scores.p2);
+          winner.append(score);
+        }
+      }
+      for (const key of PLAYERS) {
+        const item = find(`[data-result="${key}"]`);
+        const answer = result[key];
+        item.querySelector(".mp-text").textContent = answer.text;
+        const summary = item.querySelector(".mp-validity");
+        const tier = window.KR_TIERS.find(t => t.pts === answer.rarity);
+        const points = Number.isInteger(answer.rarity) && answer.rarity >= 0 && answer.rarity <= 100
+          ? answer.rarity : 0;
+        summary.querySelector("span").textContent = answer.valid ? tier?.name || "صحيحة" : "غير صحيحة";
+        summary.querySelector("strong").textContent = points + (points === 10 ? " نقاط" : " نقطة");
+        item.style.setProperty("--mp-fill", points + "%");
+        summary.classList.toggle("mp-invalid", !answer.valid);
+      }
+    }
+    for (const field of dialog.querySelectorAll("[data-player]")) {
+      field.textContent = room.players[field.dataset.player].name;
+    }
+  }
+
+  function lockInput(message) {
+    find("#mpAnswer").disabled = true;
+    find("#mpSubmit button").disabled = true;
+    find("#mpSent").textContent = message;
+  }
+
+  async function send() {
+    const room = active;
+    const id = room.state.roundId;
+    const field = find("#mpAnswer");
+    if (field.disabled) return;
+    const text = field.value.trim();
+    const answer = grade(questionFor(room.state), text);
+    if (!answer.valid) {
+      field.setAttribute("aria-invalid", "true");
+      find("#mpSent").textContent = retryMessages[answer.reason] || retryMessages.unverified;
+      field.focus();
+      field.select();
+      return;
+    }
+    lockInput("جاري إرسال إجابتك...");
+    try {
+      await room.submit(text, id);
+      if (field.isConnected) lockInput("تم إرسال إجابتك، بانتظار خويك...");
+    } catch (error) {
+      if (!field.isConnected) return;
+      if (room.state.submitted?.[room.seat] === id) return;
+      field.disabled = false;
+      find("#mpSubmit button").disabled = false;
+      find("#mpSent").textContent = describeError(error);
+      field.focus();
+    }
+  }
+
+  async function enter(code) {
+    nickname = find("#mpName")?.value.trim() || "";
+    const creating = code === undefined;
+    if (!creating && !CODE.test(code)) {
+      lobby("رمز الغرفة لازم يكون ٤ أحرف إنجليزية أو أرقام.");
+      return;
+    }
+    const attempt = ++generation;
+    if (!configured) {
+      lobby("اللعب الجماعي يحتاج إعداد Firebase أولًا. تقدر تلعب الغوصة اليومية أو الحرّة الآن.");
+      return;
+    }
+    if (location.protocol === "file:") {
+      lobby("افتح اللعبة من رابط الموقع عشان تقدر تشارك الغرفة مع خويك.");
+      return;
+    }
+    page(creating ? "جاري إنشاء الغرفة..." : "جاري دخول الغرفة...", homeButton);
+    const fail = error => {
+      if (attempt !== generation) return;
+      const again = find('[data-action="again"]');
+      if (again && active?.closed) {
+        again.disabled = true;
+        find(".mp-error").textContent = "غادر خويك الغرفة. انتهت المباراة.";
+        return;
+      }
+      lobby(describeError(error));
+    };
+    connectingTimer = setTimeout(() => {
+      fail(new RoomError("تأخّر الاتصال. تأكّد من الإنترنت وجرّب مرّة ثانية."));
+    }, 25000);
+    try {
+      connection ??= connect().catch(error => { connection = null; throw error; });
+      const client = await connection;
+      if (attempt !== generation) return;
+      let room;
+      if (creating) {
+        for (let i = 0; i < 8 && attempt === generation; i++) {
+          const candidate = new Room(client, roomCode(), "p1", nickname);
+          try {
+            if (await candidate.create()) { room = candidate; break; }
+          } catch (error) {
+            // إذا كان الرمز محجوزًا لغرفة خاصة نجرّب رمزًا آخر.
+            if (!/permission.denied/i.test(error.message)) throw error;
+            const status = await client.api.get(client.api.child(candidate.ref, "status"));
+            if (!status.exists()) throw error;
+          }
+        }
+        if (!room) throw new RoomError("تعذّر حجز رمز. جرّب إنشاء الغرفة مرة ثانية.");
+      } else {
+        room = new Room(client, code, "p2", nickname);
+        await room.join();
+      }
+      if (attempt !== generation) { room.close(); return; }
+      active = room;
+      await room.watch(render, fail);
+    } catch (error) {
+      fail(error);
+    }
+  }
+
+  dialog.addEventListener("click", event => {
+    const button = event.target.closest("button[data-action]");
+    if (!button) return;
+    switch (button.dataset.action) {
+      case "home": home(); break;
+      case "create": enter(); break;
+      case "copy": copyInvite(button); break;
+      case "again": {
+        const room = active;
+        const id = room.state.roundId;
+        button.disabled = true;
+        room.change(current => rematch(current, id)).catch(error => {
+          if (button.isConnected) {
+            button.disabled = false;
+            find(".mp-error").textContent = describeError(error);
+          }
+        });
+        break;
+      }
+    }
+  });
+  dialog.addEventListener("input", event => {
+    if (event.target.id !== "mpAnswer" || !event.target.hasAttribute("aria-invalid")) return;
+    event.target.removeAttribute("aria-invalid");
+    find("#mpSent").textContent = answerHint;
+  });
+  dialog.addEventListener("submit", event => {
+    event.preventDefault();
+    if (event.target.id === "mpJoin") enter(find("#mpCode").value.trim().toUpperCase());
+    if (event.target.id === "mpSubmit") send();
+  });
+  dialog.addEventListener("cancel", event => { event.preventDefault(); home(); });
+  window.addEventListener("pagehide", () => { if (dialog.open) home(); });
+  start.hidden = false;
+  start.addEventListener("click", () => lobby());
+  const invite = new URLSearchParams(location.search).get("room");
+  if (invite !== null) enter(invite.trim().toUpperCase());
+}
+
+if (typeof document !== "undefined") initDuel();
+
+</script>
+<script>
+  /* عرض الفئات في البداية فقط */
+  KR_TIERS.slice(1).forEach(function (t) {
+    var chip = document.createElement("span");
+    chip.className = "tier-chip";
+    chip.style.setProperty("--tint", t.color);
+    chip.innerHTML = '<i></i>' + t.name + '<b class="pt">' + t.pts + '</b>';
+    document.getElementById("tierLegend").appendChild(chip);
+  });
 </script>
 </body>
 </html>

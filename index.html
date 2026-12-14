@@ -3,185 +3,303 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#071a33">
-<meta name="description" content="كريليون سعودي — لعبة الغوص اليومية: ٧ أسئلة، ٢٥ ثانية للسؤال، وكل ما كانت إجابتك أندر كانت نقاطك أكثر.">
-<meta property="og:title" content="كريليون سعودي 🐋">
-<meta property="og:description" content="٧ أسئلة · ٢٥ ثانية · كل ما كانت إجابتك أندر غصت أعمق">
-<title>كريليون سعودي 🐋 — غوصة اليوم</title>
+<meta name="color-scheme" content="dark">
+<meta name="description" content="سعوديليون لعبة أسئلة سعودية. كل ما كانت إجابتك أندر غصت أعمق. العب غوصة اليوم أو تحدّ خويك في مواجهة.">
+<meta property="og:title" content="سعوديليون 🐋">
+<meta property="og:description" content="غُص بإجاباتك النادرة في ٧ أسئلة، أو تحدّ خويك وشوف مين يسبق ويفوز بـ٥ جولات.">
+<title>سعوديليون — غوصة اليوم</title>
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/multiplayer.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐋</text></svg>">
 </head>
 <body>
-
-<div id="ocean" aria-hidden="true"></div>
-
+<!-- المشهد زخرفي، وقيم العمق ظاهرة كنص في الواجهة -->
+<div id="ocean" aria-hidden="true">
+  <div class="sunbeams"></div>
+  <div class="horizon">
+    <svg class="sky" viewBox="0 0 1440 200" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="dawn" x2="0" y2="1">
+          <stop stop-color="var(--deep-0)"/><stop offset=".42" stop-color="var(--dawn-blue)"/>
+          <stop offset=".82" stop-color="var(--dawn-haze)"/><stop offset="1" stop-color="var(--dawn-gold)"/>
+        </linearGradient>
+        <radialGradient id="daylight">
+          <stop stop-color="var(--sun-core)"/><stop offset=".3" stop-color="var(--dawn-gold)" stop-opacity=".7"/>
+          <stop offset="1" stop-color="var(--dawn-gold)" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="water-sheen" x2="0" y2="1">
+          <stop stop-color="var(--crest)"/><stop offset="1" stop-color="var(--crest)" stop-opacity="0"/>
+        </linearGradient>
+        <path id="gull" d="M0 0q8 -3 13 4 3 -6 12 -6" stroke-linecap="round" stroke-width="2" fill="none" stroke="var(--ridge)"/>
+      </defs>
+      <path fill="url(#dawn)" d="M0 0H1440V200H0Z"/>
+      <ellipse cx="410" cy="202" rx="310" ry="126" fill="url(#daylight)"/>
+      <circle cx="412" cy="182" r="36" fill="var(--sun-core)"/>
+      <g fill="var(--sun-core)" opacity=".35">
+        <path d="M93 156l63 -3 20 -3 27 2 39 4zm216 16 43 -4 49 3zm142 -18 54 -3 23 -4 59 6zm-59 28 95 -5 71 5z"/>
+      </g>
+      <path fill="var(--far-cliff)" d="M0 134L85 161 126 155 210 176 251 169 333 191 375 191 398 200H0ZM436 200l53 -13 38 -2 55 -23 37 8 66 -29 135 10 280 -40 340 50v39Z"/>
+      <path fill="var(--ridge)" d="M0 153l45 10 43 -10 26 14 51 5 38 14 55 -6 34 8 41 12H0Zm482 47 84 -15 45 1 36 -12 28 6 39 -18 43 4 65 -24 431 -20 187 -31v109z"/>
+      <g fill="var(--deep-1)">
+        <path d="M0 174l80 6 53 10 52 -7 33 -5 48 4 38 11 36 7H0z"/>
+        <path fill="var(--sun-core)" d="M223 140h9l4 41h-17z"/>
+        <path d="M228 140h5l4 41h-7zm-9 -3h18v4h-18zm2 -13h13v13h-13zm-3 0 10 -7 9 7zm9 -12h2v7h-2zm9 60 12 -6 13 6v12h-25zm-36 1 9 -6 9 6v7h-18z"/>
+        <path fill="var(--sun-core)" d="M224 127h7v8h-7zm17 47h3v4h-3zm8 0h3v4h-3z"/>
+      </g>
+      <g><use href="#gull" transform="translate(316 133) rotate(-10) scale(.73)"/><use href="#gull" transform="translate(347 116) rotate(8)"/><use href="#gull" transform="translate(369 130) scale(.52)"/></g>
+      <path fill="url(#water-sheen)" d="M0 197Q60 184 117 195T236 196T355 198T474 193T593 197T712 192T831 197T950 193T1069 195T1188 194T1307 196T1440 194V294H0Z"/>
+      <g fill="var(--sun-core)" opacity=".72">
+        <path d="M343 201l78 -4 71 4 -84 3zm33 11 36 -5 47 3 -43 3zm-36 6 61 -3 34 4zm56 5 34 -2 19 2 -21 3zm-24 6 35 -2 26 3zm27 10 21 -5 18 3z"/>
+      </g>
+      <g class="wavelets" fill="none" stroke="var(--foam)" stroke-width="1.5">
+        <path d="M-100 199q51 -7 107 -1t111 0 130 2 157 -1 145 1 170 -3 180 3 205 0 150 -3 210 2 180 -1"/>
+        <path opacity=".5" d="M-100 210q40 -10 104 -2t90 -1 124 3 166 0 121 0 177 1 185 -3 225 3 179 1 171 -1 200 -2"/>
+      </g>
+    </svg>
+  </div>
+  <div class="plankton"></div>
+  <svg class="wildlife" viewBox="0 0 760 400" aria-hidden="true">
+    <defs>
+      <path id="reef-fish" d="M0 0Q-19 -13 -35 -2L-46 -9Q-42 -2 -46 8L-35 2Q-13 12 0 0Z"/>
+      <g id="school">
+        <use href="#reef-fish" transform="translate(0 0) scale(.81)"/>
+        <use href="#reef-fish" transform="translate(41 23) scale(.49)"/>
+        <use href="#reef-fish" transform="translate(-72 14) scale(.65)"/>
+        <use href="#reef-fish" transform="translate(-38 37) scale(.43)"/>
+        <use href="#reef-fish" transform="translate(-26 -28) scale(.36)"/>
+        <use href="#reef-fish" transform="translate(-92 -9) scale(.39)"/>
+        <use href="#reef-fish" transform="translate(-116 25) scale(.32)"/>
+      </g>
+      <linearGradient id="mantle" x2=".4" y2="1">
+        <stop stop-color="var(--crest)"/><stop offset=".35" stop-color="var(--mantle)"/><stop offset="1" stop-color="var(--ridge)"/>
+      </linearGradient>
+      <linearGradient id="bell" x2="0" y2="1">
+        <stop stop-color="var(--jelly)" stop-opacity=".8"/><stop offset=".66" stop-color="var(--jelly)" stop-opacity=".13"/>
+        <stop offset="1" stop-color="var(--foam)" stop-opacity=".6"/>
+      </linearGradient>
+      <g id="jelly">
+        <g fill="none" stroke="var(--jelly)" stroke-linecap="round">
+          <path d="M-23 0c-12 26 6 27 -13 60M-12 0c-6 18 1 26 -8 42s-12 26 -7 30M12 0q-10 24 1 37t-4 41M23 0c8 26 -10 19 -3 52" opacity=".75"/>
+          <path d="M-6 0q-9 13 -4 27t-9 27M6 0q-8 13 -4 22t-4 21" stroke-width="4" opacity=".4"/>
+        </g>
+        <path fill="url(#bell)" stroke="var(--jelly)" d="M-33 1C-36 -46 34 -46 33 1Q28 9 21 3Q14 11 7 4Q0 11 -8 4Q-18 10 -22 3Q-30 8 -33 1Z"/>
+        <path fill="none" stroke="var(--foam)" d="M-22 1q1 -20 17 -32Q-16 -14 -8 2M8 2q6 -14 -5 -33Q21 -20 22 1M-33 1Q0 -12 33 1" opacity=".6"/>
+      </g>
+    </defs>
+    <g class="shoal" fill="var(--ridge)">
+      <use href="#school" transform="translate(297 207) rotate(-11)"/>
+      <use href="#school" transform="translate(544 153) scale(.56) rotate(9)"/>
+      <use href="#school" transform="translate(655 288) scale(.94)"/>
+    </g>
+    <g class="ray">
+      <g transform="translate(368 203) rotate(-9)">
+        <path stroke="var(--mantle)" stroke-width="3" d="M-19 4Q-114 -7 -185 23T-265 19" fill="none"/>
+        <path fill="url(#mantle)" d="M-75 3Q-10 -29 14 -79Q45 -59 42 -20L80 -11Q102 -20 107 -8L100 -5Q119 4 103 7L95 6Q68 22 46 19Q4 22 -62 77Q-9 9 -75 3Z"/>
+        <path fill="var(--deep-1)" d="M-82 2Q12 -25 77 -6L99 -9L91 0Q69 13 41 13T-62 77Q-15 12 -82 2Z"/>
+        <path fill="none" stroke="var(--crest)" d="M-72 0Q11 -19 47 -15M5 -51Q34 -41 39 -23" opacity=".5"/>
+        <circle cx="76" cy="-5" r="2" fill="var(--foam)"/>
+      </g>
+      <use href="#school" transform="translate(607 216) scale(.52)" fill="var(--mantle)"/>
+    </g>
+    <g class="jellies">
+      <use href="#jelly" transform="translate(385 188) rotate(21) scale(1.22)"/>
+      <use href="#jelly" transform="translate(248 216) rotate(-4) scale(.64)"/>
+      <use href="#jelly" transform="translate(504 156) rotate(22) scale(.53)"/>
+      <use href="#jelly" transform="translate(139 147) rotate(-16) scale(.36)"/>
+      <use href="#jelly" transform="translate(592 236) rotate(5) scale(.39)"/>
+    </g>
+    <g class="angler" transform="translate(335 200)">
+      <path fill="var(--mantle)" stroke="var(--jelly)" stroke-width="1" d="M-61 -4Q-15 -42 1 -22Q60 -47 72 -5L43 10L76 6Q60 43 12 34T-61 3L-104 22Q-92 1 -106 -23Z"/>
+      <path fill="none" stroke="var(--jelly)" stroke-width="2" d="M22 -25Q43 -91 92 -46L99 -32"/>
+      <circle cx="99" cy="-32" r="8" fill="var(--foam)"/><circle cx="47" cy="-9" r="3" fill="var(--glow)"/>
+    </g>
+  </svg>
+  <div class="silt"></div>
+  <div class="ocean-shade"></div>
+</div>
 <div class="app">
-
-  <!-- ================= الشريط العلوي ================= -->
-  <div class="topbar">
+  <header class="topbar">
     <div class="brand">
-      <span class="mark">🐋</span>
-      <span>كريليون سعودي</span>
+      <span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 7 8 5 8-5M4 12l8 5 8-5"/></svg></span>
+      سعوديليون
     </div>
-    <div class="spacer"></div>
-    <button class="icon-btn" id="soundBtn" aria-label="الصوت" title="تشغيل/إيقاف الصوت">🔊</button>
+    <span class="mode">تحدّي يومي</span>
+    <button class="icon-btn" id="soundBtn" aria-label="الصوت" title="تشغيل وإيقاف الصوت">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound-on" d="M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/><path class="sound-off" d="m16 10 5 5m0-5-5 5"/></svg>
+    </button>
+    <button class="help-btn" popovertarget="instructions">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .65-1.5 1-1.5 2M12 16.5v.1"/></svg>
+      كيف تلعب؟
+    </button>
+    <aside id="instructions" popover aria-label="كيف تلعب؟">
+      <h2>كيف تلعب؟</h2>
+      <p>عندك ٢٥ ثانية لكل سؤال. اكتب إجابتك واضغط إرسال. إذا فعّلت الإرسال التلقائي، المسافة ترسل الإجابة المكتملة.</p>
+      <p>غلطت؟ جرّب قد ما تبي بنفس الوقت المتبقي. أول إجابة صحيحة تنهي السؤال. إذا خلص الوقت يبقى عمقك مثل ما هو.</p>
+      <p>كل نقطة تنزّلك ١٠ أمتار. بعد سبعة أسئلة تشوف عمق غوصتك وتقدر تشاركه مع ربعك.</p>
+      <button class="btn row" popovertarget="instructions" popovertargetaction="hide">فهمت</button>
+    </aside>
+  </header>
+
+  <div class="intro">
+    <div class="eyebrow"><span class="dive-label">الغوص اليومي</span><span aria-hidden="true"> / </span><span class="dive-number"></span></div>
+    <h1>غوصة اليوم</h1>
+    <div class="depth-status" aria-hidden="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 8 5 8-5M4 12l8 5 8-5"/></svg>
+      <span><bdi class="current-depth" dir="ltr">0</bdi> م</span>
+      <span class="current-zone">السطح</span>
+    </div>
+    <p class="sub">فكّر أبعد من أول جواب يجي ببالك. كل ما كانت إجابتك أندر، غصت أعمق.</p>
   </div>
 
-  <!-- ================= شاشة البداية ================= -->
-  <section class="screen active" id="screenStart">
-    <div class="card hero">
-      <div class="logo">🐋</div>
-      <h1>كريليون سعودي</h1>
-      <p class="sub">
-        سبعة أسئلة. خمسة وعشرين ثانية لكل سؤال.<br>
-        كل ما كانت <b style="color:#fbbf24">إجابتك أندر</b>، غصت أعمق.
-      </p>
-
-      <span class="pill">🌊 غوصة اليوم — كل الناس نفس الأسئلة</span>
-
+  <main class="stage">
+    <section class="screen active card hero" id="screenStart" aria-label="بداية الغوصة">
+      <div>
+        <div class="eyebrow">تحدّي اليوم</div>
+        <h2>جاهز تغوص؟</h2>
+        <p>نفس الأسئلة للكل اليوم. وش أبعد عمق تقدر توصله؟</p>
+      </div>
       <div class="rules">
-        <div class="rule">
-          <div class="big">٧</div>
-          <div class="lbl">أسئلة</div>
+        <div class="rule"><b>٧</b>أسئلة</div>
+        <div class="rule"><b>٢٥</b>ثانية للسؤال</div>
+        <div class="rule"><b>٧٬٠٠٠</b>متر أقصى عمق</div>
+      </div>
+      <div class="start-actions">
+        <button class="btn" id="startDaily">ابدأ غوصة اليوم <span aria-hidden="true">←</span></button>
+        <button class="btn ghost" id="startFree">غوصة حرّة</button>
+        <button class="btn ghost" id="startDuel" type="button" hidden>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3.5"/><path d="M2 20v-2a7 6 0 0 1 14 0v2M16 4a3.5 3.5 0 0 1 0 7m2 3q4 1 4 6"/></svg>
+          العب ضد خويك (1 ضد 1)
+        </button>
+      </div>
+      <p id="bestHome"></p>
+      <div class="legend">
+        <h3>فئات الندرة <span>النقاط لكل إجابة</span></h3>
+        <div class="tier-legend" id="tierLegend"></div>
+      </div>
+    </section>
+
+    <section class="screen card q-card" id="screenGame" aria-label="السؤال">
+      <div class="question-top">
+        <div class="progress-wrap">
+          <div class="qcount">السؤال <bdi id="qNum" dir="ltr">1 / 7</bdi></div>
+          <div class="dots" id="dots" aria-hidden="true"></div>
         </div>
-        <div class="rule">
-          <div class="big">٢٥</div>
-          <div class="lbl">ثانية للسؤال</div>
-        </div>
-        <div class="rule">
-          <div class="big">٧٠٠٠</div>
-          <div class="lbl">متر أقصى عمق</div>
+        <div class="timer-row" role="timer" dir="ltr" aria-label="الوقت المتبقي">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8.5"/><path d="M9 2h6M19 7l1.5-1.5M12 10v4l3 2"/></svg>
+          <span class="timer-num" id="timerNum">00:25</span>
+          <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
         </div>
       </div>
-
-      <div style="margin-top:20px; display:flex; flex-direction:column; gap:10px;">
-        <button class="btn row" id="startDaily">🌊 ابدأ غوصة اليوم</button>
-        <button class="btn ghost row" id="startFree">🎲 غوصة حرة (أسئلة عشوائية)</button>
+      <div class="prompt">
+        <span class="q-cat" id="qCat">سؤال</span>
+        <h2 class="q-text" id="qText" aria-live="polite">…</h2>
+        <div class="q-hint" id="qHint" role="status"></div>
       </div>
-
-      <p id="bestHome" style="margin-top:14px; font-size:.84rem; color:#fbbf24; font-weight:800;"></p>
-
-      <div class="tier-legend" id="tierLegend"></div>
-
-      <p style="margin-top:16px; font-size:.76rem; color:#7fa8c2; line-height:1.7;">
-        بعد كل سؤال يطلع لك فئتك ونقاطك — بدون عرض قائمة الإجابات.<br>
-        إجابة صحيحة مو مسجّلة عندنا؟ نموذج الندرة يقيّمها ويحسب نقاطها.
-      </p>
-    </div>
-  </section>
-
-  <!-- ================= شاشة اللعب ================= -->
-  <section class="screen" id="screenGame">
-    <div class="progress-wrap">
-      <div class="dots" id="dots"></div>
-      <span class="qcount" id="qNum">1 / 7</span>
-    </div>
-
-    <div class="timer-row">
-      <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
-      <div class="timer-num" id="timerNum">25</div>
-    </div>
-
-    <div class="card q-card">
-      <span class="q-cat" id="qCat">سؤال</span>
-      <h2 class="q-text" id="qText">…</h2>
-      <div class="q-hint" id="qHint"></div>
-
+      <label for="answerInput">إجابتك</label>
       <div class="input-wrap" id="inputWrap">
-        <input
-          class="answer-input"
-          id="answerInput"
-          type="text"
-          placeholder="اكتب إجابتك هنا…"
-          autocomplete="off"
-          autocorrect="off"
-          autocapitalize="off"
-          spellcheck="false"
-          enterkeyhint="send">
-        <button class="send-btn" id="sendBtn" aria-label="إرسال">↵</button>
+        <input class="answer-input" id="answerInput" type="text" dir="auto" aria-describedby="qText qHint"
+          placeholder="اكتب إجابتك هنا…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+        <button class="btn send-btn" id="sendBtn">أرسل إجابتك <span aria-hidden="true">←</span></button>
       </div>
-
       <div class="game-footer">
-        <button class="mini-toggle" id="autoBtn" title="إرسال تلقائي عند المسافة">⚡ إرسال تلقائي</button>
-        <div class="live-score" id="liveScore">غوصك: <span class="n">0</span> نقطة</div>
+        <span class="shortcut"><kbd>↵ Enter</kbd> للإرسال</span>
+        <button class="mini-toggle" id="autoBtn" title="الإرسال التلقائي للإجابة المكتملة عند المسافة">إرسال تلقائي</button>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ================= شاشة النتيجة ================= -->
-  <section class="screen" id="screenFeedback">
-    <div class="card">
+    <section class="screen card feedback" id="screenFeedback" aria-label="نتيجة السؤال" aria-live="polite">
+      <div class="fb-summary"><span class="eyebrow">نتيجة السؤال</span><span class="fb-index" dir="ltr"></span></div>
       <div class="fb-head">
-        <div class="fb-emoji" id="fbEmoji">🐟</div>
-        <div style="flex:1; min-width:0;">
-          <h2 class="fb-title" id="fbTitle">…</h2>
-          <div class="fb-line" id="fbLine">…</div>
-        </div>
-        <div class="fb-points" id="fbPoints">+0</div>
+        <span class="fb-emoji" id="fbEmoji" aria-hidden="true"></span>
+        <div><h2 class="fb-title" id="fbTitle"></h2><div class="fb-line" id="fbLine"></div></div>
+        <span class="fb-points" id="fbPoints" dir="ltr">0</span>
       </div>
-
-      <div class="fb-answer" id="fbAnswer" style="display:none;"></div>
-
+      <div class="fb-answer" id="fbAnswer"></div>
       <div class="fb-depth">
-        <span class="depth-ico">🌊</span>
+        <span>عمقك الآن</span>
+        <span class="depth-gain"></span>
         <div class="depth-bar"><div class="depth-fill" id="depthBar"></div></div>
-        <span class="depth-val" id="depthNow">0 م</span>
+        <b class="depth-val" id="depthNow">0 م</b>
       </div>
+      <button class="btn row" id="nextBtn" aria-describedby="fbTitle fbLine fbPoints fbAnswer depthNow">السؤال التالي ←</button>
+    </section>
 
-      <div style="margin-top:18px;">
-        <button class="btn row" id="nextBtn">السؤال التالي ←</button>
+    <section class="screen card final" id="screenFinal" aria-label="نتيجة الغوصة">
+      <div class="final-score" role="heading" aria-level="2" tabindex="-1">
+        <div class="final-unit"><span class="final-depth" id="finalDepth" dir="ltr">0</span> متر تحت سطح البحر</div>
+        <span class="rank-badge" id="rankBadge"></span>
       </div>
-    </div>
-  </section>
-
-  <!-- ================= شاشة النهاية ================= -->
-  <section class="screen" id="screenFinal">
-    <div class="card">
-      <div class="final-score">
-        <div class="final-depth" id="finalDepth">0</div>
-        <div class="final-unit">متر تحت سطح البحر</div>
-        <div><span class="rank-badge" id="rankBadge">🫧 عوالق</span></div>
-        <p id="rankLine" style="color:#9ec4dd; font-size:.9rem; margin-top:10px;"></p>
-        <p id="bestLine" style="color:#fbbf24; font-size:.84rem; font-weight:800; margin-top:4px;"></p>
-      </div>
-
+      <p id="rankLine"></p>
+      <p id="bestLine"></p>
       <div class="breakdown" id="breakdown"></div>
-
-      <div class="share-box" id="shareBox"></div>
-
-      <div style="margin-top:16px; display:flex; flex-direction:column; gap:9px;">
-        <button class="btn row gold" id="shareBtn">📤 شارك نتيجتك</button>
-        <button class="btn ghost row" id="copyBtn">📋 انسخ النتيجة</button>
-        <button class="btn ghost row" id="againBtn">🔁 غوصة جديدة</button>
-        <button class="btn ghost row" id="homeBtn">🏠 الرئيسية</button>
+      <details class="share-preview"><summary>نص المشاركة</summary><div class="share-box" id="shareBox"></div></details>
+      <div class="final-actions">
+        <button class="btn" id="shareBtn">شارك نتيجتك</button>
+        <button class="btn ghost" id="copyBtn">انسخ النتيجة</button>
+        <button class="btn ghost" id="againBtn">غوصة حرّة</button>
+        <button class="btn ghost" id="homeBtn">الرئيسية</button>
       </div>
+    </section>
 
-      <p style="margin-top:16px; font-size:.74rem; color:#7fa8c2; text-align:center; line-height:1.7;">
-        كريليون سعودي — نسخة غير رسمية مستوحاة من فكرة Krillion · صُنعت بالعربي
-      </p>
-    </div>
-  </section>
+    <aside class="tracker card" aria-label="متابعة الغوصة">
+      <div class="tracker-head">
+        <div><h2>متتبّع الغوص</h2><strong class="meters"><bdi class="meter-num" dir="ltr">0</bdi> م</strong></div>
+        <div class="score"><span>النقاط</span><div class="live-score" id="liveScore"><span class="n">0</span> نقطة</div></div>
+      </div>
+      <div class="chart" aria-hidden="true" dir="ltr">
+        <svg class="ocean-art" viewBox="0 0 450 365" preserveAspectRatio="none">
+          <defs>
+            <pattern id="ripple" width="90" height="16" patternUnits="userSpaceOnUse">
+              <path d="M0 8 Q22.5 0 45 8 T90 8" />
+            </pattern>
+            <path id="ridge" d="M-4 289 36 276 64 285 112 257 154 284 183 306 209 300 246 278 275 271 310 292 342 307 380 301 414 284 456 290"/>
+          </defs>
+          <rect class="waves" x="0" y="16" width="450" height="16" fill="url(#ripple)"/>
+          <path class="waterline" d="M0 24H450"/>
+          <g class="bed">
+            <path class="sand" d="M-4 289 36 276 64 285 112 257 154 284 183 306 209 300 246 278 275 271 310 292 342 307 380 301 414 284 456 290 V368H-4Z"/>
+            <use href="#ridge"/><use href="#ridge" y="6"/><use href="#ridge" y="12"/>
+            <use href="#ridge" y="18"/><use href="#ridge" y="24"/><use href="#ridge" y="30"/>
+            <use href="#ridge" y="36"/><use href="#ridge" y="42"/><use href="#ridge" y="48"/>
+            <use href="#ridge" y="54"/><use href="#ridge" y="60"/><use href="#ridge" y="66"/>
+          </g>
+        </svg>
+        <div class="zone surface"><span>0 م</span><span>السطح</span></div>
+        <div class="zone twilight"><span>200 م</span><span>الشفق</span></div>
+        <div class="zone midnight"><span>1,000 م</span><span>منتصف الليل</span></div>
+        <div class="zone abyss"><span>4,000 م</span><span>الأعماق</span></div>
+        <div class="zone trench"><span>7,000 م</span><span>قاع الخندق</span></div>
+        <svg class="route" viewBox="0 0 450 365" preserveAspectRatio="none">
+          <path class="guide"/><path class="trail"/><g class="positions"></g>
+        </svg>
+        <span class="beacon"></span>
+        <span class="here">أنت هنا</span>
+      </div>
+      <div class="tracker-foot"><span class="zone-name">السطح</span><span>كل نقطة = ١٠ أمتار</span></div>
+    </aside>
+  </main>
 
+  <footer>
+    <span><svg viewBox="0 0 20 15" aria-hidden="true"><path d="M1 5Q4 1 8 5T15 5L19 3M1 10Q4 6 8 10T15 10L19 8"/></svg>٧ أسئلة · ٢٥ ثانية لكل سؤال</span>
+    <span>غوصة جديدة كل يوم</span>
+  </footer>
 </div>
-
-<div class="toast" id="toast"></div>
-
+<div class="toast" id="toast" role="status"></div>
+<dialog id="duel" dir="rtl" aria-labelledby="duelTitle"></dialog>
 <script src="js/data.js"></script>
 <script src="js/rarity.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/game.js"></script>
+<script type="module" src="js/multiplayer.js"></script>
 <script>
-  /* عرض شريط الفئات في البداية */
-  (function () {
-    var box = document.getElementById("tierLegend");
-    if (!box || !window.KR_TIERS) return;
-    window.KR_TIERS.filter(function (t) { return t.id !== "miss"; }).forEach(function (t) {
-      var s = document.createElement("span");
-      s.className = "tier-chip";
-      s.innerHTML = t.emoji + " " + t.name + ' <span class="pt">' + t.pts + "</span>";
-      box.appendChild(s);
-    });
-  })();
+  /* عرض الفئات في البداية فقط */
+  KR_TIERS.slice(1).forEach(function (t) {
+    var chip = document.createElement("span");
+    chip.className = "tier-chip";
+    chip.style.setProperty("--tint", t.color);
+    chip.innerHTML = '<i></i>' + t.name + '<b class="pt">' + t.pts + '</b>';
+    document.getElementById("tierLegend").appendChild(chip);
+  });
 </script>
 </body>
 </html>

@@ -1,0 +1,64 @@
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        ".read": "auth != null && (!data.exists() || data.child('status').val() == 'waiting' || ((data.child('players/p1/uid').val() == auth.uid || data.child('players/p2/uid').val() == auth.uid) && (data.child('status').val() != 'playing' || data.child('answers').hasChildren(['p1','p2']))))",
+        ".write": "auth != null && $code.matches(/^[A-Z0-9]{4}$/) && ((!data.exists() && newData.child('status').val() == 'waiting' && newData.child('players/p1/uid').val() == auth.uid) || (data.child('status').val() == 'waiting' && newData.child('status').val() == 'playing' && !data.child('players/p2').exists() && newData.child('players/p2/uid').val() == auth.uid && data.child('players/p1/uid').val() != auth.uid) || ((data.child('players/p1/uid').val() == auth.uid || data.child('players/p2/uid').val() == auth.uid) && (!newData.exists() || (data.child('players/p1/uid').val() == auth.uid && data.child('status').val() == 'playing' && data.child('answers').hasChildren(['p1','p2']) && (newData.child('status').val() == 'round_result' || newData.child('status').val() == 'finished')) || ((data.child('status').val() == 'finished' || (data.child('status').val() == 'round_result' && data.child('players/p1/uid').val() == auth.uid)) && newData.child('status').val() == 'playing'))))",
+        ".validate": "newData.hasChildren(['players','scores','currentRound','status','questionIds','roundId']) && ((newData.child('status').val() == 'waiting') == !newData.child('players/p2').exists()) && ((newData.child('status').val() == 'finished') == (newData.child('scores/p1').val() == 5 || newData.child('scores/p2').val() == 5)) && ((newData.child('status').val() == 'finished' || newData.child('status').val() == 'round_result') == newData.child('lastRoundResult').exists()) && (data.child('roundId').val() == newData.child('roundId').val() || (!newData.child('answers').exists() && !newData.child('submitted').exists())) && (data.child('status').val() != 'waiting' || !newData.child('answers').exists()) && (!newData.child('lastRoundResult').exists() || newData.child('answers').hasChildren(['p1','p2']))",
+        "status": {
+          ".read": "auth != null"
+        },
+        "players": {
+          ".read": "auth != null && (data.child('p1/uid').val() == auth.uid || data.child('p2/uid').val() == auth.uid)",
+          ".validate": "newData.hasChild('p1')",
+          "$seat": {
+            ".validate": "($seat == 'p1' || $seat == 'p2') && newData.hasChildren(['name','uid']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 24 && ((!data.exists() && newData.child('uid').val() == auth.uid) || (newData.child('uid').val() == data.child('uid').val() && newData.child('name').val() == data.child('name').val()))",
+            "uid": { ".validate": true },
+            "name": { ".validate": true },
+            "$other": { ".validate": false }
+          }
+        },
+        "questionIds": {
+          ".read": "auth != null && (data.parent().child('players/p1/uid').val() == auth.uid || data.parent().child('players/p2/uid').val() == auth.uid)",
+          ".validate": "newData.hasChildren(['0','19']) && newData.hasChild('' + newData.parent().child('currentRound').val())",
+          "$index": {
+            ".validate": "$index.matches(/^[0-9]+$/) && newData.isString() && newData.val().length <= 80 && (!data.exists() || data.parent().parent().child('status').val() == 'finished' || newData.val() == data.val())"
+          }
+        },
+        "currentRound": {
+          ".read": "auth != null && (data.parent().child('players/p1/uid').val() == auth.uid || data.parent().child('players/p2/uid').val() == auth.uid)",
+          ".validate": "newData.isNumber() && ((!data.exists() || data.parent().child('status').val() == 'finished') ? newData.val() == 0 : (data.parent().child('status').val() == 'round_result' ? newData.val() == data.val() + 1 : newData.val() == data.val()))"
+        },
+        "roundId": {
+          ".read": "auth != null && (data.parent().child('players/p1/uid').val() == auth.uid || data.parent().child('players/p2/uid').val() == auth.uid)",
+          ".validate": "newData.isString() && newData.val().length <= 32 && (!data.exists() || ((data.parent().child('status').val() == 'finished' || data.parent().child('status').val() == 'round_result') == (newData.val() != data.val())))"
+        },
+        "scores": {
+          ".read": "auth != null && (data.parent().child('players/p1/uid').val() == auth.uid || data.parent().child('players/p2/uid').val() == auth.uid)",
+          ".validate": "newData.hasChildren(['p1','p2'])",
+          "$seat": {
+            ".validate": "($seat == 'p1' || $seat == 'p2') && newData.isNumber() && ((!data.exists() || data.parent().parent().child('status').val() == 'finished') ? newData.val() == 0 : newData.val() == data.val() + (newData.parent().parent().child('lastRoundResult/winner').val() == $seat ? 1 : 0))"
+          }
+        },
+        "answers": {
+          "$seat": {
+            ".write": "auth != null && !data.exists() && data.parent().parent().child('status').val() == 'playing' && data.parent().parent().child('players/'+$seat+'/uid').val() == auth.uid",
+            ".validate": "($seat == 'p1' || $seat == 'p2') && newData.isString() && newData.val().length > 0 && newData.val().length <= 90 && (!data.exists() || data.val() == newData.val()) && newData.parent().parent().child('submitted/'+$seat).val() == newData.parent().parent().child('roundId').val()"
+          }
+        },
+        "submitted": {
+          ".read": "auth != null && (data.parent().child('players/p1/uid').val() == auth.uid || data.parent().child('players/p2/uid').val() == auth.uid)",
+          "$seat": {
+            ".write": "auth != null && !data.exists() && data.parent().parent().child('status').val() == 'playing' && data.parent().parent().child('players/'+$seat+'/uid').val() == auth.uid",
+            ".validate": "($seat == 'p1' || $seat == 'p2') && newData.val() == newData.parent().parent().child('roundId').val() && newData.parent().parent().child('answers/'+$seat).exists()"
+          }
+        },
+        "lastRoundResult": {
+          ".read": "auth != null && (data.parent().child('players/p1/uid').val() == auth.uid || data.parent().child('players/p2/uid').val() == auth.uid)",
+          ".validate": "newData.hasChildren(['p1','p2','winner','roundId']) && newData.child('roundId').val() == data.parent().child('roundId').val() && (newData.child('winner').val() == 'p1' || newData.child('winner').val() == 'p2' || newData.child('winner').val() == 'tie') && newData.child('p1/text').val() == data.parent().child('answers/p1').val() && newData.child('p2/text').val() == data.parent().child('answers/p2').val()"
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
