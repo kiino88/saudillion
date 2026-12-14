@@ -1,4 +1,3 @@
-// انسخ إعدادات تطبيق الويب من Firebase هنا. فعّل الدخول المجهول وانشر قواعد الغرف.
 const firebaseConfig = {
   apiKey: "AIzaSyA6bNyQzR-21XtEiEiu6_I-N-MSMo2kzIQ",
   authDomain: "saudillion.firebaseapp.com",
@@ -21,7 +20,6 @@ export function normalizeArabic(str) {
 }
 
 export function grade(prompt, text) {
-  // نفس المطابقة وسلّم النقاط في الغوصة الفردية، عند الإرسال وعند حسم الجولة.
   const score = window.KR_Rarity.scoreAnswer(prompt, normalizeArabic(text) || text);
   if (!score.ok) return { text, valid: false, rarity: null, reason: score.reason };
   return { text, valid: true, rarity: score.points };
@@ -61,7 +59,6 @@ function newMatch() {
   };
 }
 
-// المعاملة تطابق معرّف الجولة حتى لا تعيد رسالة متأخرة احتساب نقطة أو بدء جولة.
 export function resolveRound(room, roundId) {
   if (room?.status !== "playing" || room.roundId !== roundId ||
       !room.answers?.p1 || !room.answers?.p2) return;
@@ -83,7 +80,6 @@ export function nextRound(room, roundId) {
   if (room?.status !== "round_result" || room.roundId !== roundId) return;
   const currentRound = room.currentRound + 1;
   const ids = room.questionIds.slice();
-  // إذا كثرت التعادلات نخلط دفعة إضافية مع تجنب تكرار السؤال السابق مباشرةً.
   if (currentRound >= ids.length) {
     const extra = shuffleIds();
     if (extra[0] === ids.at(-1)) extra.push(extra.shift());
@@ -100,7 +96,6 @@ export function rematch(room, roundId) {
   return { ...room, ...newMatch(), status: "playing" };
 }
 
-// لا تُحمّل حزم Firebase عند لعب الغوصة الفردية.
 let connection;
 async function connect() {
   const base = "https://www.gstatic.com/firebasejs/10.14.1/";
@@ -110,7 +105,6 @@ async function connect() {
     import(base + "firebase-database.js")
   ]);
   const app = appSdk.initializeApp(firebaseConfig, "duel");
-  // هوية مستقلة في كل تبويب حتى يقدر لاعبان على نفس الجهاز يجرّبون الغرفة.
   const auth = authSdk.initializeAuth(app, { persistence: authSdk.inMemoryPersistence });
   const db = dbSdk.getDatabase(app);
   const { user } = await authSdk.signInAnonymously(auth);
@@ -173,7 +167,7 @@ class Room {
   }
 
   async change(transition) {
-    // قد تبدأ معاملة Firebase بقيمة فارغة إذا كانت الذاكرة المحلية تحتوي حقولًا متفرقة فقط.
+    // Partial listeners can leave the first transaction snapshot empty.
     const initial = (await this.api.get(this.ref)).val();
     if (this.closed || !initial) return;
     return this.api.runTransaction(this.ref, current => {
@@ -187,7 +181,7 @@ class Room {
     this.disconnect = onDisconnect(this.ref);
     await this.disconnect.remove();
     if (this.closed) return;
-    // ما نراقب answers. القواعد تحجب إجابة الخصم حتى يكتمل الإرسال من الطرفين.
+    // Listen to submission flags only. Answers stay private until both players submit.
     const fields = ["status", "players", "scores", "questionIds", "currentRound",
       "roundId", "submitted", "lastRoundResult"];
     const pending = new Set(fields);
@@ -199,7 +193,6 @@ class Room {
         fail(new RoomError("غادر خويك الغرفة أو انقطع الاتصال. تقدر تبدأ غرفة جديدة."));
         return;
       }
-      // تصل إشعارات الحقول تباعاً. لا نعرض نتيجة قديمة مع سؤال جديد.
       const showingResult = state.status === "round_result" || state.status === "finished";
       if (!state.scores || !state.questionIds || state.currentRound == null || !state.roundId) return;
       if (state.status !== "waiting" && !state.players.p2) return;
@@ -210,7 +203,6 @@ class Room {
         return;
       }
       render(state);
-      // المضيف وحده يحسم الجولة وينقل اللاعبين معاً، والمعاملة تحمي من تكرار التنفيذ.
       if (this.seat !== "p1") return;
       const id = state.roundId;
       const ready = PLAYERS.every(key => state.submitted?.[key] === id);
@@ -234,7 +226,7 @@ class Room {
         if (this.closed) return;
         this.state[key] = snapshot.val();
         pending.delete(key);
-        // نجمع إشعارات الحقول من نفس الكتابة قبل تحديث الشاشة.
+        // Coalesce field updates from the same write.
         clearTimeout(this.repaint);
         this.repaint = setTimeout(update, 0);
       }, fail);
@@ -243,7 +235,6 @@ class Room {
   }
 
   submit(answer, id) {
-    // نرسل معرّف الجولة مع الإجابة حتى ترفض القواعد أي إرسال متأخر.
     return this.api.update(this.ref, {
       ["answers/" + this.seat]: answer,
       ["submitted/" + this.seat]: id
@@ -257,7 +248,6 @@ class Room {
     clearTimeout(this.repaint);
     for (const unsubscribe of this.listeners) unsubscribe();
     this.listeners = [];
-    // إذا انقطع الاتصال قبل وصول الحذف، ينفذه الخادم بدلاً من المتصفح.
     if (removeRoom) this.api.remove(this.ref).then(() => this.disconnect?.cancel()).catch(() => {});
     else this.disconnect?.cancel().catch(() => {});
   }
@@ -375,7 +365,7 @@ function initDuel() {
 
   function scoreboard(room) {
     return `<div class="mp-score">${PLAYERS.map(key => `
-      <div class="mp-person ${key === active.seat ? "mp-me" : ""}">
+      <div class="mp-person ${key === active.seat ? "mp-me" : ""} ${key === room.lastRoundResult?.winner ? "mp-won" : ""}">
         <span>${key === active.seat ? "أنت" : "خويك"}</span>
         <bdi dir="auto" data-player="${key}"></bdi>
         <strong aria-label="فاز بـ${room.scores[key]} من ٥ جولات">${room.scores[key]}</strong>
@@ -388,7 +378,7 @@ function initDuel() {
     clearTimeout(connectingTimer);
     const turn = room.roundId;
     const nextView = turn + ":" + room.status;
-    if (view === nextView) return; // لا نمسح النص أثناء كتابة اللاعب إذا أرسل خصمه أولًا.
+    if (view === nextView) return;
     view = nextView;
     if (room.status === "waiting") return waiting(active);
     const prompt = questionFor(room);
@@ -430,7 +420,10 @@ function initDuel() {
           <div class="mp-answer ${result.winner === key ? "mp-best" : ""}" data-result="${key}">
             <bdi dir="auto" data-player="${key}"></bdi>
             <bdi class="mp-text" dir="auto"></bdi>
-            <div class="mp-validity"><span></span><strong></strong></div>
+            <div class="mp-validity">
+              <svg class="gem" viewBox="0 0 48 48" aria-hidden="true"><use href="#gem"/></svg>
+              <span></span><strong></strong>
+            </div>
             <div class="mp-meter" aria-hidden="true"><i></i></div>
           </div>`).join("")}
         </div>
@@ -461,6 +454,7 @@ function initDuel() {
           ? answer.rarity : 0;
         summary.querySelector("span").textContent = answer.valid ? tier?.name || "صحيحة" : "غير صحيحة";
         summary.querySelector("strong").textContent = points + (points === 10 ? " نقاط" : " نقطة");
+        item.style.setProperty("--tint", tier?.color || "var(--muted)");
         item.style.setProperty("--mp-fill", points + "%");
         summary.classList.toggle("mp-invalid", !answer.valid);
       }
@@ -545,7 +539,6 @@ function initDuel() {
           try {
             if (await candidate.create()) { room = candidate; break; }
           } catch (error) {
-            // إذا كان الرمز محجوزًا لغرفة خاصة نجرّب رمزًا آخر.
             if (!/permission.denied/i.test(error.message)) throw error;
             const status = await client.api.get(client.api.child(candidate.ref, "status"));
             if (!status.exists()) throw error;

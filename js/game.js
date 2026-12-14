@@ -1,15 +1,9 @@
-/* =====================================================================
-   سعوديليون — منطق اللعبة الرئيسي
-   ===================================================================== */
 (function () {
   "use strict";
 
   var R = window.KR_Rarity;
   var SFX = window.KR_SFX;
   var PROMPTS = window.KR_PROMPTS;
-  // اسم العرض مشترك بين دليل الفئات ونتائج الغوصة والمواجهة.
-  var topTier = window.KR_TIERS.find(function (tier) { return tier.pts === 100; });
-  topTier.name = "واحد في السعوديليون";
 
   var QUESTIONS_PER_DIVE = 7;
   var SECONDS = 25;
@@ -26,13 +20,12 @@
     locked: false,
     deadline: 0,
     startTs: 0,
-    used: []           // إجابات مستخدمة في نفس الغوصة (لتلميحات)
+    used: []
   };
 
   var STORE_KEY = "kr_saudi_v2";
   var SETTINGS_KEY = "kr_saudi_settings_v2";
 
-  /* ------------------------------------------------------------ أدوات */
   function $(s) { return document.querySelector(s); }
   function $$(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
 
@@ -50,7 +43,7 @@
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(o)); } catch (e) {}
   }
 
-  // تشفير تاريخ اليوم (نفس ترتيب الأسئلة لكل الناس في نفس اليوم)
+  // Seed the daily shuffle with the local calendar date.
   function daySeed() {
     var d = new Date();
     var s = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
@@ -63,7 +56,6 @@
   function dailyQueue() {
     var seed = daySeed();
     var idx = PROMPTS.map(function (_, i) { return i; });
-    // خلط ثابت حسب اليوم
     for (var i = idx.length - 1; i > 0; i--) {
       var r = hashSeed(seed + i * 7.31);
       var j = Math.floor(r * (i + 1));
@@ -98,7 +90,6 @@
     t._t = setTimeout(function () { t.classList.remove("show"); }, ms || 2000);
   }
 
-  /* ==================== الرسم يستعمل نتائج الغوصة الفعلية ==================== */
   var levels = [
     [0, 24, "السطح"], [200, 76, "منطقة الشفق"], [1000, 146, "منتصف الليل"],
     [4000, 244, "منطقة الأعماق"], [7000, 331, "قاع الخندق"]
@@ -116,7 +107,6 @@
     return { y: levels[4][1], zone: levels[4][2] };
   }
 
-  /* موضع الكاميرا من العمق الفعلي، بمعزل عن عدّاد السؤال وحساب النقاط. */
   var camera = { meters: 0, target: 0, frame: 0 };
   var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -125,7 +115,6 @@
     function ramp(from, to) {
       return Math.max(0, Math.min(1, (meters - from) / (to - from)));
     }
-    // المشهد يتحرك بسرعات مختلفة بحسب بُعد كل طبقة عن اللاعب.
     ocean.style.setProperty("--lift", Math.min(meters * 3, 340) + "px");
     ocean.style.setProperty("--distance", (meters * .64 + 120 * ramp(0, 120)) + "px");
     ocean.style.setProperty("--dusk", ramp(90, 600));
@@ -158,7 +147,6 @@
       return;
     }
 
-    // كل إجابة أندر تعطي نزول أطول، من دون تعطيل زر السؤال التالي.
     var gain = meters - from;
     var duration = 760 + Math.min(gain, 1000) * .65;
     var start = performance.now();
@@ -200,12 +188,13 @@
     var trail = "M" + x + " " + depth.y;
     var positions = $(".positions");
     positions.replaceChildren();
-    function mark() {
+    function mark(tier) {
       var point = document.createElementNS("http://www.w3.org/2000/svg", "circle");
       point.setAttribute("class", "route-point");
       point.setAttribute("cx", x);
       point.setAttribute("cy", depth.y);
       point.setAttribute("r", meters ? 3 : 4);
+      if (tier) point.style.fill = tier.color;
       positions.appendChild(point);
     }
     mark();
@@ -216,7 +205,7 @@
       x = 265 - (i + 1) * 23 - Math.sin((i + 1) * Math.PI / 3.5) * 20;
       var mid = (oldY + depth.y) / 2;
       trail += " C" + oldX + " " + mid + " " + x + " " + mid + " " + x + " " + depth.y;
-      mark();
+      mark(answer.result.tier);
     });
     $(".trail").setAttribute("d", trail);
     $(".guide").setAttribute("d", "M" + x + " " + depth.y + "H12");
@@ -228,7 +217,6 @@
     $(".zone-name").textContent = depth.zone;
   }
 
-  /* ------------------------------------------------ الإرسال التلقائي */
   function autoOn() {
     var s = loadSettings();
     return s.autoSubmit !== false;
@@ -249,7 +237,6 @@
     toast(s.autoSubmit ? "المسافة ترسل الإجابة المكتملة تلقائيًا" : "الإرسال بزر الإرسال أو Enter");
   }
 
-  /* ------------------------------------------------------- المؤقّت */
   function startTimer() {
     stopTimer();
     state.timeLeft = SECONDS;
@@ -288,7 +275,6 @@
     num.className = "timer-num" + (secs <= 5 ? " danger" : "");
   }
 
-  /* --------------------------------------------------- شاشة السؤال */
   function resetHint() {
     $("#qHint").textContent = "جرّب قد ما تبي لين تصيب أو يخلص الوقت.";
     $("#qHint").classList.remove("retry");
@@ -302,7 +288,6 @@
     $("#qCat").textContent = p.cat || "سؤال";
     $("#qText").textContent = p.q;
     $("#qText").style.animation = "none";
-    // إعادة تشغيل الأنيميشن
     void $("#qText").offsetWidth;
     $("#qText").style.animation = "";
 
@@ -312,7 +297,6 @@
     $("#sendBtn").disabled = false;
     $("#qNum").textContent = (state.index + 1) + " / " + state.queue.length;
 
-    // نقاط التقدم
     var dots = $("#dots");
     dots.innerHTML = "";
     for (var i = 0; i < state.queue.length; i++) {
@@ -329,7 +313,6 @@
     startTimer();
   }
 
-  /* ------------------------------------------------------- الإرسال */
   function submit(isTimeout) {
     if (state.locked) return;
     isTimeout = isTimeout || Date.now() >= state.deadline;
@@ -338,7 +321,6 @@
     var res = R.scoreAnswer(p, isTimeout ? "" : raw);
     if (isTimeout) res.reason = "timeout";
 
-    // الخطأ ما ينهي السؤال ولا يغيّر موعد انتهاء الوقت.
     if (!isTimeout && !res.ok) {
       $("#qHint").classList.add("retry");
       $("#qHint").textContent = !raw ? "اكتب إجابتك قبل ما يخلص الوقت." :
@@ -364,16 +346,17 @@
     renderFeedback(p, res, isTimeout, raw);
   }
 
-  /* ----------------------------------------------- شاشة التغذية الراجعة */
   function renderFeedback(p, res, isTimeout, raw) {
     var tier = res.tier;
-    $("#screenFeedback").dataset.status = res.ok ? "correct" : "miss";
-    $("#fbEmoji").textContent = tier.emoji;
+    var panel = $("#screenFeedback");
+    panel.dataset.status = res.ok ? "correct" : "miss";
+    panel.style.setProperty("--tint", tier.color);
+    panel.style.setProperty("--power", res.points / 100);
     $("#fbTitle").textContent = isTimeout ? "خلص الوقت!" : tier.name;
     $("#fbLine").textContent = isTimeout ? "انتهت الـ٢٥ ثانية. عمقك ما تغيّر." : tier.line;
     $("#fbPoints").textContent = (res.points > 0 ? "+" : "") + res.points;
+    $("#fbPoints").dataset.unit = res.points === 10 ? "نقاط" : "نقطة";
 
-    // نعرض إجابة اللاعب وحدها، بدون أي إجابات من المكتبة.
     var box = $("#fbAnswer");
     box.textContent = "";
     box.style.display = raw ? "block" : "none";
@@ -384,19 +367,18 @@
       box.appendChild(answer);
     }
 
-    // عمق الغوص
     var depthTotal = state.totalPoints * 10;
     $(".depth-gain").textContent = res.ok ? "نزلت " + (res.points * 10).toLocaleString("en-US") + " م" : "";
     $("#depthNow").textContent = depthTotal.toLocaleString("en-US") + " م";
-    $("#depthBar").style.width = Math.min(100, (state.totalPoints / (QUESTIONS_PER_DIVE * 100)) * 100) + "%";
+    var bar = $("#depthBar");
+    bar.style.setProperty("--start-fill", state.totalPoints ? 1 - res.points / state.totalPoints : 0);
+    bar.style.width = Math.min(100, state.totalPoints / QUESTIONS_PER_DIVE) + "%";
 
-    // صوت
     if (SFX) {
       if (res.ok) SFX.correct(tier.id);
       else SFX.timeout();
     }
 
-    // اهتزاز بسيط للغلط
     if (!res.ok && navigator.vibrate) { try { navigator.vibrate([28, 40, 28]); } catch (e) {} }
     if (res.ok && tier.pts >= 60 && navigator.vibrate) { try { navigator.vibrate(18); } catch (e) {} }
 
@@ -405,10 +387,6 @@
 
     show("screenFeedback");
     $("#nextBtn").focus({ preventScroll: true });
-    setTimeout(function () {
-      var bar = $("#depthBar");
-      bar.style.width = Math.min(100, (state.totalPoints / (QUESTIONS_PER_DIVE * 100)) * 100) + "%";
-    }, 60);
   }
 
   function escapeHtml(s) {
@@ -417,7 +395,6 @@
     });
   }
 
-  /* -------------------------------------------------------- التالي */
   function next() {
     if (SFX) SFX.click();
     state.index++;
@@ -428,13 +405,12 @@
     }
   }
 
-  /* ---------------------------------------------------- شاشة النهاية */
   function rankFor(points) {
     if (points <= 70) return { name: "عوالق", emoji: "🫧", line: "تراها بداية، البحر قدامك" };
     if (points <= 140) return { name: "سمكة صغيرة", emoji: "🐟", line: "تعرف الأساسيات، كمّل غوص" };
     if (points <= 220) return { name: "غواص", emoji: "🤿", line: "مستواك حلو! جبت إجابات مو الكل يعرفها" };
     if (points <= 320) return { name: "غواص عميق", emoji: "🦑", line: "ما شاء الله، معلوماتك غزيرة" };
-    if (points <= 450) return { name: topTier.name, emoji: "🌟", line: "قليل اللي يوصل هنا" };
+    if (points <= 450) return { name: "واحد في السعوديليون", emoji: "🌟", line: "قليل اللي يوصل هنا" };
     return { name: "أسطورة البحر الأحمر", emoji: "👑", line: "دخلت التاريخ — نادر جداً" };
   }
 
@@ -447,22 +423,21 @@
     $("#rankBadge").innerHTML = rank.emoji + " " + rank.name;
     $("#rankLine").textContent = rank.line;
 
-    // تفصيل الأسئلة
     $(".share-preview").open = false;
     var bd = $("#breakdown");
     bd.innerHTML = "";
     state.answers.forEach(function (a, i) {
       var row = document.createElement("div");
       row.className = "bd-row";
+      row.style.setProperty("--tint", a.result.tier.color);
       row.style.animationDelay = (i * 70) + "ms";
       row.innerHTML =
-        '<span class="e">' + a.result.tier.emoji + "</span>" +
         '<span class="q">' + escapeHtml(a.prompt.q) + "</span>" +
+        '<span class="e">' + a.result.tier.name + "</span>" +
         '<span class="p">' + a.result.points + "</span>";
       bd.appendChild(row);
     });
 
-    // نص المشاركة
     var tierEmoji = state.answers.map(function (a) { return a.result.tier.emoji; }).join("");
     var shareTxt =
       "🐋 سعوديليون — غوصة " + (state.mode === "daily" ? "اليوم" : "حرة") + "\n" +
@@ -472,7 +447,6 @@
       "جرّبها: أنت أعمق ولا أنا؟";
     $("#shareBox").textContent = shareTxt;
 
-    // أفضل نتيجة
     var store = loadStore();
     var key = state.mode === "daily" ? ("daily-" + daySeed()) : "free";
     var bestPrev = store[key] || 0;
@@ -488,7 +462,6 @@
     if (pts >= 450 && navigator.vibrate) { try { navigator.vibrate([30, 60, 30, 60, 60]); } catch (e) {} }
   }
 
-  /* ------------------------------------------------------ بدء اللعبة */
   function startGame(mode) {
     if (SFX) { SFX.unlock(); SFX.click(); }
     state.mode = mode;
@@ -501,7 +474,6 @@
     renderQuestion();
   }
 
-  /* ------------------------------------------------------ الإعدادات */
   function applySettings() {
     var s = loadSettings();
     if (SFX) SFX.setEnabled(s.sound !== false);
@@ -525,11 +497,9 @@
     el.textContent = best > 0 ? "🏆 أفضل غوص لك: " + best + " نقطة (" + (best * 10) + " م)" : "";
   }
 
-  /* ------------------------------------------------------- التشغيل */
   function init() {
     applySettings();
 
-    // ربط الأزرار
     $("#startDaily").addEventListener("click", function () { startGame("daily"); });
     $("#startFree").addEventListener("click", function () { startGame("free"); });
     $("#sendBtn").addEventListener("click", function () { submit(false); });
@@ -537,7 +507,6 @@
     $("#soundBtn").addEventListener("click", toggleSound);
     $("#autoBtn").addEventListener("click", toggleAuto);
 
-    // المسافة ترسل الإجابة الكاملة فقط، ولا تقطع اسماً مركّباً أو تستهلك محاولة.
     $("#answerInput").addEventListener("input", function (e) {
       var v = e.target.value;
       if (e.target.hasAttribute("aria-invalid")) resetHint();
@@ -573,7 +542,6 @@
       }
     });
 
-    // اختصارات لوحة المفاتيح
     document.addEventListener("keydown", function (e) {
       if (e.isComposing || e.repeat || e.defaultPrevented) return;
       if (e.target.closest("button, summary, a")) return;
@@ -584,13 +552,11 @@
       }
     });
 
-    // أول لمسة تفتح الصوت
     document.addEventListener("pointerdown", function once() {
       if (SFX) SFX.unlock();
       document.removeEventListener("pointerdown", once);
     }, { once: true });
 
-    // فقاعة خلفية كل فترة
     setInterval(function () {
       if (SFX && Math.random() > 0.55 && $("#soundBtn").getAttribute("aria-pressed") === "true") SFX.bubble();
     }, 4200);

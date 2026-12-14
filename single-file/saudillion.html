@@ -9,7 +9,6 @@
 <meta property="og:description" content="غُص بإجاباتك النادرة في ٧ أسئلة، أو تحدّ خويك وشوف مين يسبق ويفوز بـ٥ جولات.">
 <title>سعوديليون — غوصة اليوم</title>
 <style>
-/* سعوديليون — كل درجات الألوان والخطوط محليّة */
 :root {
   color-scheme: dark;
   --deep-0: #09121b;
@@ -32,12 +31,12 @@
   --gold: #ffd28c;
   --error-bg: #36252c;
   --tier-miss: var(--coral);
-  --tier-krillion: var(--glow);
-  --tier-deep: #70dbc7;
-  --tier-rare: #66c6d2;
-  --tier-schooler: #70acc8;
-  --tier-clever: #819bb8;
-  --tier-plankton: #8694a8;
+  --tier-krillion: #ffcf4a;
+  --tier-deep: #ff686e;
+  --tier-rare: #c392ff;
+  --tier-schooler: #66b5ff;
+  --tier-clever: #5ce29c;
+  --tier-plankton: #d4dde6;
   --grid: rgb(174 214 241 / 9%);
   --line: rgb(153 195 224 / 23%);
   --halo: rgb(139 242 204 / 14%);
@@ -96,7 +95,7 @@ h2 { font-size: clamp(1.5rem, 3vw, 2.375rem); }
 .mark { width: 32px; aspect-ratio: 1; border-radius: 8px; display: grid; place-items: center; }
 .mark svg { width: 21px; height: 21px; }
 .mode { display: none; gap: 8px; color: var(--glow); font-size: .81rem; }
-.mode::before, .mini-toggle::before, .tier-chip i { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.mode::before, .mini-toggle::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
 .help-btn, .icon-btn, .btn.ghost, kbd { border: 1px solid var(--stroke); border-radius: 7px; background: transparent; }
 .help-btn, .icon-btn {
   font-size: .8rem; font-weight: 500; min-height: 40px;
@@ -137,7 +136,6 @@ footer { justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 
 footer span { gap: 7px; }
 footer svg { width: 15px; }
 
-/* البداية */
 .hero { gap: 18px; justify-content: space-between; }
 .hero h2 { margin: 4px 0; }
 .rules { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); }
@@ -150,12 +148,18 @@ footer svg { width: 15px; }
 .legend { padding-top: 16px; border-top: 1px solid var(--stroke); }
 .legend h3 { justify-content: space-between; font-size: .93rem; margin-bottom: 12px; }
 .legend h3 span { color: var(--muted); font-weight: 400; font-size: .75rem; }
-.tier-legend { gap: 8px 28px; }
-.tier-chip { display: flex; align-items: center; gap: 9px; font-size: .86rem; color: var(--muted); }
-.tier-chip .pt { color: var(--text); font-size: .88rem; margin-inline-start: auto; }
-.tier-chip i { background: var(--tint); width: 7px; height: 7px; }
+.symbols { position: absolute; width: 0; height: 0; }
+.gem { color: var(--tint); filter: drop-shadow(0 1px 5px color-mix(in srgb, currentColor 32%, transparent)); }
+.tier-legend { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.tier-chip {
+  display: grid; justify-items: center; gap: 3px; padding: 8px 2px;
+  color: var(--tint); font-size: .82rem; font-weight: 700;
+  border-radius: 9px; border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  background: linear-gradient(color-mix(in srgb, currentColor 10%, transparent), transparent);
+}
+.tier-chip .pt { font-size: .95rem; line-height: 1.3; }
+.tier-chip .gem { width: 26px; height: 26px; }
 
-/* السؤال والوقت */
 .question-top, .game-footer, .fb-summary, .final-score { justify-content: space-between; gap: 10px; }
 .question-top, .fb-summary { border-bottom: 1px solid var(--stroke); padding-bottom: 19px; }
 .qcount { color: var(--text); font-size: .82rem; }
@@ -191,7 +195,6 @@ kbd { font-size: .7rem; padding: 3px 6px; border-radius: 4px; direction: ltr; }
 .mini-toggle { font-size: inherit; min-height: 36px; font-weight: 500; color: var(--muted); }
 .mini-toggle.on::before { color: var(--glow); }
 
-/* لوحة العمق */
 .tracker { display: flex; flex-direction: column; gap: 13px; padding: 18px 15px; }
 .tracker-head { justify-content: space-between; align-items: flex-end; }
 .tracker-head h2, .score > span { font-size: .8rem; }
@@ -233,27 +236,71 @@ kbd { font-size: .7rem; padding: 3px 6px; border-radius: 4px; direction: ltr; }
 .tracker-foot { justify-content: space-between; font-size: .74rem; }
 .zone-name { color: var(--glow); }
 
-/* نتيجة السؤال ونهاية الغوصة */
-.feedback { gap: 20px; justify-content: space-between; --status: var(--glow); }
-.feedback[data-status="miss"] { --status: var(--coral); }
+.feedback { gap: 20px; justify-content: space-between; }
+.stage .feedback[data-status="correct"] {
+  border-color: color-mix(in srgb, var(--tint) 42%, var(--line));
+  background: radial-gradient(ellipse at 93% 32%, color-mix(in srgb, var(--tint) 13%, transparent), transparent 60%), var(--glass);
+}
 .fb-index { color: var(--muted); font-size: .9rem; }
-.fb-head { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px; }
-.fb-emoji { font-size: 2rem; }
-.fb-title { font-size: 1.6rem; margin-bottom: 5px; }
-.fb-points { color: var(--status); font-size: 2.25rem; font-weight: 800; grid-column: 2; text-align: right; line-height: 1.18; }
-.fb-points::after { content: " نقطة"; font-size: .9rem; font-weight: 500; }
+.fb-head { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px 16px; color: var(--tint); }
+.fb-emoji {
+  width: 58px; aspect-ratio: 1; display: grid; place-items: center; position: relative;
+  border-radius: 50%; border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  background: color-mix(in srgb, currentColor 11%, var(--deep-1));
+}
+.fb-emoji svg { width: 72%; height: 72%; }
+[data-status="correct"] .hourglass, [data-status="miss"] .gem { display: none; }
+.fb-title { font-size: 1.75rem; margin-bottom: 4px; }
+.fb-points {
+  display: inline-flex; align-items: baseline; gap: 7px; font: 800 2.45rem/1.2 var(--mono);
+  grid-column: 2; justify-self: start; transform-origin: right;
+}
+.fb-points::after { content: attr(data-unit); font: 600 .92rem var(--font); }
 .fb-answer { border-radius: 9px; padding: 16px; background: var(--deep-1); font-size: .89rem; color: var(--muted); overflow-wrap: anywhere; }
 .fb-answer bdi { color: var(--text); font-size: 1.13rem; font-weight: 700; margin-inline: 8px; }
 .fb-depth { gap: 13px; font-size: .87rem; color: var(--muted); }
 .depth-bar { flex: 1; background: var(--track); height: 6px; border-radius: 6px; overflow: hidden; }
-.depth-fill { height: 100%; background: var(--glow); transition: width .5s; }
+.depth-fill { height: 100%; background: var(--tint); transform-origin: right; }
 .depth-val { color: var(--text); }
 .final-score { flex-wrap: wrap; }
 .final-unit { font-size: .88rem; color: var(--muted); }
 .final-depth { color: var(--text); font-size: 2rem; font-weight: 800; }
 .breakdown { margin: 16px 0 10px; border-block: 1px solid var(--stroke); padding: 10px 0; }
-.bd-row { display: flex; align-items: center; gap: 9px; font-size: .84rem; padding: 5px 0; color: var(--muted); }
-.bd-row .p { margin-inline-start: auto; color: var(--glow); }
+.bd-row { display: flex; align-items: center; gap: 9px; font-size: .84rem; padding: 6px 0; color: var(--muted); }
+.bd-row .e { margin-inline-start: auto; color: var(--tint); font-weight: 600; white-space: nowrap; }
+.bd-row .p { min-width: 3ch; text-align: end; color: var(--tint); font-weight: 700; }
+.feedback.active[data-status="correct"] .fb-emoji::before,
+.feedback.active[data-status="correct"] .fb-emoji::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  opacity: 0; animation: tier-wave .77s .19s ease-out both;
+}
+.fb-emoji::before { border: 2px solid currentColor; }
+.fb-emoji::after {
+  background: repeating-conic-gradient(from 7deg, currentColor 0deg 4deg, transparent 5deg 30deg);
+  mask: radial-gradient(closest-side, transparent 69%, currentColor 73%);
+}
+.feedback.active[data-status="correct"] .fb-emoji .gem { animation: tier-drop .73s cubic-bezier(.2,.8,.25,1) both; }
+.feedback.active .fb-title, .feedback.active .depth-gain, .final.active .bd-row { animation: tier-rise .38s ease-out both; }
+.feedback.active[data-status="correct"] .fb-points { animation: tier-score .58s .18s ease-out both; }
+.feedback.active[data-status="correct"] .depth-fill { animation: tier-fill .8s .22s ease-out both; }
+@keyframes tier-drop {
+  0% { opacity: 0; transform: translateY(-38px) scale(.28) rotate(-32deg); }
+  33% { opacity: 1; transform: translateY(4px) scale(calc(1.2 + var(--power) * .38)) rotate(7deg); }
+  63% { transform: translateY(-3px) scale(.91) rotate(-3deg); }
+  82% { transform: scale(1.09); }
+}
+@keyframes tier-wave {
+  0% { opacity: 0; transform: scale(.65); }
+  20% { opacity: .92; }
+  100% { opacity: 0; transform: scale(calc(1.32 + var(--power) * .67)); }
+}
+@keyframes tier-score {
+  0% { opacity: 0; transform: translateY(14px) scale(.52); }
+  40% { opacity: 1; transform: scale(1.18); text-shadow: 0 0 18px currentColor; }
+  70% { transform: scale(.93); }
+}
+@keyframes tier-rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes tier-fill { from { transform: scaleX(var(--start-fill, 0)); } }
 .share-preview { margin-bottom: 16px; color: var(--muted); font-size: .87rem; }
 .share-box { white-space: pre-wrap; overflow-wrap: anywhere; padding: 14px; margin-top: 10px; border: 1px dashed var(--stroke); border-radius: 8px; }
 .final-actions { grid-template-columns: 1fr 1fr; }
@@ -272,7 +319,6 @@ kbd { font-size: .7rem; padding: 3px 6px; border-radius: 4px; direction: ltr; }
   .answer-input:not(:disabled):not([aria-invalid]):hover { border-color: var(--sea); }
 }
 
-/* الجوال أولاً، ثم الأجهزة اللوحية والشاشات الواسعة */
 @media (min-width: 520px) {
   body { padding: 32px 4% 30px; }
   .topbar { gap: 12px; }
@@ -286,7 +332,7 @@ kbd { font-size: .7rem; padding: 3px 6px; border-radius: 4px; direction: ltr; }
   .card { padding: 26px; }
   .hero { gap: 20px; }
   .start-actions { grid-template-columns: 1.35fr 1fr; }
-  .tier-legend { grid-template-columns: 1fr 1fr; }
+  .tier-legend { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 5px; }
   .rule { font-size: .88rem; }
   .rule b { font-size: 1.85rem; }
   .input-wrap { flex-direction: row; }
@@ -305,7 +351,7 @@ kbd { font-size: .7rem; padding: 3px 6px; border-radius: 4px; direction: ltr; }
   .fb-head { grid-template-columns: auto 1fr auto; gap: 16px; }
   .fb-points { grid-column: auto; }
   .fb-title { font-size: 2rem; }
-  .fb-emoji { font-size: 2.5rem; }
+  .fb-emoji { width: 74px; }
   .final-actions { grid-template-columns: repeat(4,1fr); }
   .bd-row { font-size: .89rem; }
   footer { font-size: .76rem; margin-top: 32px; }
@@ -326,14 +372,13 @@ kbd { font-size: .7rem; padding: 3px 6px; border-radius: 4px; direction: ltr; }
   .tracker-foot { margin-top: 2px; }
   .tracker { min-height: 526px; }
   .chart { min-height: 350px; }
-  .tier-chip { font-size: .91rem; }
+  .tier-chip { font-size: .88rem; }
+  .tier-legend { gap: 9px; }
   .feedback { gap: 26px; }
 }
 @media (min-width: 1200px) {
   .stage { grid-template-columns: minmax(0,736fr) minmax(0,492fr); }
-  .tier-legend { column-gap: 48px; }
 }
-/* سطح البحر، ثم الشفق ومنتصف الليل والخندق */
 #ocean {
   position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
   background: linear-gradient(var(--water-top), var(--water-base) 58%, var(--deep-0));
@@ -410,7 +455,7 @@ kbd { font-size: .7rem; padding: 3px 6px; border-radius: 4px; direction: ltr; }
 .app:has(#screenStart.active) .depth-status, .app:not(:has(#screenStart.active)) .intro .sub { display: none; }
 .app.descending .depth-status { color: var(--glow); }
 .chart .beacon, .chart .here { transition: top .8s ease, left .8s ease; }
-.fb-depth .depth-gain { font-variant-numeric: tabular-nums; color: var(--glow); }
+.fb-depth .depth-gain { font-variant-numeric: tabular-nums; color: var(--tint); }
 .fb-depth .depth-gain:empty { display: none; }
 .final-score:focus-visible { outline: none; box-shadow: 3px 0 var(--glow); padding-inline-start: 10px; }
 @keyframes light-shift { from { transform: scale(1.05) skewX(-3deg); } to { transform: scale(1.15) skewX(5deg); } }
@@ -442,7 +487,6 @@ kbd { font-size: .7rem; padding: 3px 6px; border-radius: 4px; direction: ltr; }
 
 </style>
 <style>
-/* المواجهة تستخدم ألوان الواجهة الأصلية وتبقى داخل نافذة مستقلة. */
 #startDuel[hidden] { display: none; }
 #startDuel {
   grid-column: 1 / -1; color: var(--foam); border-color: var(--reef);
@@ -513,11 +557,12 @@ body:has(#duel[open]) { overflow: hidden; }
   border: 1px solid var(--stroke); overflow-wrap: anywhere;
 }
 .mp-person { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 2px 6px; }
-.mp-me, .mp-best { border-color: var(--reef); background: linear-gradient(130deg, var(--pine), var(--deep-1)); }
+.mp-me { border-color: var(--reef); background: linear-gradient(130deg, var(--pine), var(--deep-1)); }
 .mp-person span, .mp-answer [data-player] { color: var(--muted); font-size: .76rem; }
 .mp-person bdi { font-size: .91rem; font-weight: 600; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
 .mp-person strong { grid-area: 1/2/3; color: var(--jelly); font: 700 1.9rem var(--mono); }
-.mp-me strong, .mp-best .mp-validity { color: var(--glow); }
+.mp-me strong { color: var(--glow); }
+.mp-won strong { animation: mp-point .56s .76s ease-out both; }
 .mp-dots { display: flex; gap: 4px; grid-column: 1 / -1; margin-top: 10px; }
 .mp-dots i { background: var(--track); height: 4px; border-radius: 4px; flex: 1; }
 .mp-dots .mp-lit { background: var(--jelly); }
@@ -525,26 +570,41 @@ body:has(#duel[open]) { overflow: hidden; }
 #mpQuestion { font-size: 1.04rem; margin: 10px 0; line-height: 1.6; }
 .mp-question #mpQuestion { font-size: clamp(1.25rem, 4vw, 1.55rem); margin-bottom: 22px; }
 .mp-results { margin-top: 12px; }
-.mp-answer { display: flex; flex-direction: column; gap: 5px; }
-.mp-text { font-weight: 700; flex: 1; }
-.mp-validity { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: .81rem; }
-.mp-validity strong { font-size: .96rem; white-space: nowrap; }
+.mp-answer {
+  display: flex; flex-direction: column; gap: 7px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--tint) 9%, transparent), transparent 80%), var(--deep-1);
+}
+.mp-text { font-size: 1.1rem; font-weight: 700; flex: 1; animation: tier-rise .28s ease-out both; }
+.mp-validity { display: flex; align-items: center; gap: 5px; color: var(--tint); font-size: .82rem; font-weight: 700; }
+.mp-validity .gem { width: 21px; height: 21px; flex: none; }
+.mp-validity strong { margin-inline-start: auto; font-size: 1.02rem; white-space: nowrap; animation: tier-score .56s .21s ease-out both; }
+.mp-validity.mp-invalid { color: var(--coral); }
+.mp-invalid .gem { display: none; }
 .mp-meter {
   margin-top: 4px; height: 7px; border-radius: 8px; overflow: hidden; background: var(--track);
 }
 .mp-meter i {
-  display: block; width: var(--mp-fill); height: 100%; background: var(--jelly); border-radius: inherit;
-  transform-origin: right; animation: mp-fill .7s ease-out both;
+  display: block; width: var(--mp-fill); height: 100%; background: var(--tint); border-radius: inherit;
+  transform-origin: right; animation: tier-fill .67s .08s cubic-bezier(.22,.68,.24,1) both;
 }
-.mp-best .mp-meter i { background: var(--glow); }
-.mp-best { animation: mp-highlight .55s .65s ease-out both; border-color: var(--glow); }
-.mp-verdict { animation: mp-reveal .3s .6s ease-out both; }
-@keyframes mp-fill { from { transform: scaleX(0); } }
+.mp-best {
+  --shine: color-mix(in srgb, var(--tint) 30%, transparent);
+  animation: mp-highlight .72s .68s ease-out both; border-color: var(--tint);
+  box-shadow: inset 0 0 18px color-mix(in srgb, var(--tint) 9%, transparent);
+}
+.mp-best .gem { animation: mp-point .56s .68s ease-out both; }
+.mp-body:has(.mp-results) #duelTitle { animation: tier-rise .3s .56s ease-out both; }
+.mp-verdict { animation: tier-rise .3s .7s ease-out both; }
 @keyframes mp-highlight {
-  from { border-color: var(--reef); }
-  45% { box-shadow: 0 0 0 4px var(--halo), 0 0 24px var(--halo); transform: translateY(-3px); }
+  from { border-color: var(--stroke); box-shadow: none; }
+  35% { box-shadow: 0 0 0 4px var(--shine), 0 0 28px var(--shine); transform: translateY(-5px) scale(1.035); }
+  67% { transform: translateY(1px) scale(.99); }
 }
-@keyframes mp-reveal { from { opacity: 0; transform: translateY(4px); } }
+@keyframes mp-point {
+  20% { transform: scale(.84); }
+  49% { transform: scale(1.5); text-shadow: 0 0 14px currentColor; }
+  77% { transform: scale(.95); }
+}
 .mp-next { position: relative; text-align: center; padding-bottom: 12px; }
 .mp-next::after {
   content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--sea);
@@ -552,7 +612,7 @@ body:has(#duel[open]) { overflow: hidden; }
 }
 @keyframes mp-next { to { transform: scaleX(0); } }
 @media (min-width: 460px) { .mp-end { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 420px) {
+@media (max-width: 470px) {
   .mp-person, .mp-answer { padding: 10px; }
   #mpSubmit .mp-pair { flex-direction: column; align-items: stretch; }
   .mp-results { grid-template-columns: 1fr; }
@@ -560,13 +620,23 @@ body:has(#duel[open]) { overflow: hidden; }
   .mp-answer [data-player] { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
   .mp-text, .mp-meter { grid-column: 1 / -1; }
   .mp-validity { grid-area: 1 / 2; }
+  .mp-validity strong { padding-inline-start: 6px; }
 }
 
 </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐋</text></svg>">
 </head>
 <body>
-<!-- المشهد زخرفي، وقيم العمق ظاهرة كنص في الواجهة -->
+<svg class="symbols" aria-hidden="true">
+  <symbol id="gem" viewBox="0 0 48 48" stroke="none">
+    <path fill="currentColor" d="M3 18 14 6h20l11 12-21 24Z"/>
+    <path fill="var(--text)" opacity=".56" d="M3 18 14 6l1 12Zm12 0 9-12 9 12Z"/>
+    <path fill="var(--text)" opacity=".26" d="M24 6h10l-1 12Zm-9 12h18l-9 24Z"/>
+    <path fill="var(--deep-0)" opacity=".3" d="m3 18 21 24-9-24Zm30 0 12 0-21 24Z"/>
+    <path fill="var(--deep-0)" opacity=".14" d="M33 18 34 6l11 12ZM24 42V18h9Z"/>
+    <path stroke="var(--text)" stroke-width="1.25" opacity=".72" d="M4 18h40M15 18l9 24"/>
+  </symbol>
+</svg>
 <div id="ocean" aria-hidden="true">
   <div class="sunbeams"></div>
   <div class="horizon">
@@ -763,7 +833,10 @@ body:has(#duel[open]) { overflow: hidden; }
     <section class="screen card feedback" id="screenFeedback" aria-label="نتيجة السؤال" aria-live="polite">
       <div class="fb-summary"><span class="eyebrow">نتيجة السؤال</span><span class="fb-index" dir="ltr"></span></div>
       <div class="fb-head">
-        <span class="fb-emoji" id="fbEmoji" aria-hidden="true"></span>
+        <span class="fb-emoji" id="fbEmoji" aria-hidden="true">
+          <svg class="gem" viewBox="0 0 48 48"><use href="#gem"/></svg>
+          <svg class="hourglass" viewBox="0 0 24 24"><path d="M5 3h14M5 21h14M7 3v4l5 5-5 5v4M17 3v4l-5 5 5 5v4M8 7h8"/></svg>
+        </span>
         <div><h2 class="fb-title" id="fbTitle"></h2><div class="fb-line" id="fbLine"></div></div>
         <span class="fb-points" id="fbPoints" dir="ltr">0</span>
       </div>
@@ -840,20 +913,10 @@ body:has(#duel[open]) { overflow: hidden; }
 <div class="toast" id="toast" role="status"></div>
 <dialog id="duel" dir="rtl" aria-labelledby="duelTitle"></dialog>
 <script>
-/* =====================================================================
-   كريليون سعودي — بنك الأسئلة والإجابات
-   ---------------------------------------------------------------------
-   صيغة كل إجابة:  "الاسم الظاهر|مرادف1|مرادف2=الشيوعية"
-   الشيوعية (0 - 100): كم الإجابة معروفة بين الناس.
-        90-100 = يعرفها الكل   |  60-89 = مشهورة
-        40-59  = متوسطة        |  20-39 = نادرة
-        0-19   = عميقة جداً
-   النقاط تُحسب من الشيوعية تلقائياً (شوف js/rarity.js)
-   ===================================================================== */
+// Format: name|alias=popularity. Higher values are more common.
 
 window.KR_PROMPTS = [
 
-/* ------------------------------------------------------------------ 1 */
 {
   id: "redsea-cities",
   cat: "جغرافيا",
@@ -887,7 +950,6 @@ window.KR_PROMPTS = [
   no: ["الرياض", "الدمام", "الخبر", "أبها", "مكة", "المدينة", "بريدة", "حائل", "تبوك", "عسير", "القصيم", "الطائف", "الخرج", "نجران", "الأحساء"]
 },
 
-/* ------------------------------------------------------------------ 2 */
 {
   id: "saudi-food",
   cat: "أكل",
@@ -939,7 +1001,6 @@ window.KR_PROMPTS = [
   ]
 },
 
-/* ------------------------------------------------------------------ 3 */
 {
   id: "saudi-clubs",
   cat: "رياضة",
@@ -991,7 +1052,6 @@ window.KR_PROMPTS = [
   ]
 },
 
-/* ------------------------------------------------------------------ 4 */
 {
   id: "arab-capitals",
   cat: "عالم عربي",
@@ -1026,7 +1086,6 @@ window.KR_PROMPTS = [
   no: ["دبي", "جدة", "اسطنبول", "إسطنبول"]
 },
 
-/* ------------------------------------------------------------------ 5 */
 {
   id: "desert-animals",
   cat: "طبيعة",
@@ -1078,7 +1137,6 @@ window.KR_PROMPTS = [
   ]
 },
 
-/* ------------------------------------------------------------------ 6 */
 {
   id: "saudi-fruits",
   cat: "طبيعة",
@@ -1119,7 +1177,6 @@ window.KR_PROMPTS = [
   ]
 },
 
-/* ------------------------------------------------------------------ 7 */
 {
   id: "saudi-tourism",
   cat: "سياحة",
@@ -1172,7 +1229,6 @@ window.KR_PROMPTS = [
   ]
 },
 
-/* ------------------------------------------------------------------ 8 */
 {
   id: "saudi-players",
   cat: "رياضة",
@@ -1224,7 +1280,6 @@ window.KR_PROMPTS = [
   no: ["ميسي", "رونالدو", "نيمار", "صلاح", "محمد صلاح", "بنزيما"]
 },
 
-/* ------------------------------------------------------------------ 9 */
 {
   id: "gulf-series",
   cat: "فن",
@@ -1273,7 +1328,6 @@ window.KR_PROMPTS = [
   ]
 },
 
-/* ------------------------------------------------------------------ 10 */
 {
   id: "hot-drinks",
   cat: "أكل",
@@ -1319,7 +1373,6 @@ window.KR_PROMPTS = [
   ]
 },
 
-/* ------------------------------------------------------------------ 11 */
 {
   id: "eastern-cities",
   cat: "جغرافيا",
@@ -1368,7 +1421,6 @@ window.KR_PROMPTS = [
   no: ["جدة", "مكة", "الرياض", "أبها", "المدينة", "بريدة", "حائل", "تبوك", "نجران", "جازان", "الطائف"]
 },
 
-/* ------------------------------------------------------------------ 12 */
 {
   id: "hijaz-cities",
   cat: "جغرافيا",
@@ -1419,7 +1471,6 @@ window.KR_PROMPTS = [
   no: ["الدمام", "الخبر", "أبها", "بريدة", "حائل", "تبوك", "نجران", "جازان", "الرياض", "الجبيل", "سكاكا", "عرعر"]
 },
 
-/* ------------------------------------------------------------------ 13 */
 {
   id: "north-cities",
   cat: "جغرافيا",
@@ -1470,7 +1521,6 @@ window.KR_PROMPTS = [
   no: ["الرياض", "جدة", "الدمام", "أبها", "نجران", "جازان", "مكة", "المدينة", "الطائف"]
 },
 
-/* ------------------------------------------------------------------ 14 */
 {
   id: "south-cities",
   cat: "جغرافيا",
@@ -1520,7 +1570,6 @@ window.KR_PROMPTS = [
   no: ["الرياض", "جدة", "الدمام", "تبوك", "حائل", "بريدة", "مكة", "المدينة", "الطائف", "الخبر"]
 },
 
-/* ------------------------------------------------------------------ 15 */
 {
   id: "saudi-mountains",
   cat: "طبيعة",
@@ -1565,7 +1614,6 @@ window.KR_PROMPTS = [
   ]
 },
 
-/* ------------------------------------------------------------------ 16 */
 {
   id: "date-types",
   cat: "أكل",
@@ -1613,7 +1661,6 @@ window.KR_PROMPTS = [
   ]
 },
 
-/* ------------------------------------------------------------------ 17 */
 {
   id: "saudi-singers",
   cat: "فن",
@@ -1652,7 +1699,6 @@ window.KR_PROMPTS = [
   ]
 },
 
-/* ------------------------------------------------------------------ 18 */
 {
   id: "travel-destinations",
   cat: "سفر",
@@ -1701,7 +1747,6 @@ window.KR_PROMPTS = [
   ]
 },
 
-/* ------------------------------------------------------------------ 19 */
 {
   id: "redsea-creatures",
   cat: "طبيعة",
@@ -1750,7 +1795,6 @@ window.KR_PROMPTS = [
   ]
 },
 
-/* ------------------------------------------------------------------ 20 */
 {
   id: "arab-teams",
   cat: "رياضة",
@@ -1781,7 +1825,6 @@ window.KR_PROMPTS = [
   ]
 },
 
-/* ------------------------------------------------------------------ 21 */
 {
   id: "saudi-desserts",
   cat: "أكل",
@@ -1829,7 +1872,6 @@ window.KR_PROMPTS = [
   ]
 },
 
-/* ------------------------------------------------------------------ 22 */
 {
   id: "league-stars",
   cat: "رياضة",
@@ -1878,7 +1920,6 @@ window.KR_PROMPTS = [
   no: ["ميسي", "صلاح", "محمد صلاح"]
 },
 
-/* ------------------------------------------------------------------ 23 */
 {
   id: "spices-perfume",
   cat: "ثقافة",
@@ -1927,7 +1968,6 @@ window.KR_PROMPTS = [
   ]
 },
 
-/* ------------------------------------------------------------------ 24 */
 {
   id: "saudi-tribes",
   cat: "ثقافة",
@@ -1972,7 +2012,6 @@ window.KR_PROMPTS = [
   ]
 },
 
-/* ------------------------------------------------------------------ 25 */
 {
   id: "arab-poets",
   cat: "ثقافة",
@@ -2020,7 +2059,6 @@ window.KR_PROMPTS = [
   ]
 },
 
-/* ------------------------------------------------------------------ 26 */
 {
   id: "arab-footballers",
   cat: "رياضة",
@@ -2067,7 +2105,6 @@ window.KR_PROMPTS = [
   ]
 },
 
-/* ------------------------------------------------------------------ 27 */
 {
   id: "coffee-tea",
   cat: "أكل",
@@ -2116,7 +2153,6 @@ window.KR_PROMPTS = [
   ]
 },
 
-/* ------------------------------------------------------------------ 28 */
 {
   id: "saudi-big-cities",
   cat: "جغرافيا",
@@ -2167,10 +2203,8 @@ window.KR_PROMPTS = [
   ]
 }
 
-
 ,
 
-/* ------------------------------------------------------------------ 29 */
 {
   id: "central-cities",
   cat: "جغرافيا",
@@ -2244,7 +2278,6 @@ window.KR_PROMPTS = [
   no: ["جدة", "الدمام", "أبها", "مكة", "المدينة", "تبوك", "حائل", "جازان", "نجران", "الخبر"]
 },
 
-/* ------------------------------------------------------------------ 30 */
 {
   id: "arabic-foods",
   cat: "أكل",
@@ -2313,7 +2346,6 @@ window.KR_PROMPTS = [
   ]
 },
 
-/* ------------------------------------------------------------------ 31 */
 {
   id: "european-countries",
   cat: "عالمي",
@@ -2374,7 +2406,6 @@ window.KR_PROMPTS = [
   ]
 },
 
-/* ------------------------------------------------------------------ 32 */
 {
   id: "boys-names",
   cat: "ثقافة",
@@ -2443,7 +2474,6 @@ window.KR_PROMPTS = [
   ]
 },
 
-/* ------------------------------------------------------------------ 33 */
 {
   id: "girls-names",
   cat: "ثقافة",
@@ -2507,7 +2537,6 @@ window.KR_PROMPTS = [
   ]
 },
 
-/* ------------------------------------------------------------------ 34 */
 {
   id: "sports",
   cat: "رياضة",
@@ -2564,7 +2593,6 @@ window.KR_PROMPTS = [
   ]
 },
 
-/* ------------------------------------------------------------------ 35 */
 {
   id: "car-brands",
   cat: "عام",
@@ -2623,7 +2651,6 @@ window.KR_PROMPTS = [
   ]
 },
 
-/* ------------------------------------------------------------------ 36 */
 {
   id: "social-apps",
   cat: "عام",
@@ -2681,7 +2708,6 @@ window.KR_PROMPTS = [
   ]
 },
 
-/* ------------------------------------------------------------------ 37 */
 {
   id: "birds",
   cat: "طبيعة",
@@ -2740,7 +2766,6 @@ window.KR_PROMPTS = [
   ]
 },
 
-/* ------------------------------------------------------------------ 38 */
 {
   id: "seas-rivers",
   cat: "جغرافيا",
@@ -2796,7 +2821,6 @@ window.KR_PROMPTS = [
   ]
 },
 
-/* ------------------------------------------------------------------ 39 */
 {
   id: "european-clubs",
   cat: "رياضة",
@@ -2856,7 +2880,6 @@ window.KR_PROMPTS = [
   no: ["الهلال", "النصر", "الاتحاد", "الأهلي"]
 },
 
-/* ------------------------------------------------------------------ 40 */
 {
   id: "world-players",
   cat: "رياضة",
@@ -2913,7 +2936,6 @@ window.KR_PROMPTS = [
   ]
 },
 
-/* ------------------------------------------------------------------ 41 */
 {
   id: "cold-drinks",
   cat: "أكل",
@@ -2973,40 +2995,31 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
 
 </script>
 <script>
-/* =====================================================================
-   كريليون سعودي — محرك تقييم الندرة
-   ---------------------------------------------------------------------
-   نتحقق من الإجابة قبل حساب ندرتها. الإجابة المجهولة ما تكسب نقاط،
-   واللعبة تعطي اللاعب فرصة يصححها خلال الوقت المتبقي.
-   ===================================================================== */
 (function () {
   "use strict";
 
-  /* ---------------------------------------------------------------- 1. تطبيع */
   var AR_DIACRITICS = /[\u064B-\u0652\u0670\u0640\u06D6-\u06ED]/g;
 
   function normalize(str) {
     if (!str) return "";
     var s = String(str).trim().toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f\u0653-\u0655]/g, "");
-    s = s.replace(AR_DIACRITICS, "");           // تشكيل وتطويل
+    s = s.replace(AR_DIACRITICS, "");
     s = s.replace(/[إأآٱ]/g, "ا");
     s = s.replace(/ى/g, "ي");
     s = s.replace(/ة/g, "ه");
     s = s.replace(/ؤ/g, "و");
     s = s.replace(/ئ/g, "ي");
-    s = s.replace(/[^a-z0-9\u0621-\u064a\u0660-\u0669\u0671-\u06d3\s]/g, " "); // رموز
+    s = s.replace(/[^a-z0-9\u0621-\u064a\u0660-\u0669\u0671-\u06d3\s]/g, " ");
     s = s.replace(/\s+/g, " ").trim();
     return s;
   }
 
-  // مفتاح المطابقة: بدون مسافات + بدون "ال" التعريف
   function key(str) {
     var s = normalize(str).replace(/\s+/g, "");
     if (s.length > 4 && s.indexOf("ال") === 0) s = s.slice(2);
     return s;
   }
 
-  /* --------------------------------------------------- 2. مسافة ليفنشتاين */
   function levenshtein(a, b) {
     if (a === b) return 0;
     var m = a.length, n = b.length;
@@ -3025,14 +3038,13 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     return prev[n];
   }
 
-  // نسبة التشابه 0..1
   function similarity(a, b) {
     if (!a || !b) return 0;
     var d = levenshtein(a, b);
     return 1 - d / Math.max(a.length, b.length);
   }
 
-  // تجنّب تحويل كلمة قصيرة إلى كلمة ثانية مثل «تراب» و«غراب».
+  // Avoid fuzzy matches on short words.
   function typoMatch(list, userKey, userNorm) {
     if (/[0-9٠-٩]/.test(userKey)) return null;
     if (/[a-z]/.test(userKey) && /[ء-ي]/.test(userKey)) return null;
@@ -3045,7 +3057,7 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
         if (Math.abs(candidate.length - userKey.length) > limit) return;
         var name = normalize(answer.names[i]);
         if (length < 5) {
-          // الرياض ← الرياظ: نحافظ على «ال» عند تقدير طول الاسم.
+          // Count the article when comparing short names.
           if (length < 4 || !userNorm.startsWith("ال") || !name.startsWith("ال")) return;
           if (userNorm.length < 6 || name.length < 6) return;
           if (candidate.slice(0, 3) !== userKey.slice(0, 3)) return;
@@ -3065,8 +3077,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     return tied ? null : best;
   }
 
-  /* --------------------------- 2.5 فهرس الإجابات عبر كل الأسئلة */
-  // يعرفنا إن «حوطة بني تميم» إجابة معروفة — لكن في سؤال المدن مو سؤال الحلى
   var crossIndex = null;
   function buildCrossIndex() {
     if (crossIndex) return crossIndex;
@@ -3088,19 +3098,16 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     return crossIndex;
   }
 
-  /* هل الإجابة معروفة في سؤال ثاني؟ (يعني غالباً ما تنتمي لهذا السؤال) */
   function knownElsewhere(prompt, rawText) {
     var ci = buildCrossIndex();
     var k = key(rawText);
     var entry = ci[k];
     if (!entry) return null;
-    if (entry.prompts[prompt.id]) return null;   // تنتمي لنفس السؤال
+    if (entry.prompts[prompt.id]) return null;
     var ids = Object.keys(entry.prompts);
     return { pop: entry.pop, prompts: ids };
   }
 
-  /* ------------------------------------------- 3. فهرس الشهرة العام */
-  // نجمع شهرة كل اسم من كل الأسئلة: «الرياض» مشهورة في كل سؤال تظهر فيه
   var fameIndex = null;
   function buildFameIndex() {
     if (fameIndex) return fameIndex;
@@ -3120,7 +3127,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     return fameIndex;
   }
 
-  /* ------------------------------------------------ 4. تفكيك قائمة إجابات */
   var parseCache = Object.create(null);
   function parseAnswers(prompt) {
     if (parseCache[prompt.id]) return parseCache[prompt.id];
@@ -3145,9 +3151,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     return out;
   }
 
-  /* --------------------------------- 5. رتبة الإجابة داخل نفس السؤال (نسبة) */
-  /* rarity = نسبة الإجابات الأندر من إجابتك
-     1.0 = أندر إجابة في السؤال   |   0.0 = أكثر إجابة مكررة */
   function percentileOf(prompt, pop) {
     var list = parseAnswers(prompt);
     var rarer = 0;
@@ -3155,18 +3158,16 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     return list.length > 1 ? rarer / (list.length - 1) : 0.5;
   }
 
-  /* ------------------------------------------------------- 6. سلّم النقاط */
   window.KR_TIERS = [
-    { id: "miss",     minPop: -1,  pts: 0,   name: "فاتك",                 emoji: "⬛", color: "var(--tier-miss)", line: "ما جبتها هذي المرة" },
-    { id: "krillion", minPop: 0,   pts: 100, name: "واحد في الكريليون",    emoji: "🌟", color: "var(--tier-krillion)", line: "إجابة ما أحد تقريباً جاوبها" },
-    { id: "deep",     minPop: 15,  pts: 85,  name: "غوصة عميقة",           emoji: "🏮", color: "var(--tier-deep)", line: "إجابة عميقة ونادرة" },
-    { id: "rare",     minPop: 30,  pts: 60,  name: "نادر",                 emoji: "🦑", color: "var(--tier-rare)", line: "إجابة نادرة" },
-    { id: "schooler", minPop: 45,  pts: 30,  name: "سمكة متوسطة",          emoji: "🐟", color: "var(--tier-schooler)", line: "إجابة متوسطة الشهرة" },
-    { id: "clever",   minPop: 62,  pts: 15,  name: "ذكي زيادة عن اللزوم",  emoji: "🤡", color: "var(--tier-clever)", line: "إجابة قريبة وباينة" },
-    { id: "plankton", minPop: 80,  pts: 10,  name: "عوالق",                emoji: "🫧", color: "var(--tier-plankton)", line: "إجابة يعرفها الكل" }
+    { id: "miss",     minPop: -1, pts: 0,   name: "فاتك",      emoji: "⬛", color: "var(--tier-miss)",     line: "ما جبتها هذي المرة" },
+    { id: "krillion", minPop: 0,  pts: 100, name: "أسطورية",   emoji: "🟨", color: "var(--tier-krillion)", line: "جبت أندر فئة في اللعبة!" },
+    { id: "deep",     minPop: 15, pts: 85,  name: "نادرة جدًا", emoji: "🟥", color: "var(--tier-deep)",     line: "قليل اللي تخطر على باله!" },
+    { id: "rare",     minPop: 30, pts: 60,  name: "نادرة",      emoji: "🟪", color: "var(--tier-rare)",     line: "بعيد عن الإجابات المعتادة!" },
+    { id: "schooler", minPop: 45, pts: 30,  name: "ذكية",       emoji: "🟦", color: "var(--tier-schooler)", line: "اختيار ذكي، فكّرت أبعد من أول جواب." },
+    { id: "clever",   minPop: 62, pts: 15,  name: "معروفة",     emoji: "🟩", color: "var(--tier-clever)",   line: "إجابة صح وكثير يعرفونها." },
+    { id: "plankton", minPop: 80, pts: 10,  name: "مستهلكة",    emoji: "⬜", color: "var(--tier-plankton)", line: "صح، بس هذي من أكثر الإجابات شيوعًا." }
   ];
 
-  /* الفئة تُحدد من شهرة الإجابة نفسها (0-100) — نفس منطق اللعبة الأصلية */
   function tierForPopularity(pop) {
     var t = window.KR_TIERS[1];
     for (var i = 0; i < window.KR_TIERS.length; i++) {
@@ -3175,10 +3176,8 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     return t;
   }
 
-  // توافق مع الاسم القديم
   function tierForPercentile(pop) { return tierForPopularity(pop); }
 
-  /* --------------------------------------------- 7. كلمات ممنوعة/عامة */
   var STOPWORDS = [
     "مدينه", "نادي", "شي", "شيء", "اي", "اي شي", "لا اعرف", "ما اعرف", "مدري",
     "ما ادري", "مااعرف", "لااعرف", "سؤال", "جواب", "اجابه", "اسم", "اكله",
@@ -3197,34 +3196,18 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     var k = key(raw);
     if (k.length < 2) return true;
     if (STOP_SET[k]) return true;
-    if (/^(.)\1+$/.test(k)) return true;                 // ااااا
-    if (/^[0-9٠-٩۰-۹]+$/.test(k)) return true;                 // أرقام فقط
-    if (!/[\u0600-\u06FFa-zA-Z]/.test(raw)) return true; // ما فيه حروف
+    if (/^(.)\1+$/.test(k)) return true;
+    if (/^[0-9٠-٩۰-۹]+$/.test(k)) return true;
+    if (!/[\u0600-\u06FFa-zA-Z]/.test(raw)) return true;
     return false;
   }
 
-  /* ---------------------------- 8. نموذج تقدير الندرة لإجابة غير مسجّلة */
-  /*
-     الفكرة: إذا الإجابة صحيحة لكن ماهي في المكتبة، نقيس «كم هي محددة؟»
-     الإجابة العامة القصيرة = مشهورة (نقاط أقل)
-     الإجابة المحددة الطويلة/المركبة = نادرة (نقاط أكثر)
-     ونعدّلها بشهرة الكلمات نفسها من فهرس الشهرة العام.
-  */
-  /*
-     تقدير محافظ لإجابة صحيحة غير مسجّلة في المكتبة.
-     المبدأ: ما نخمّن كثير — نعطيها فئة «متوسطة» افتراضياً (30 نقطة)
-     ونرفعها أو ننزلها بس بأدلة واضحة:
-       • تحتوي كلمة يعرفها الكل  → أقل نقاط (إجابة عامة)
-       • إجابة طويلة/مركبة جداً  → أكثر نقاط (إجابة محددة)
-     النتيجة: ما تنصفّر أبداً، وما تنفجر لـ100 بالنصب.
-  */
   function estimatePopularity(raw, prompt) {
     var norm = normalize(raw);
     var words = norm.split(" ").filter(Boolean);
     var k = key(raw);
     var fame = buildFameIndex();
 
-    // كلمة مشهورة داخل الإجابة؟
     var famousWord = 0;
     if (k in fame) famousWord = Math.max(famousWord, fame[k]);
     for (var i = 0; i < words.length; i++) {
@@ -3235,20 +3218,18 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
 
     var p;
     if (famousWord >= 75) {
-      p = 66;                                   // إجابة عامة معروفة → 15 نقطة
+      p = 66;
     } else if (words.length >= 3 || k.length >= 15) {
-      p = 37;                                   // إجابة محددة طويلة → 60 نقطة
+      p = 37;
     } else if (words.length === 2) {
-      p = 47;                                   // اسم مركب → 30 نقطة
+      p = 47;
     } else {
-      p = 52;                                   // كلمة واحدة غير مسجّلة → 30 نقطة
+      p = 52;
     }
-    if (famousWord >= 90) p = Math.max(p, 80);   // كلمة يعرفها الكل → 10 نقاط
+    if (famousWord >= 90) p = Math.max(p, 80);
 
     return Math.max(5, Math.min(90, Math.round(p)));
   }
-
-  /* --------------------------------------------- 9. المطابقة الرئيسية */
 
   function scoreAnswer(prompt, rawText) {
     rawText = (rawText || "").trim();
@@ -3271,7 +3252,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     var userNorm = normalize(rawText);
     var userKey = key(rawText);
     var list = parseAnswers(prompt);
-    // الإجابة المسجّلة لها الأولوية حتى لو كانت كلمة عامة مثل «شاي».
     var bestMatch = list.find(function (answer) {
       return answer.keys.indexOf(userKey) !== -1;
     });
@@ -3282,7 +3262,7 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
         result.reason = "junk";
         return result;
       }
-      // لا نصحح مدينة ممنوعة أو إجابة معروفة في سؤال مختلف إلى اسم مشابه.
+      // Reject known mismatches before trying typo correction.
       if (isFamousWrong(prompt, rawText)) {
         result.famousWrong = true;
         result.reason = "famous-wrong";
@@ -3308,7 +3288,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     result.popularity = bestMatch.pop;
     result.percentile = percentileOf(prompt, bestMatch.pop);
 
-    // ترتيب الإجابة داخل السؤال نفسه يعدّل الشهرة شوي (لو السؤال كله إجابات نادرة)
     var rank = result.percentile;
     var adjusted = result.popularity * 0.82 + (100 - rank * 100) * 0.18;
     result.tier = tierForPopularity(Math.round(adjusted));
@@ -3317,8 +3296,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     return result;
   }
 
-  /* --------------------------------------------------- 10. أدوات مساعدة */
-  // أعلى 3 إجابات مشهورة ما تم ذكرها — للتلميح
   function hintsFor(prompt, used) {
     var usedKeys = Object.create(null);
     (used || []).forEach(function (u) { usedKeys[key(u)] = true; });
@@ -3331,7 +3308,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     return out;
   }
 
-  /* هل هذي الإجابة «مشهورة بس غلط»؟ (مثال: تقول الدمام في سؤال البحر الأحمر) */
   function isFamousWrong(prompt, rawText) {
     if (!prompt || !prompt.no) return false;
     var uk = key(rawText);
@@ -3342,7 +3318,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     return false;
   }
 
-  // إحصاء توزيع الإجابات في سؤال (لعرض «نسبة اللي جابوها»)
   function promptStats(prompt) {
     var list = parseAnswers(prompt);
     return {
@@ -3374,10 +3349,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
 
 </script>
 <script>
-/* =====================================================================
-   كريليون سعودي — محرك الأصوات
-   كل الأصوات تُولّد بالكود (Web Audio API) — بدون أي ملف خارجي
-   ===================================================================== */
 (function () {
   "use strict";
 
@@ -3397,7 +3368,7 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     return ctx;
   }
 
-  // لازم لمسة من المستخدم قبل ما يشتغل الصوت في المتصفحات
+  // Browsers require a user gesture to enable audio.
   function unlock() {
     var c = ensure();
     if (!c) return;
@@ -3407,7 +3378,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
 
   function now() { return ctx ? ctx.currentTime : 0; }
 
-  /* ---------------------------------------------------- أدوات توليد الصوت */
   function tone(freq, start, dur, type, gainVal, glideTo) {
     if (!ctx || !enabled) return;
     var t0 = now() + start;
@@ -3444,7 +3414,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     src.start(t0);
   }
 
-  /* ------------------------------------------------------------- المؤثرات */
   var API = {
     unlock: unlock,
 
@@ -3454,26 +3423,22 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     },
     isEnabled: function () { return enabled; },
 
-    /* ضغطة زر */
     click: function () {
       ensure();
       tone(520, 0, 0.06, "triangle", 0.1, 380);
     },
 
-    /* ظهور سؤال */
     whoosh: function () {
       ensure();
       noise(0, 0.45, 300, 0.12, 1800);
       tone(160, 0, 0.28, "sine", 0.06, 90);
     },
 
-    /* آخر 5 ثواني */
     tick: function (urgent) {
       ensure();
       tone(urgent ? 1100 : 820, 0, 0.05, "square", urgent ? 0.11 : 0.055);
     },
 
-    /* إجابة صحيحة — نغمة تعلو حسب الفئة */
     correct: function (tierId) {
       ensure();
       var seqs = {
@@ -3494,7 +3459,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
       }
     },
 
-    /* إجابة غلط */
     wrong: function () {
       ensure();
       tone(210, 0, 0.22, "sawtooth", 0.13, 120);
@@ -3502,14 +3466,12 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
       noise(0.02, 0.18, 400, 0.07);
     },
 
-    /* فقاعة — صوت الخلفية اللطيف */
     bubble: function () {
       ensure();
       var f = 380 + Math.random() * 520;
       tone(f, 0, 0.12, "sine", 0.045, f * 2.4);
     },
 
-    /* انتهى الوقت */
     timeout: function () {
       ensure();
       tone(440, 0, 0.15, "square", 0.1);
@@ -3517,14 +3479,12 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
       tone(220, 0.32, 0.35, "sawtooth", 0.1, 140);
     },
 
-    /* عدّاد النقاط */
     score: function () {
       ensure();
       tone(880, 0, 0.07, "triangle", 0.09);
       tone(1320, 0.05, 0.09, "triangle", 0.07);
     },
 
-    /* نهاية الغوصة — فانفير */
     fanfare: function (good) {
       ensure();
       var base = good ? 523 : 392;
@@ -3537,7 +3497,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
       noise(0.55, 0.9, 2500, 0.1, 800);
     },
 
-    /* فتح/إغلاق */
     swipe: function () {
       ensure();
       noise(0, 0.16, 1200, 0.06, 400);
@@ -3549,18 +3508,12 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
 
 </script>
 <script>
-/* =====================================================================
-   سعوديليون — منطق اللعبة الرئيسي
-   ===================================================================== */
 (function () {
   "use strict";
 
   var R = window.KR_Rarity;
   var SFX = window.KR_SFX;
   var PROMPTS = window.KR_PROMPTS;
-  // اسم العرض مشترك بين دليل الفئات ونتائج الغوصة والمواجهة.
-  var topTier = window.KR_TIERS.find(function (tier) { return tier.pts === 100; });
-  topTier.name = "واحد في السعوديليون";
 
   var QUESTIONS_PER_DIVE = 7;
   var SECONDS = 25;
@@ -3577,13 +3530,12 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     locked: false,
     deadline: 0,
     startTs: 0,
-    used: []           // إجابات مستخدمة في نفس الغوصة (لتلميحات)
+    used: []
   };
 
   var STORE_KEY = "kr_saudi_v2";
   var SETTINGS_KEY = "kr_saudi_settings_v2";
 
-  /* ------------------------------------------------------------ أدوات */
   function $(s) { return document.querySelector(s); }
   function $$(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
 
@@ -3601,7 +3553,7 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(o)); } catch (e) {}
   }
 
-  // تشفير تاريخ اليوم (نفس ترتيب الأسئلة لكل الناس في نفس اليوم)
+  // Seed the daily shuffle with the local calendar date.
   function daySeed() {
     var d = new Date();
     var s = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
@@ -3614,7 +3566,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
   function dailyQueue() {
     var seed = daySeed();
     var idx = PROMPTS.map(function (_, i) { return i; });
-    // خلط ثابت حسب اليوم
     for (var i = idx.length - 1; i > 0; i--) {
       var r = hashSeed(seed + i * 7.31);
       var j = Math.floor(r * (i + 1));
@@ -3649,7 +3600,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     t._t = setTimeout(function () { t.classList.remove("show"); }, ms || 2000);
   }
 
-  /* ==================== الرسم يستعمل نتائج الغوصة الفعلية ==================== */
   var levels = [
     [0, 24, "السطح"], [200, 76, "منطقة الشفق"], [1000, 146, "منتصف الليل"],
     [4000, 244, "منطقة الأعماق"], [7000, 331, "قاع الخندق"]
@@ -3667,7 +3617,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     return { y: levels[4][1], zone: levels[4][2] };
   }
 
-  /* موضع الكاميرا من العمق الفعلي، بمعزل عن عدّاد السؤال وحساب النقاط. */
   var camera = { meters: 0, target: 0, frame: 0 };
   var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -3676,7 +3625,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     function ramp(from, to) {
       return Math.max(0, Math.min(1, (meters - from) / (to - from)));
     }
-    // المشهد يتحرك بسرعات مختلفة بحسب بُعد كل طبقة عن اللاعب.
     ocean.style.setProperty("--lift", Math.min(meters * 3, 340) + "px");
     ocean.style.setProperty("--distance", (meters * .64 + 120 * ramp(0, 120)) + "px");
     ocean.style.setProperty("--dusk", ramp(90, 600));
@@ -3709,7 +3657,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
       return;
     }
 
-    // كل إجابة أندر تعطي نزول أطول، من دون تعطيل زر السؤال التالي.
     var gain = meters - from;
     var duration = 760 + Math.min(gain, 1000) * .65;
     var start = performance.now();
@@ -3751,12 +3698,13 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     var trail = "M" + x + " " + depth.y;
     var positions = $(".positions");
     positions.replaceChildren();
-    function mark() {
+    function mark(tier) {
       var point = document.createElementNS("http://www.w3.org/2000/svg", "circle");
       point.setAttribute("class", "route-point");
       point.setAttribute("cx", x);
       point.setAttribute("cy", depth.y);
       point.setAttribute("r", meters ? 3 : 4);
+      if (tier) point.style.fill = tier.color;
       positions.appendChild(point);
     }
     mark();
@@ -3767,7 +3715,7 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
       x = 265 - (i + 1) * 23 - Math.sin((i + 1) * Math.PI / 3.5) * 20;
       var mid = (oldY + depth.y) / 2;
       trail += " C" + oldX + " " + mid + " " + x + " " + mid + " " + x + " " + depth.y;
-      mark();
+      mark(answer.result.tier);
     });
     $(".trail").setAttribute("d", trail);
     $(".guide").setAttribute("d", "M" + x + " " + depth.y + "H12");
@@ -3779,7 +3727,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     $(".zone-name").textContent = depth.zone;
   }
 
-  /* ------------------------------------------------ الإرسال التلقائي */
   function autoOn() {
     var s = loadSettings();
     return s.autoSubmit !== false;
@@ -3800,7 +3747,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     toast(s.autoSubmit ? "المسافة ترسل الإجابة المكتملة تلقائيًا" : "الإرسال بزر الإرسال أو Enter");
   }
 
-  /* ------------------------------------------------------- المؤقّت */
   function startTimer() {
     stopTimer();
     state.timeLeft = SECONDS;
@@ -3839,7 +3785,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     num.className = "timer-num" + (secs <= 5 ? " danger" : "");
   }
 
-  /* --------------------------------------------------- شاشة السؤال */
   function resetHint() {
     $("#qHint").textContent = "جرّب قد ما تبي لين تصيب أو يخلص الوقت.";
     $("#qHint").classList.remove("retry");
@@ -3853,7 +3798,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     $("#qCat").textContent = p.cat || "سؤال";
     $("#qText").textContent = p.q;
     $("#qText").style.animation = "none";
-    // إعادة تشغيل الأنيميشن
     void $("#qText").offsetWidth;
     $("#qText").style.animation = "";
 
@@ -3863,7 +3807,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     $("#sendBtn").disabled = false;
     $("#qNum").textContent = (state.index + 1) + " / " + state.queue.length;
 
-    // نقاط التقدم
     var dots = $("#dots");
     dots.innerHTML = "";
     for (var i = 0; i < state.queue.length; i++) {
@@ -3880,7 +3823,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     startTimer();
   }
 
-  /* ------------------------------------------------------- الإرسال */
   function submit(isTimeout) {
     if (state.locked) return;
     isTimeout = isTimeout || Date.now() >= state.deadline;
@@ -3889,7 +3831,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     var res = R.scoreAnswer(p, isTimeout ? "" : raw);
     if (isTimeout) res.reason = "timeout";
 
-    // الخطأ ما ينهي السؤال ولا يغيّر موعد انتهاء الوقت.
     if (!isTimeout && !res.ok) {
       $("#qHint").classList.add("retry");
       $("#qHint").textContent = !raw ? "اكتب إجابتك قبل ما يخلص الوقت." :
@@ -3915,16 +3856,17 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     renderFeedback(p, res, isTimeout, raw);
   }
 
-  /* ----------------------------------------------- شاشة التغذية الراجعة */
   function renderFeedback(p, res, isTimeout, raw) {
     var tier = res.tier;
-    $("#screenFeedback").dataset.status = res.ok ? "correct" : "miss";
-    $("#fbEmoji").textContent = tier.emoji;
+    var panel = $("#screenFeedback");
+    panel.dataset.status = res.ok ? "correct" : "miss";
+    panel.style.setProperty("--tint", tier.color);
+    panel.style.setProperty("--power", res.points / 100);
     $("#fbTitle").textContent = isTimeout ? "خلص الوقت!" : tier.name;
     $("#fbLine").textContent = isTimeout ? "انتهت الـ٢٥ ثانية. عمقك ما تغيّر." : tier.line;
     $("#fbPoints").textContent = (res.points > 0 ? "+" : "") + res.points;
+    $("#fbPoints").dataset.unit = res.points === 10 ? "نقاط" : "نقطة";
 
-    // نعرض إجابة اللاعب وحدها، بدون أي إجابات من المكتبة.
     var box = $("#fbAnswer");
     box.textContent = "";
     box.style.display = raw ? "block" : "none";
@@ -3935,19 +3877,18 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
       box.appendChild(answer);
     }
 
-    // عمق الغوص
     var depthTotal = state.totalPoints * 10;
     $(".depth-gain").textContent = res.ok ? "نزلت " + (res.points * 10).toLocaleString("en-US") + " م" : "";
     $("#depthNow").textContent = depthTotal.toLocaleString("en-US") + " م";
-    $("#depthBar").style.width = Math.min(100, (state.totalPoints / (QUESTIONS_PER_DIVE * 100)) * 100) + "%";
+    var bar = $("#depthBar");
+    bar.style.setProperty("--start-fill", state.totalPoints ? 1 - res.points / state.totalPoints : 0);
+    bar.style.width = Math.min(100, state.totalPoints / QUESTIONS_PER_DIVE) + "%";
 
-    // صوت
     if (SFX) {
       if (res.ok) SFX.correct(tier.id);
       else SFX.timeout();
     }
 
-    // اهتزاز بسيط للغلط
     if (!res.ok && navigator.vibrate) { try { navigator.vibrate([28, 40, 28]); } catch (e) {} }
     if (res.ok && tier.pts >= 60 && navigator.vibrate) { try { navigator.vibrate(18); } catch (e) {} }
 
@@ -3956,10 +3897,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
 
     show("screenFeedback");
     $("#nextBtn").focus({ preventScroll: true });
-    setTimeout(function () {
-      var bar = $("#depthBar");
-      bar.style.width = Math.min(100, (state.totalPoints / (QUESTIONS_PER_DIVE * 100)) * 100) + "%";
-    }, 60);
   }
 
   function escapeHtml(s) {
@@ -3968,7 +3905,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     });
   }
 
-  /* -------------------------------------------------------- التالي */
   function next() {
     if (SFX) SFX.click();
     state.index++;
@@ -3979,13 +3915,12 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     }
   }
 
-  /* ---------------------------------------------------- شاشة النهاية */
   function rankFor(points) {
     if (points <= 70) return { name: "عوالق", emoji: "🫧", line: "تراها بداية، البحر قدامك" };
     if (points <= 140) return { name: "سمكة صغيرة", emoji: "🐟", line: "تعرف الأساسيات، كمّل غوص" };
     if (points <= 220) return { name: "غواص", emoji: "🤿", line: "مستواك حلو! جبت إجابات مو الكل يعرفها" };
     if (points <= 320) return { name: "غواص عميق", emoji: "🦑", line: "ما شاء الله، معلوماتك غزيرة" };
-    if (points <= 450) return { name: topTier.name, emoji: "🌟", line: "قليل اللي يوصل هنا" };
+    if (points <= 450) return { name: "واحد في السعوديليون", emoji: "🌟", line: "قليل اللي يوصل هنا" };
     return { name: "أسطورة البحر الأحمر", emoji: "👑", line: "دخلت التاريخ — نادر جداً" };
   }
 
@@ -3998,22 +3933,21 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     $("#rankBadge").innerHTML = rank.emoji + " " + rank.name;
     $("#rankLine").textContent = rank.line;
 
-    // تفصيل الأسئلة
     $(".share-preview").open = false;
     var bd = $("#breakdown");
     bd.innerHTML = "";
     state.answers.forEach(function (a, i) {
       var row = document.createElement("div");
       row.className = "bd-row";
+      row.style.setProperty("--tint", a.result.tier.color);
       row.style.animationDelay = (i * 70) + "ms";
       row.innerHTML =
-        '<span class="e">' + a.result.tier.emoji + "</span>" +
         '<span class="q">' + escapeHtml(a.prompt.q) + "</span>" +
+        '<span class="e">' + a.result.tier.name + "</span>" +
         '<span class="p">' + a.result.points + "</span>";
       bd.appendChild(row);
     });
 
-    // نص المشاركة
     var tierEmoji = state.answers.map(function (a) { return a.result.tier.emoji; }).join("");
     var shareTxt =
       "🐋 سعوديليون — غوصة " + (state.mode === "daily" ? "اليوم" : "حرة") + "\n" +
@@ -4023,7 +3957,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
       "جرّبها: أنت أعمق ولا أنا؟";
     $("#shareBox").textContent = shareTxt;
 
-    // أفضل نتيجة
     var store = loadStore();
     var key = state.mode === "daily" ? ("daily-" + daySeed()) : "free";
     var bestPrev = store[key] || 0;
@@ -4039,7 +3972,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     if (pts >= 450 && navigator.vibrate) { try { navigator.vibrate([30, 60, 30, 60, 60]); } catch (e) {} }
   }
 
-  /* ------------------------------------------------------ بدء اللعبة */
   function startGame(mode) {
     if (SFX) { SFX.unlock(); SFX.click(); }
     state.mode = mode;
@@ -4052,7 +3984,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     renderQuestion();
   }
 
-  /* ------------------------------------------------------ الإعدادات */
   function applySettings() {
     var s = loadSettings();
     if (SFX) SFX.setEnabled(s.sound !== false);
@@ -4076,11 +4007,9 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     el.textContent = best > 0 ? "🏆 أفضل غوص لك: " + best + " نقطة (" + (best * 10) + " م)" : "";
   }
 
-  /* ------------------------------------------------------- التشغيل */
   function init() {
     applySettings();
 
-    // ربط الأزرار
     $("#startDaily").addEventListener("click", function () { startGame("daily"); });
     $("#startFree").addEventListener("click", function () { startGame("free"); });
     $("#sendBtn").addEventListener("click", function () { submit(false); });
@@ -4088,7 +4017,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
     $("#soundBtn").addEventListener("click", toggleSound);
     $("#autoBtn").addEventListener("click", toggleAuto);
 
-    // المسافة ترسل الإجابة الكاملة فقط، ولا تقطع اسماً مركّباً أو تستهلك محاولة.
     $("#answerInput").addEventListener("input", function (e) {
       var v = e.target.value;
       if (e.target.hasAttribute("aria-invalid")) resetHint();
@@ -4124,7 +4052,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
       }
     });
 
-    // اختصارات لوحة المفاتيح
     document.addEventListener("keydown", function (e) {
       if (e.isComposing || e.repeat || e.defaultPrevented) return;
       if (e.target.closest("button, summary, a")) return;
@@ -4135,13 +4062,11 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
       }
     });
 
-    // أول لمسة تفتح الصوت
     document.addEventListener("pointerdown", function once() {
       if (SFX) SFX.unlock();
       document.removeEventListener("pointerdown", once);
     }, { once: true });
 
-    // فقاعة خلفية كل فترة
     setInterval(function () {
       if (SFX && Math.random() > 0.55 && $("#soundBtn").getAttribute("aria-pressed") === "true") SFX.bubble();
     }, 4200);
@@ -4166,7 +4091,6 @@ window.KR_CATEGORIES = Array.from(new Set(window.KR_PROMPTS.map(p => p.cat)));
 
 </script>
 <script type="module">
-// انسخ إعدادات تطبيق الويب من Firebase هنا. فعّل الدخول المجهول وانشر قواعد الغرف.
 const firebaseConfig = {
   apiKey: "AIzaSyA6bNyQzR-21XtEiEiu6_I-N-MSMo2kzIQ",
   authDomain: "saudillion.firebaseapp.com",
@@ -4189,7 +4113,6 @@ export function normalizeArabic(str) {
 }
 
 export function grade(prompt, text) {
-  // نفس المطابقة وسلّم النقاط في الغوصة الفردية، عند الإرسال وعند حسم الجولة.
   const score = window.KR_Rarity.scoreAnswer(prompt, normalizeArabic(text) || text);
   if (!score.ok) return { text, valid: false, rarity: null, reason: score.reason };
   return { text, valid: true, rarity: score.points };
@@ -4229,7 +4152,6 @@ function newMatch() {
   };
 }
 
-// المعاملة تطابق معرّف الجولة حتى لا تعيد رسالة متأخرة احتساب نقطة أو بدء جولة.
 export function resolveRound(room, roundId) {
   if (room?.status !== "playing" || room.roundId !== roundId ||
       !room.answers?.p1 || !room.answers?.p2) return;
@@ -4251,7 +4173,6 @@ export function nextRound(room, roundId) {
   if (room?.status !== "round_result" || room.roundId !== roundId) return;
   const currentRound = room.currentRound + 1;
   const ids = room.questionIds.slice();
-  // إذا كثرت التعادلات نخلط دفعة إضافية مع تجنب تكرار السؤال السابق مباشرةً.
   if (currentRound >= ids.length) {
     const extra = shuffleIds();
     if (extra[0] === ids.at(-1)) extra.push(extra.shift());
@@ -4268,7 +4189,6 @@ export function rematch(room, roundId) {
   return { ...room, ...newMatch(), status: "playing" };
 }
 
-// لا تُحمّل حزم Firebase عند لعب الغوصة الفردية.
 let connection;
 async function connect() {
   const base = "https://www.gstatic.com/firebasejs/10.14.1/";
@@ -4278,7 +4198,6 @@ async function connect() {
     import(base + "firebase-database.js")
   ]);
   const app = appSdk.initializeApp(firebaseConfig, "duel");
-  // هوية مستقلة في كل تبويب حتى يقدر لاعبان على نفس الجهاز يجرّبون الغرفة.
   const auth = authSdk.initializeAuth(app, { persistence: authSdk.inMemoryPersistence });
   const db = dbSdk.getDatabase(app);
   const { user } = await authSdk.signInAnonymously(auth);
@@ -4341,7 +4260,7 @@ class Room {
   }
 
   async change(transition) {
-    // قد تبدأ معاملة Firebase بقيمة فارغة إذا كانت الذاكرة المحلية تحتوي حقولًا متفرقة فقط.
+    // Partial listeners can leave the first transaction snapshot empty.
     const initial = (await this.api.get(this.ref)).val();
     if (this.closed || !initial) return;
     return this.api.runTransaction(this.ref, current => {
@@ -4355,7 +4274,7 @@ class Room {
     this.disconnect = onDisconnect(this.ref);
     await this.disconnect.remove();
     if (this.closed) return;
-    // ما نراقب answers. القواعد تحجب إجابة الخصم حتى يكتمل الإرسال من الطرفين.
+    // Listen to submission flags only. Answers stay private until both players submit.
     const fields = ["status", "players", "scores", "questionIds", "currentRound",
       "roundId", "submitted", "lastRoundResult"];
     const pending = new Set(fields);
@@ -4367,7 +4286,6 @@ class Room {
         fail(new RoomError("غادر خويك الغرفة أو انقطع الاتصال. تقدر تبدأ غرفة جديدة."));
         return;
       }
-      // تصل إشعارات الحقول تباعاً. لا نعرض نتيجة قديمة مع سؤال جديد.
       const showingResult = state.status === "round_result" || state.status === "finished";
       if (!state.scores || !state.questionIds || state.currentRound == null || !state.roundId) return;
       if (state.status !== "waiting" && !state.players.p2) return;
@@ -4378,7 +4296,6 @@ class Room {
         return;
       }
       render(state);
-      // المضيف وحده يحسم الجولة وينقل اللاعبين معاً، والمعاملة تحمي من تكرار التنفيذ.
       if (this.seat !== "p1") return;
       const id = state.roundId;
       const ready = PLAYERS.every(key => state.submitted?.[key] === id);
@@ -4402,7 +4319,7 @@ class Room {
         if (this.closed) return;
         this.state[key] = snapshot.val();
         pending.delete(key);
-        // نجمع إشعارات الحقول من نفس الكتابة قبل تحديث الشاشة.
+        // Coalesce field updates from the same write.
         clearTimeout(this.repaint);
         this.repaint = setTimeout(update, 0);
       }, fail);
@@ -4411,7 +4328,6 @@ class Room {
   }
 
   submit(answer, id) {
-    // نرسل معرّف الجولة مع الإجابة حتى ترفض القواعد أي إرسال متأخر.
     return this.api.update(this.ref, {
       ["answers/" + this.seat]: answer,
       ["submitted/" + this.seat]: id
@@ -4425,7 +4341,6 @@ class Room {
     clearTimeout(this.repaint);
     for (const unsubscribe of this.listeners) unsubscribe();
     this.listeners = [];
-    // إذا انقطع الاتصال قبل وصول الحذف، ينفذه الخادم بدلاً من المتصفح.
     if (removeRoom) this.api.remove(this.ref).then(() => this.disconnect?.cancel()).catch(() => {});
     else this.disconnect?.cancel().catch(() => {});
   }
@@ -4543,7 +4458,7 @@ function initDuel() {
 
   function scoreboard(room) {
     return `<div class="mp-score">${PLAYERS.map(key => `
-      <div class="mp-person ${key === active.seat ? "mp-me" : ""}">
+      <div class="mp-person ${key === active.seat ? "mp-me" : ""} ${key === room.lastRoundResult?.winner ? "mp-won" : ""}">
         <span>${key === active.seat ? "أنت" : "خويك"}</span>
         <bdi dir="auto" data-player="${key}"></bdi>
         <strong aria-label="فاز بـ${room.scores[key]} من ٥ جولات">${room.scores[key]}</strong>
@@ -4556,7 +4471,7 @@ function initDuel() {
     clearTimeout(connectingTimer);
     const turn = room.roundId;
     const nextView = turn + ":" + room.status;
-    if (view === nextView) return; // لا نمسح النص أثناء كتابة اللاعب إذا أرسل خصمه أولًا.
+    if (view === nextView) return;
     view = nextView;
     if (room.status === "waiting") return waiting(active);
     const prompt = questionFor(room);
@@ -4598,7 +4513,10 @@ function initDuel() {
           <div class="mp-answer ${result.winner === key ? "mp-best" : ""}" data-result="${key}">
             <bdi dir="auto" data-player="${key}"></bdi>
             <bdi class="mp-text" dir="auto"></bdi>
-            <div class="mp-validity"><span></span><strong></strong></div>
+            <div class="mp-validity">
+              <svg class="gem" viewBox="0 0 48 48" aria-hidden="true"><use href="#gem"/></svg>
+              <span></span><strong></strong>
+            </div>
             <div class="mp-meter" aria-hidden="true"><i></i></div>
           </div>`).join("")}
         </div>
@@ -4629,6 +4547,7 @@ function initDuel() {
           ? answer.rarity : 0;
         summary.querySelector("span").textContent = answer.valid ? tier?.name || "صحيحة" : "غير صحيحة";
         summary.querySelector("strong").textContent = points + (points === 10 ? " نقاط" : " نقطة");
+        item.style.setProperty("--tint", tier?.color || "var(--muted)");
         item.style.setProperty("--mp-fill", points + "%");
         summary.classList.toggle("mp-invalid", !answer.valid);
       }
@@ -4713,7 +4632,6 @@ function initDuel() {
           try {
             if (await candidate.create()) { room = candidate; break; }
           } catch (error) {
-            // إذا كان الرمز محجوزًا لغرفة خاصة نجرّب رمزًا آخر.
             if (!/permission.denied/i.test(error.message)) throw error;
             const status = await client.api.get(client.api.child(candidate.ref, "status"));
             if (!status.exists()) throw error;
@@ -4775,12 +4693,12 @@ if (typeof document !== "undefined") initDuel();
 
 </script>
 <script>
-  /* عرض الفئات في البداية فقط */
-  KR_TIERS.slice(1).forEach(function (t) {
+  KR_TIERS.slice(1).reverse().forEach(function (t) {
     var chip = document.createElement("span");
     chip.className = "tier-chip";
     chip.style.setProperty("--tint", t.color);
-    chip.innerHTML = '<i></i>' + t.name + '<b class="pt">' + t.pts + '</b>';
+    chip.innerHTML = '<svg class="gem" viewBox="0 0 48 48" aria-hidden="true"><use href="#gem"/></svg>' +
+      '<span>' + t.name + '</span><b class="pt">' + t.pts + '</b>';
     document.getElementById("tierLegend").appendChild(chip);
   });
 </script>

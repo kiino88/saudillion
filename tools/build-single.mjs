@@ -1,4 +1,4 @@
-// شغّل من جذر المستودع لتجميع ملفات الموقع المحلية دون تنزيل Firebase.
+// Run from the repository root.
 import { readFileSync, writeFileSync } from "node:fs";
 
 const read = path => readFileSync(path, "utf8");

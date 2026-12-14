@@ -1,37 +1,28 @@
-/* =====================================================================
-   كريليون سعودي — محرك تقييم الندرة
-   ---------------------------------------------------------------------
-   نتحقق من الإجابة قبل حساب ندرتها. الإجابة المجهولة ما تكسب نقاط،
-   واللعبة تعطي اللاعب فرصة يصححها خلال الوقت المتبقي.
-   ===================================================================== */
 (function () {
   "use strict";
 
-  /* ---------------------------------------------------------------- 1. تطبيع */
   var AR_DIACRITICS = /[\u064B-\u0652\u0670\u0640\u06D6-\u06ED]/g;
 
   function normalize(str) {
     if (!str) return "";
     var s = String(str).trim().toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f\u0653-\u0655]/g, "");
-    s = s.replace(AR_DIACRITICS, "");           // تشكيل وتطويل
+    s = s.replace(AR_DIACRITICS, "");
     s = s.replace(/[إأآٱ]/g, "ا");
     s = s.replace(/ى/g, "ي");
     s = s.replace(/ة/g, "ه");
     s = s.replace(/ؤ/g, "و");
     s = s.replace(/ئ/g, "ي");
-    s = s.replace(/[^a-z0-9\u0621-\u064a\u0660-\u0669\u0671-\u06d3\s]/g, " "); // رموز
+    s = s.replace(/[^a-z0-9\u0621-\u064a\u0660-\u0669\u0671-\u06d3\s]/g, " ");
     s = s.replace(/\s+/g, " ").trim();
     return s;
   }
 
-  // مفتاح المطابقة: بدون مسافات + بدون "ال" التعريف
   function key(str) {
     var s = normalize(str).replace(/\s+/g, "");
     if (s.length > 4 && s.indexOf("ال") === 0) s = s.slice(2);
     return s;
   }
 
-  /* --------------------------------------------------- 2. مسافة ليفنشتاين */
   function levenshtein(a, b) {
     if (a === b) return 0;
     var m = a.length, n = b.length;
@@ -50,14 +41,13 @@
     return prev[n];
   }
 
-  // نسبة التشابه 0..1
   function similarity(a, b) {
     if (!a || !b) return 0;
     var d = levenshtein(a, b);
     return 1 - d / Math.max(a.length, b.length);
   }
 
-  // تجنّب تحويل كلمة قصيرة إلى كلمة ثانية مثل «تراب» و«غراب».
+  // Avoid fuzzy matches on short words.
   function typoMatch(list, userKey, userNorm) {
     if (/[0-9٠-٩]/.test(userKey)) return null;
     if (/[a-z]/.test(userKey) && /[ء-ي]/.test(userKey)) return null;
@@ -70,7 +60,7 @@
         if (Math.abs(candidate.length - userKey.length) > limit) return;
         var name = normalize(answer.names[i]);
         if (length < 5) {
-          // الرياض ← الرياظ: نحافظ على «ال» عند تقدير طول الاسم.
+          // Count the article when comparing short names.
           if (length < 4 || !userNorm.startsWith("ال") || !name.startsWith("ال")) return;
           if (userNorm.length < 6 || name.length < 6) return;
           if (candidate.slice(0, 3) !== userKey.slice(0, 3)) return;
@@ -90,8 +80,6 @@
     return tied ? null : best;
   }
 
-  /* --------------------------- 2.5 فهرس الإجابات عبر كل الأسئلة */
-  // يعرفنا إن «حوطة بني تميم» إجابة معروفة — لكن في سؤال المدن مو سؤال الحلى
   var crossIndex = null;
   function buildCrossIndex() {
     if (crossIndex) return crossIndex;
@@ -113,19 +101,16 @@
     return crossIndex;
   }
 
-  /* هل الإجابة معروفة في سؤال ثاني؟ (يعني غالباً ما تنتمي لهذا السؤال) */
   function knownElsewhere(prompt, rawText) {
     var ci = buildCrossIndex();
     var k = key(rawText);
     var entry = ci[k];
     if (!entry) return null;
-    if (entry.prompts[prompt.id]) return null;   // تنتمي لنفس السؤال
+    if (entry.prompts[prompt.id]) return null;
     var ids = Object.keys(entry.prompts);
     return { pop: entry.pop, prompts: ids };
   }
 
-  /* ------------------------------------------- 3. فهرس الشهرة العام */
-  // نجمع شهرة كل اسم من كل الأسئلة: «الرياض» مشهورة في كل سؤال تظهر فيه
   var fameIndex = null;
   function buildFameIndex() {
     if (fameIndex) return fameIndex;
@@ -145,7 +130,6 @@
     return fameIndex;
   }
 
-  /* ------------------------------------------------ 4. تفكيك قائمة إجابات */
   var parseCache = Object.create(null);
   function parseAnswers(prompt) {
     if (parseCache[prompt.id]) return parseCache[prompt.id];
@@ -170,9 +154,6 @@
     return out;
   }
 
-  /* --------------------------------- 5. رتبة الإجابة داخل نفس السؤال (نسبة) */
-  /* rarity = نسبة الإجابات الأندر من إجابتك
-     1.0 = أندر إجابة في السؤال   |   0.0 = أكثر إجابة مكررة */
   function percentileOf(prompt, pop) {
     var list = parseAnswers(prompt);
     var rarer = 0;
@@ -180,18 +161,16 @@
     return list.length > 1 ? rarer / (list.length - 1) : 0.5;
   }
 
-  /* ------------------------------------------------------- 6. سلّم النقاط */
   window.KR_TIERS = [
-    { id: "miss",     minPop: -1,  pts: 0,   name: "فاتك",                 emoji: "⬛", color: "var(--tier-miss)", line: "ما جبتها هذي المرة" },
-    { id: "krillion", minPop: 0,   pts: 100, name: "واحد في الكريليون",    emoji: "🌟", color: "var(--tier-krillion)", line: "إجابة ما أحد تقريباً جاوبها" },
-    { id: "deep",     minPop: 15,  pts: 85,  name: "غوصة عميقة",           emoji: "🏮", color: "var(--tier-deep)", line: "إجابة عميقة ونادرة" },
-    { id: "rare",     minPop: 30,  pts: 60,  name: "نادر",                 emoji: "🦑", color: "var(--tier-rare)", line: "إجابة نادرة" },
-    { id: "schooler", minPop: 45,  pts: 30,  name: "سمكة متوسطة",          emoji: "🐟", color: "var(--tier-schooler)", line: "إجابة متوسطة الشهرة" },
-    { id: "clever",   minPop: 62,  pts: 15,  name: "ذكي زيادة عن اللزوم",  emoji: "🤡", color: "var(--tier-clever)", line: "إجابة قريبة وباينة" },
-    { id: "plankton", minPop: 80,  pts: 10,  name: "عوالق",                emoji: "🫧", color: "var(--tier-plankton)", line: "إجابة يعرفها الكل" }
+    { id: "miss",     minPop: -1, pts: 0,   name: "فاتك",      emoji: "⬛", color: "var(--tier-miss)",     line: "ما جبتها هذي المرة" },
+    { id: "krillion", minPop: 0,  pts: 100, name: "أسطورية",   emoji: "🟨", color: "var(--tier-krillion)", line: "جبت أندر فئة في اللعبة!" },
+    { id: "deep",     minPop: 15, pts: 85,  name: "نادرة جدًا", emoji: "🟥", color: "var(--tier-deep)",     line: "قليل اللي تخطر على باله!" },
+    { id: "rare",     minPop: 30, pts: 60,  name: "نادرة",      emoji: "🟪", color: "var(--tier-rare)",     line: "بعيد عن الإجابات المعتادة!" },
+    { id: "schooler", minPop: 45, pts: 30,  name: "ذكية",       emoji: "🟦", color: "var(--tier-schooler)", line: "اختيار ذكي، فكّرت أبعد من أول جواب." },
+    { id: "clever",   minPop: 62, pts: 15,  name: "معروفة",     emoji: "🟩", color: "var(--tier-clever)",   line: "إجابة صح وكثير يعرفونها." },
+    { id: "plankton", minPop: 80, pts: 10,  name: "مستهلكة",    emoji: "⬜", color: "var(--tier-plankton)", line: "صح، بس هذي من أكثر الإجابات شيوعًا." }
   ];
 
-  /* الفئة تُحدد من شهرة الإجابة نفسها (0-100) — نفس منطق اللعبة الأصلية */
   function tierForPopularity(pop) {
     var t = window.KR_TIERS[1];
     for (var i = 0; i < window.KR_TIERS.length; i++) {
@@ -200,10 +179,8 @@
     return t;
   }
 
-  // توافق مع الاسم القديم
   function tierForPercentile(pop) { return tierForPopularity(pop); }
 
-  /* --------------------------------------------- 7. كلمات ممنوعة/عامة */
   var STOPWORDS = [
     "مدينه", "نادي", "شي", "شيء", "اي", "اي شي", "لا اعرف", "ما اعرف", "مدري",
     "ما ادري", "مااعرف", "لااعرف", "سؤال", "جواب", "اجابه", "اسم", "اكله",
@@ -222,34 +199,18 @@
     var k = key(raw);
     if (k.length < 2) return true;
     if (STOP_SET[k]) return true;
-    if (/^(.)\1+$/.test(k)) return true;                 // ااااا
-    if (/^[0-9٠-٩۰-۹]+$/.test(k)) return true;                 // أرقام فقط
-    if (!/[\u0600-\u06FFa-zA-Z]/.test(raw)) return true; // ما فيه حروف
+    if (/^(.)\1+$/.test(k)) return true;
+    if (/^[0-9٠-٩۰-۹]+$/.test(k)) return true;
+    if (!/[\u0600-\u06FFa-zA-Z]/.test(raw)) return true;
     return false;
   }
 
-  /* ---------------------------- 8. نموذج تقدير الندرة لإجابة غير مسجّلة */
-  /*
-     الفكرة: إذا الإجابة صحيحة لكن ماهي في المكتبة، نقيس «كم هي محددة؟»
-     الإجابة العامة القصيرة = مشهورة (نقاط أقل)
-     الإجابة المحددة الطويلة/المركبة = نادرة (نقاط أكثر)
-     ونعدّلها بشهرة الكلمات نفسها من فهرس الشهرة العام.
-  */
-  /*
-     تقدير محافظ لإجابة صحيحة غير مسجّلة في المكتبة.
-     المبدأ: ما نخمّن كثير — نعطيها فئة «متوسطة» افتراضياً (30 نقطة)
-     ونرفعها أو ننزلها بس بأدلة واضحة:
-       • تحتوي كلمة يعرفها الكل  → أقل نقاط (إجابة عامة)
-       • إجابة طويلة/مركبة جداً  → أكثر نقاط (إجابة محددة)
-     النتيجة: ما تنصفّر أبداً، وما تنفجر لـ100 بالنصب.
-  */
   function estimatePopularity(raw, prompt) {
     var norm = normalize(raw);
     var words = norm.split(" ").filter(Boolean);
     var k = key(raw);
     var fame = buildFameIndex();
 
-    // كلمة مشهورة داخل الإجابة؟
     var famousWord = 0;
     if (k in fame) famousWord = Math.max(famousWord, fame[k]);
     for (var i = 0; i < words.length; i++) {
@@ -260,20 +221,18 @@
 
     var p;
     if (famousWord >= 75) {
-      p = 66;                                   // إجابة عامة معروفة → 15 نقطة
+      p = 66;
     } else if (words.length >= 3 || k.length >= 15) {
-      p = 37;                                   // إجابة محددة طويلة → 60 نقطة
+      p = 37;
     } else if (words.length === 2) {
-      p = 47;                                   // اسم مركب → 30 نقطة
+      p = 47;
     } else {
-      p = 52;                                   // كلمة واحدة غير مسجّلة → 30 نقطة
+      p = 52;
     }
-    if (famousWord >= 90) p = Math.max(p, 80);   // كلمة يعرفها الكل → 10 نقاط
+    if (famousWord >= 90) p = Math.max(p, 80);
 
     return Math.max(5, Math.min(90, Math.round(p)));
   }
-
-  /* --------------------------------------------- 9. المطابقة الرئيسية */
 
   function scoreAnswer(prompt, rawText) {
     rawText = (rawText || "").trim();
@@ -296,7 +255,6 @@
     var userNorm = normalize(rawText);
     var userKey = key(rawText);
     var list = parseAnswers(prompt);
-    // الإجابة المسجّلة لها الأولوية حتى لو كانت كلمة عامة مثل «شاي».
     var bestMatch = list.find(function (answer) {
       return answer.keys.indexOf(userKey) !== -1;
     });
@@ -307,7 +265,7 @@
         result.reason = "junk";
         return result;
       }
-      // لا نصحح مدينة ممنوعة أو إجابة معروفة في سؤال مختلف إلى اسم مشابه.
+      // Reject known mismatches before trying typo correction.
       if (isFamousWrong(prompt, rawText)) {
         result.famousWrong = true;
         result.reason = "famous-wrong";
@@ -333,7 +291,6 @@
     result.popularity = bestMatch.pop;
     result.percentile = percentileOf(prompt, bestMatch.pop);
 
-    // ترتيب الإجابة داخل السؤال نفسه يعدّل الشهرة شوي (لو السؤال كله إجابات نادرة)
     var rank = result.percentile;
     var adjusted = result.popularity * 0.82 + (100 - rank * 100) * 0.18;
     result.tier = tierForPopularity(Math.round(adjusted));
@@ -342,8 +299,6 @@
     return result;
   }
 
-  /* --------------------------------------------------- 10. أدوات مساعدة */
-  // أعلى 3 إجابات مشهورة ما تم ذكرها — للتلميح
   function hintsFor(prompt, used) {
     var usedKeys = Object.create(null);
     (used || []).forEach(function (u) { usedKeys[key(u)] = true; });
@@ -356,7 +311,6 @@
     return out;
   }
 
-  /* هل هذي الإجابة «مشهورة بس غلط»؟ (مثال: تقول الدمام في سؤال البحر الأحمر) */
   function isFamousWrong(prompt, rawText) {
     if (!prompt || !prompt.no) return false;
     var uk = key(rawText);
@@ -367,7 +321,6 @@
     return false;
   }
 
-  // إحصاء توزيع الإجابات في سؤال (لعرض «نسبة اللي جابوها»)
   function promptStats(prompt) {
     var list = parseAnswers(prompt);
     return {

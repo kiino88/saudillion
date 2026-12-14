@@ -1,7 +1,3 @@
-/* =====================================================================
-   كريليون سعودي — محرك الأصوات
-   كل الأصوات تُولّد بالكود (Web Audio API) — بدون أي ملف خارجي
-   ===================================================================== */
 (function () {
   "use strict";
 
@@ -21,7 +17,7 @@
     return ctx;
   }
 
-  // لازم لمسة من المستخدم قبل ما يشتغل الصوت في المتصفحات
+  // Browsers require a user gesture to enable audio.
   function unlock() {
     var c = ensure();
     if (!c) return;
@@ -31,7 +27,6 @@
 
   function now() { return ctx ? ctx.currentTime : 0; }
 
-  /* ---------------------------------------------------- أدوات توليد الصوت */
   function tone(freq, start, dur, type, gainVal, glideTo) {
     if (!ctx || !enabled) return;
     var t0 = now() + start;
@@ -68,7 +63,6 @@
     src.start(t0);
   }
 
-  /* ------------------------------------------------------------- المؤثرات */
   var API = {
     unlock: unlock,
 
@@ -78,26 +72,22 @@
     },
     isEnabled: function () { return enabled; },
 
-    /* ضغطة زر */
     click: function () {
       ensure();
       tone(520, 0, 0.06, "triangle", 0.1, 380);
     },
 
-    /* ظهور سؤال */
     whoosh: function () {
       ensure();
       noise(0, 0.45, 300, 0.12, 1800);
       tone(160, 0, 0.28, "sine", 0.06, 90);
     },
 
-    /* آخر 5 ثواني */
     tick: function (urgent) {
       ensure();
       tone(urgent ? 1100 : 820, 0, 0.05, "square", urgent ? 0.11 : 0.055);
     },
 
-    /* إجابة صحيحة — نغمة تعلو حسب الفئة */
     correct: function (tierId) {
       ensure();
       var seqs = {
@@ -118,7 +108,6 @@
       }
     },
 
-    /* إجابة غلط */
     wrong: function () {
       ensure();
       tone(210, 0, 0.22, "sawtooth", 0.13, 120);
@@ -126,14 +115,12 @@
       noise(0.02, 0.18, 400, 0.07);
     },
 
-    /* فقاعة — صوت الخلفية اللطيف */
     bubble: function () {
       ensure();
       var f = 380 + Math.random() * 520;
       tone(f, 0, 0.12, "sine", 0.045, f * 2.4);
     },
 
-    /* انتهى الوقت */
     timeout: function () {
       ensure();
       tone(440, 0, 0.15, "square", 0.1);
@@ -141,14 +128,12 @@
       tone(220, 0.32, 0.35, "sawtooth", 0.1, 140);
     },
 
-    /* عدّاد النقاط */
     score: function () {
       ensure();
       tone(880, 0, 0.07, "triangle", 0.09);
       tone(1320, 0.05, 0.09, "triangle", 0.07);
     },
 
-    /* نهاية الغوصة — فانفير */
     fanfare: function (good) {
       ensure();
       var base = good ? 523 : 392;
@@ -161,7 +146,6 @@
       noise(0.55, 0.9, 2500, 0.1, 800);
     },
 
-    /* فتح/إغلاق */
     swipe: function () {
       ensure();
       noise(0, 0.16, 1200, 0.06, 400);

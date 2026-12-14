@@ -1,4 +1,3 @@
-/* سعوديليون — كل درجات الألوان والخطوط محليّة */
 :root {
   color-scheme: dark;
   --deep-0: #09121b;
@@ -21,12 +20,12 @@
   --gold: #ffd28c;
   --error-bg: #36252c;
   --tier-miss: var(--coral);
-  --tier-krillion: var(--glow);
-  --tier-deep: #70dbc7;
-  --tier-rare: #66c6d2;
-  --tier-schooler: #70acc8;
-  --tier-clever: #819bb8;
-  --tier-plankton: #8694a8;
+  --tier-krillion: #ffcf4a;
+  --tier-deep: #ff686e;
+  --tier-rare: #c392ff;
+  --tier-schooler: #66b5ff;
+  --tier-clever: #5ce29c;
+  --tier-plankton: #d4dde6;
   --grid: rgb(174 214 241 / 9%);
   --line: rgb(153 195 224 / 23%);
   --halo: rgb(139 242 204 / 14%);
@@ -85,7 +84,7 @@ h2 { font-size: clamp(1.5rem, 3vw, 2.375rem); }
 .mark { width: 32px; aspect-ratio: 1; border-radius: 8px; display: grid; place-items: center; }
 .mark svg { width: 21px; height: 21px; }
 .mode { display: none; gap: 8px; color: var(--glow); font-size: .81rem; }
-.mode::before, .mini-toggle::before, .tier-chip i { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.mode::before, .mini-toggle::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
 .help-btn, .icon-btn, .btn.ghost, kbd { border: 1px solid var(--stroke); border-radius: 7px; background: transparent; }
 .help-btn, .icon-btn {
   font-size: .8rem; font-weight: 500; min-height: 40px;
@@ -126,7 +125,6 @@ footer { justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 
 footer span { gap: 7px; }
 footer svg { width: 15px; }
 
-/* البداية */
 .hero { gap: 18px; justify-content: space-between; }
 .hero h2 { margin: 4px 0; }
 .rules { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); }
@@ -139,12 +137,18 @@ footer svg { width: 15px; }
 .legend { padding-top: 16px; border-top: 1px solid var(--stroke); }
 .legend h3 { justify-content: space-between; font-size: .93rem; margin-bottom: 12px; }
 .legend h3 span { color: var(--muted); font-weight: 400; font-size: .75rem; }
-.tier-legend { gap: 8px 28px; }
-.tier-chip { display: flex; align-items: center; gap: 9px; font-size: .86rem; color: var(--muted); }
-.tier-chip .pt { color: var(--text); font-size: .88rem; margin-inline-start: auto; }
-.tier-chip i { background: var(--tint); width: 7px; height: 7px; }
+.symbols { position: absolute; width: 0; height: 0; }
+.gem { color: var(--tint); filter: drop-shadow(0 1px 5px color-mix(in srgb, currentColor 32%, transparent)); }
+.tier-legend { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.tier-chip {
+  display: grid; justify-items: center; gap: 3px; padding: 8px 2px;
+  color: var(--tint); font-size: .82rem; font-weight: 700;
+  border-radius: 9px; border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  background: linear-gradient(color-mix(in srgb, currentColor 10%, transparent), transparent);
+}
+.tier-chip .pt { font-size: .95rem; line-height: 1.3; }
+.tier-chip .gem { width: 26px; height: 26px; }
 
-/* السؤال والوقت */
 .question-top, .game-footer, .fb-summary, .final-score { justify-content: space-between; gap: 10px; }
 .question-top, .fb-summary { border-bottom: 1px solid var(--stroke); padding-bottom: 19px; }
 .qcount { color: var(--text); font-size: .82rem; }
@@ -180,7 +184,6 @@ kbd { font-size: .7rem; padding: 3px 6px; border-radius: 4px; direction: ltr; }
 .mini-toggle { font-size: inherit; min-height: 36px; font-weight: 500; color: var(--muted); }
 .mini-toggle.on::before { color: var(--glow); }
 
-/* لوحة العمق */
 .tracker { display: flex; flex-direction: column; gap: 13px; padding: 18px 15px; }
 .tracker-head { justify-content: space-between; align-items: flex-end; }
 .tracker-head h2, .score > span { font-size: .8rem; }
@@ -222,27 +225,71 @@ kbd { font-size: .7rem; padding: 3px 6px; border-radius: 4px; direction: ltr; }
 .tracker-foot { justify-content: space-between; font-size: .74rem; }
 .zone-name { color: var(--glow); }
 
-/* نتيجة السؤال ونهاية الغوصة */
-.feedback { gap: 20px; justify-content: space-between; --status: var(--glow); }
-.feedback[data-status="miss"] { --status: var(--coral); }
+.feedback { gap: 20px; justify-content: space-between; }
+.stage .feedback[data-status="correct"] {
+  border-color: color-mix(in srgb, var(--tint) 42%, var(--line));
+  background: radial-gradient(ellipse at 93% 32%, color-mix(in srgb, var(--tint) 13%, transparent), transparent 60%), var(--glass);
+}
 .fb-index { color: var(--muted); font-size: .9rem; }
-.fb-head { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px; }
-.fb-emoji { font-size: 2rem; }
-.fb-title { font-size: 1.6rem; margin-bottom: 5px; }
-.fb-points { color: var(--status); font-size: 2.25rem; font-weight: 800; grid-column: 2; text-align: right; line-height: 1.18; }
-.fb-points::after { content: " نقطة"; font-size: .9rem; font-weight: 500; }
+.fb-head { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px 16px; color: var(--tint); }
+.fb-emoji {
+  width: 58px; aspect-ratio: 1; display: grid; place-items: center; position: relative;
+  border-radius: 50%; border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  background: color-mix(in srgb, currentColor 11%, var(--deep-1));
+}
+.fb-emoji svg { width: 72%; height: 72%; }
+[data-status="correct"] .hourglass, [data-status="miss"] .gem { display: none; }
+.fb-title { font-size: 1.75rem; margin-bottom: 4px; }
+.fb-points {
+  display: inline-flex; align-items: baseline; gap: 7px; font: 800 2.45rem/1.2 var(--mono);
+  grid-column: 2; justify-self: start; transform-origin: right;
+}
+.fb-points::after { content: attr(data-unit); font: 600 .92rem var(--font); }
 .fb-answer { border-radius: 9px; padding: 16px; background: var(--deep-1); font-size: .89rem; color: var(--muted); overflow-wrap: anywhere; }
 .fb-answer bdi { color: var(--text); font-size: 1.13rem; font-weight: 700; margin-inline: 8px; }
 .fb-depth { gap: 13px; font-size: .87rem; color: var(--muted); }
 .depth-bar { flex: 1; background: var(--track); height: 6px; border-radius: 6px; overflow: hidden; }
-.depth-fill { height: 100%; background: var(--glow); transition: width .5s; }
+.depth-fill { height: 100%; background: var(--tint); transform-origin: right; }
 .depth-val { color: var(--text); }
 .final-score { flex-wrap: wrap; }
 .final-unit { font-size: .88rem; color: var(--muted); }
 .final-depth { color: var(--text); font-size: 2rem; font-weight: 800; }
 .breakdown { margin: 16px 0 10px; border-block: 1px solid var(--stroke); padding: 10px 0; }
-.bd-row { display: flex; align-items: center; gap: 9px; font-size: .84rem; padding: 5px 0; color: var(--muted); }
-.bd-row .p { margin-inline-start: auto; color: var(--glow); }
+.bd-row { display: flex; align-items: center; gap: 9px; font-size: .84rem; padding: 6px 0; color: var(--muted); }
+.bd-row .e { margin-inline-start: auto; color: var(--tint); font-weight: 600; white-space: nowrap; }
+.bd-row .p { min-width: 3ch; text-align: end; color: var(--tint); font-weight: 700; }
+.feedback.active[data-status="correct"] .fb-emoji::before,
+.feedback.active[data-status="correct"] .fb-emoji::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  opacity: 0; animation: tier-wave .77s .19s ease-out both;
+}
+.fb-emoji::before { border: 2px solid currentColor; }
+.fb-emoji::after {
+  background: repeating-conic-gradient(from 7deg, currentColor 0deg 4deg, transparent 5deg 30deg);
+  mask: radial-gradient(closest-side, transparent 69%, currentColor 73%);
+}
+.feedback.active[data-status="correct"] .fb-emoji .gem { animation: tier-drop .73s cubic-bezier(.2,.8,.25,1) both; }
+.feedback.active .fb-title, .feedback.active .depth-gain, .final.active .bd-row { animation: tier-rise .38s ease-out both; }
+.feedback.active[data-status="correct"] .fb-points { animation: tier-score .58s .18s ease-out both; }
+.feedback.active[data-status="correct"] .depth-fill { animation: tier-fill .8s .22s ease-out both; }
+@keyframes tier-drop {
+  0% { opacity: 0; transform: translateY(-38px) scale(.28) rotate(-32deg); }
+  33% { opacity: 1; transform: translateY(4px) scale(calc(1.2 + var(--power) * .38)) rotate(7deg); }
+  63% { transform: translateY(-3px) scale(.91) rotate(-3deg); }
+  82% { transform: scale(1.09); }
+}
+@keyframes tier-wave {
+  0% { opacity: 0; transform: scale(.65); }
+  20% { opacity: .92; }
+  100% { opacity: 0; transform: scale(calc(1.32 + var(--power) * .67)); }
+}
+@keyframes tier-score {
+  0% { opacity: 0; transform: translateY(14px) scale(.52); }
+  40% { opacity: 1; transform: scale(1.18); text-shadow: 0 0 18px currentColor; }
+  70% { transform: scale(.93); }
+}
+@keyframes tier-rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes tier-fill { from { transform: scaleX(var(--start-fill, 0)); } }
 .share-preview { margin-bottom: 16px; color: var(--muted); font-size: .87rem; }
 .share-box { white-space: pre-wrap; overflow-wrap: anywhere; padding: 14px; margin-top: 10px; border: 1px dashed var(--stroke); border-radius: 8px; }
 .final-actions { grid-template-columns: 1fr 1fr; }
@@ -261,7 +308,6 @@ kbd { font-size: .7rem; padding: 3px 6px; border-radius: 4px; direction: ltr; }
   .answer-input:not(:disabled):not([aria-invalid]):hover { border-color: var(--sea); }
 }
 
-/* الجوال أولاً، ثم الأجهزة اللوحية والشاشات الواسعة */
 @media (min-width: 520px) {
   body { padding: 32px 4% 30px; }
   .topbar { gap: 12px; }
@@ -275,7 +321,7 @@ kbd { font-size: .7rem; padding: 3px 6px; border-radius: 4px; direction: ltr; }
   .card { padding: 26px; }
   .hero { gap: 20px; }
   .start-actions { grid-template-columns: 1.35fr 1fr; }
-  .tier-legend { grid-template-columns: 1fr 1fr; }
+  .tier-legend { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 5px; }
   .rule { font-size: .88rem; }
   .rule b { font-size: 1.85rem; }
   .input-wrap { flex-direction: row; }
@@ -294,7 +340,7 @@ kbd { font-size: .7rem; padding: 3px 6px; border-radius: 4px; direction: ltr; }
   .fb-head { grid-template-columns: auto 1fr auto; gap: 16px; }
   .fb-points { grid-column: auto; }
   .fb-title { font-size: 2rem; }
-  .fb-emoji { font-size: 2.5rem; }
+  .fb-emoji { width: 74px; }
   .final-actions { grid-template-columns: repeat(4,1fr); }
   .bd-row { font-size: .89rem; }
   footer { font-size: .76rem; margin-top: 32px; }
@@ -315,14 +361,13 @@ kbd { font-size: .7rem; padding: 3px 6px; border-radius: 4px; direction: ltr; }
   .tracker-foot { margin-top: 2px; }
   .tracker { min-height: 526px; }
   .chart { min-height: 350px; }
-  .tier-chip { font-size: .91rem; }
+  .tier-chip { font-size: .88rem; }
+  .tier-legend { gap: 9px; }
   .feedback { gap: 26px; }
 }
 @media (min-width: 1200px) {
   .stage { grid-template-columns: minmax(0,736fr) minmax(0,492fr); }
-  .tier-legend { column-gap: 48px; }
 }
-/* سطح البحر، ثم الشفق ومنتصف الليل والخندق */
 #ocean {
   position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
   background: linear-gradient(var(--water-top), var(--water-base) 58%, var(--deep-0));
@@ -399,7 +444,7 @@ kbd { font-size: .7rem; padding: 3px 6px; border-radius: 4px; direction: ltr; }
 .app:has(#screenStart.active) .depth-status, .app:not(:has(#screenStart.active)) .intro .sub { display: none; }
 .app.descending .depth-status { color: var(--glow); }
 .chart .beacon, .chart .here { transition: top .8s ease, left .8s ease; }
-.fb-depth .depth-gain { font-variant-numeric: tabular-nums; color: var(--glow); }
+.fb-depth .depth-gain { font-variant-numeric: tabular-nums; color: var(--tint); }
 .fb-depth .depth-gain:empty { display: none; }
 .final-score:focus-visible { outline: none; box-shadow: 3px 0 var(--glow); padding-inline-start: 10px; }
 @keyframes light-shift { from { transform: scale(1.05) skewX(-3deg); } to { transform: scale(1.15) skewX(5deg); } }

@@ -7,6 +7,15 @@ await import('../js/data.js');
 await import('../js/rarity.js');
 const question = KR_PROMPTS.find(q => q.id === 'redsea-cities');
 
+test('each scoring tier has a distinct label and color', () => {
+  const tiers = KR_TIERS.filter(t => t.pts > 0).sort((a, b) => a.pts - b.pts);
+  assert.deepEqual(tiers.map(t => [t.pts, t.name]), [
+    [10, 'مستهلكة'], [15, 'معروفة'], [30, 'ذكية'],
+    [60, 'نادرة'], [85, 'نادرة جدًا'], [100, 'أسطورية']
+  ]);
+  assert.equal(new Set(tiers.map(t => t.color)).size, tiers.length);
+});
+
 test('the duel uses the same normalization, corrections and tier points as solo', () => {
   assert.equal(normalizeArabic('  إِجَابَةٌ   أُخْرَىٰ  '), 'اجابه اخري');
   assert.equal(normalizeArabic('آخ\u065fر'), 'اخر');

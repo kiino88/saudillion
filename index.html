@@ -13,7 +13,16 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐋</text></svg>">
 </head>
 <body>
-<!-- المشهد زخرفي، وقيم العمق ظاهرة كنص في الواجهة -->
+<svg class="symbols" aria-hidden="true">
+  <symbol id="gem" viewBox="0 0 48 48" stroke="none">
+    <path fill="currentColor" d="M3 18 14 6h20l11 12-21 24Z"/>
+    <path fill="var(--text)" opacity=".56" d="M3 18 14 6l1 12Zm12 0 9-12 9 12Z"/>
+    <path fill="var(--text)" opacity=".26" d="M24 6h10l-1 12Zm-9 12h18l-9 24Z"/>
+    <path fill="var(--deep-0)" opacity=".3" d="m3 18 21 24-9-24Zm30 0 12 0-21 24Z"/>
+    <path fill="var(--deep-0)" opacity=".14" d="M33 18 34 6l11 12ZM24 42V18h9Z"/>
+    <path stroke="var(--text)" stroke-width="1.25" opacity=".72" d="M4 18h40M15 18l9 24"/>
+  </symbol>
+</svg>
 <div id="ocean" aria-hidden="true">
   <div class="sunbeams"></div>
   <div class="horizon">
@@ -210,7 +219,10 @@
     <section class="screen card feedback" id="screenFeedback" aria-label="نتيجة السؤال" aria-live="polite">
       <div class="fb-summary"><span class="eyebrow">نتيجة السؤال</span><span class="fb-index" dir="ltr"></span></div>
       <div class="fb-head">
-        <span class="fb-emoji" id="fbEmoji" aria-hidden="true"></span>
+        <span class="fb-emoji" id="fbEmoji" aria-hidden="true">
+          <svg class="gem" viewBox="0 0 48 48"><use href="#gem"/></svg>
+          <svg class="hourglass" viewBox="0 0 24 24"><path d="M5 3h14M5 21h14M7 3v4l5 5-5 5v4M17 3v4l-5 5 5 5v4M8 7h8"/></svg>
+        </span>
         <div><h2 class="fb-title" id="fbTitle"></h2><div class="fb-line" id="fbLine"></div></div>
         <span class="fb-points" id="fbPoints" dir="ltr">0</span>
       </div>
@@ -292,12 +304,12 @@
 <script src="js/game.js"></script>
 <script type="module" src="js/multiplayer.js"></script>
 <script>
-  /* عرض الفئات في البداية فقط */
-  KR_TIERS.slice(1).forEach(function (t) {
+  KR_TIERS.slice(1).reverse().forEach(function (t) {
     var chip = document.createElement("span");
     chip.className = "tier-chip";
     chip.style.setProperty("--tint", t.color);
-    chip.innerHTML = '<i></i>' + t.name + '<b class="pt">' + t.pts + '</b>';
+    chip.innerHTML = '<svg class="gem" viewBox="0 0 48 48" aria-hidden="true"><use href="#gem"/></svg>' +
+      '<span>' + t.name + '</span><b class="pt">' + t.pts + '</b>';
     document.getElementById("tierLegend").appendChild(chip);
   });
 </script>
