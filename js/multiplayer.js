@@ -1,12 +1,13 @@
 // انسخ إعدادات تطبيق الويب من Firebase هنا. فعّل الدخول المجهول وانشر قواعد الغرف.
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_AUTH_DOMAIN",
-  databaseURL: "YOUR_DATABASE_URL",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_STORAGE_BUCKET",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyA6bNyQzR-21XtEiEiu6_I-N-MSMo2kzIQ",
+  authDomain: "saudillion.firebaseapp.com",
+  databaseURL: "https://saudillion-default-rtdb.firebaseio.com",
+  projectId: "saudillion",
+  storageBucket: "saudillion.firebasestorage.app",
+  messagingSenderId: "876354397463",
+  appId: "1:876354397463:web:d1a9efe0774b53c83f8352",
+  measurementId: "G-877Q7CNKRY"
 };
 
 const TARGET = 5;
