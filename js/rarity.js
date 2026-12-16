@@ -1,25 +1,27 @@
 (function () {
   "use strict";
 
-  var AR_DIACRITICS = /[\u064B-\u0652\u0670\u0640\u06D6-\u06ED]/g;
+  var AR_DIACRITICS = /[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g;
 
   function normalize(str) {
     if (!str) return "";
-    var s = String(str).trim().toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f\u0653-\u0655]/g, "");
+    var s = String(str).trim().toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
     s = s.replace(AR_DIACRITICS, "");
+    s = s.replace(/[٠-٩۰-۹]/g, function (d) { return d.charCodeAt(0) & 15; });
+    s = s.replace(/ک/g, "ك").replace(/ی/g, "ي");
     s = s.replace(/[إأآٱ]/g, "ا");
     s = s.replace(/ى/g, "ي");
     s = s.replace(/ة/g, "ه");
     s = s.replace(/ؤ/g, "و");
     s = s.replace(/ئ/g, "ي");
-    s = s.replace(/[^a-z0-9\u0621-\u064a\u0660-\u0669\u0671-\u06d3\s]/g, " ");
+    s = s.replace(/[^a-z0-9\u0621-\u064a\u0671-\u06d3\s]/g, " ");
     s = s.replace(/\s+/g, " ").trim();
     return s;
   }
 
   function key(str) {
     var s = normalize(str).replace(/\s+/g, "");
-    if (s.length > 4 && s.indexOf("ال") === 0) s = s.slice(2);
+    if (s.length > 4 && s.indexOf("ال") === 0 && !/^ال(مانيا|بانيا)$/.test(s)) s = s.slice(2);
     return s;
   }
 
@@ -58,6 +60,7 @@
         var length = Math.min(candidate.length, userKey.length);
         var limit = length >= 10 ? 2 : 1;
         if (Math.abs(candidate.length - userKey.length) > limit) return;
+        if (userKey.length > candidate.length && (userKey.startsWith(candidate) || userKey.endsWith(candidate))) return;
         var name = normalize(answer.names[i]);
         if (length < 5) {
           // Count the article when comparing short names.
@@ -255,9 +258,19 @@
     var userNorm = normalize(rawText);
     var userKey = key(rawText);
     var list = parseAnswers(prompt);
-    var bestMatch = list.find(function (answer) {
-      return answer.keys.indexOf(userKey) !== -1;
-    });
+    function exact(k) {
+      return list.find(function (answer) { return answer.keys.indexOf(k) !== -1; });
+    }
+    var bestMatch = exact(userKey);
+    // A category prefix may precede a complete listed name, never a partial match.
+    if (!bestMatch && prompt.prefixes) {
+      for (var prefix of prompt.prefixes) {
+        var start = normalize(prefix) + " ";
+        if (!userNorm.startsWith(start)) continue;
+        bestMatch = exact(key(userNorm.slice(start.length)));
+        if (bestMatch) break;
+      }
+    }
     if (bestMatch) {
       result.confidence = 1;
     } else {
